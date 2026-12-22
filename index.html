@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="pcs-api-base" content="">
 <meta name="pcs-firebase" content="{&quot;apiKey&quot;:&quot;AIzaSyASB4CKv15IwJUp8pIVKXFtOYwKlY7y1es&quot;,&quot;databaseURL&quot;:&quot;https://pcs-demo-18101-default-rtdb.asia-southeast1.firebasedatabase.app&quot;}">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Lp0TMkm5C0a5nvKrRrsy2Ri9r9eh0L5B1l824FrZ968=' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-fCnUlbs8nJI1+VTEaWJxQz68GD4mEgUabAW4xxWvvEo=' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>PCS Platform · Process Control System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -2936,6 +2936,18 @@ textarea.ui-dialog-input{resize:vertical; min-height:72px;}
 .rpt-sec-title{outline:1px dashed #D6C3C7; border-radius:4px; padding:0 3px;}
 .rpt-paper-edit .report-editable-block{outline:1px dashed #D6C3C7;}
 @media print{ .rpt-cell-edit{outline:none !important;} .rpt-table td.rpt-ovr{background:none;} }
+/* v136 */
+.rpt-empty-hint{display:flex; align-items:center; gap:8px; margin:-4px 0 10px; padding:6px 10px; border-radius:8px; background:#F6F3FB; color:#4B2F86; font-size:11.5px;}
+.rpt-empty-hint svg{flex:none;}
+.rpt-empty-hint .btn{margin-left:auto; white-space:nowrap;}
+.pm-empty-hint{position:absolute; left:50%; top:58%; transform:translate(-50%,-50%); z-index:6; width:min(460px, 86%); background:#fff; border:1px solid #E0D3D5; border-radius:14px; box-shadow:var(--shadow-md); padding:16px 18px; text-align:center;}
+.pm-empty-hint b{font-size:14px; color:var(--burgundy-900);}
+.pm-empty-hint p{font-size:12px; color:var(--ink-500); margin:6px 0 10px;}
+.pm-empty-actions{display:flex; gap:8px; justify-content:center; flex-wrap:wrap;}
+.pm-empty-hint{position:absolute; left:50%; top:58%; transform:translate(-50%,-50%); z-index:6; width:min(460px, 86%); background:#fff; border:1px solid #E0D3D5; border-radius:14px; box-shadow:var(--shadow-md); padding:16px 18px; text-align:center;}
+.pm-empty-hint b{font-size:14px; color:var(--burgundy-900);}
+.pm-empty-hint p{font-size:12px; color:var(--ink-500); margin:6px 0 10px;}
+.pm-empty-actions{display:flex; gap:8px; justify-content:center; flex-wrap:wrap;}
 </style>
 </head>
 <body>
@@ -4253,6 +4265,12 @@ function getMasterArray(listKey){
   return DATA.masterLists[listKey];
 }
 /* 다음 자동 ID 생성 — 기존 항목 중 가장 큰 숫자 다음 번호를 사용한다(예: m_040까지 있으면 m_041) */
+/* v136: PCS 표시 이름 — "코드 이름"(이름이 코드로 시작하면 이름만). 전에는 화면마다 "코드 종류 PCS"로 지어 같은 제품의 PCS 둘이 똑같이 보였다 */
+function pmDisplayName(pm){
+  if(!pm) return '';
+  const code = String(pm.code || '').trim(), name = String(pm.name || '').trim();
+  return !name ? code : !code || name.startsWith(code) ? name : `${code} ${name}`;
+}
 function generateNextMasterId(listKey){
   const prefix = MASTER_ID_PREFIX[listKey];
   const arr = getMasterArray(listKey) || [];
@@ -5474,14 +5492,24 @@ function render(){
 /* -------- DASHBOARD -------- */
 /* ============================================================================
    05b_release_notes.js — v111  앱 버전과 "이번 버전에서 바뀐 점"
-   · PCS_APP_VERSION은 build.sh가 빌드 번호로 바꿔 넣는다(v135 자리).
+   · PCS_APP_VERSION은 build.sh가 빌드 번호로 바꿔 넣는다(v136 자리).
    · PCS_RELEASE_NOTES 맨 앞 항목은 항상 이번 빌드 버전이어야 한다(tests/unit/release-notes.test.cjs가 검사).
      버전을 올릴 때 여기 맨 앞에 한 항목을 넣는다. 테스트하는 사람이 무엇을 눌러 보면 되는지(try)를 같이 쓴다.
    · 오른쪽 위 사용자 메뉴 → "버전 vN · 바뀐 점" 으로 열고, 새 버전으로 처음 열면 알림을 한 번 띄운다.
    ========================================================================== */
-var PCS_APP_VERSION = 'v135';
+var PCS_APP_VERSION = 'v136';
 
 const PCS_RELEASE_NOTES = [
+  { version: 'v136', date: '2026-12-22', title: '제3자 관점 점검 — BOM Excel·시나리오 BOM 차이, 새 PCS 코드·빈 맵 안내, PCS 이름 표시, 읽히는 감사 기록',
+    items: [
+      'BOM Report "Excel 다운로드": 지금 보기(Sending/Receiving·배치 수)대로 BOM 줄(기준·상태·근거·경고·금액)·Material 종합·준비량 시트. 계산하지 못한 줄은 수량을 비우고 "규칙 미설정/값 없음"으로 적습니다.',
+      'Mass Balance 시나리오 비교에 "BOM 소요량 차이": 같은 Material·단위의 배치당 소요량 차이와 %(예: Titer 10 g/L에서 용출 버퍼 +25%).',
+      '새 Process Map: PCS 코드를 정하고(이미 있으면 -2, -3 …) 빈 맵으로 시작합니다. 예전에는 코드가 늘 제품 코드 첫 단어였고 PCS 이름으로 UO 하나를 만들어 헷갈렸습니다. 빈 맵에는 "공정 단계 / Unit Operation / 아웃라인 붙여 넣기" 안내가 뜹니다.',
+      'PCS 이름 표시: Process Map 머리·캔버스 맨 위 상자·MBR/BR·PFD Master가 "코드 이름"으로 보여 같은 제품의 PCS를 구분합니다(예전에는 "LT-P119 Upstream PCS"처럼 모두 같게). 목록에 보이던 내부 ID(pm_…, nt_…)를 뺐습니다.',
+      'Audit Trail·대시보드 "최근 변경"에 함수 이름(mbLinkEdge 등) 대신 사람이 읽는 작업 이름이 나옵니다. 처음 연 예시 데이터에 남던 "system" 기록 14줄을 없앴습니다.',
+      'PCS Report 2·3장(공정 설명·범위)이 비었으면 어디서 적는지 알려 주고 바로 가는 단추를 줍니다(인쇄 안 됨). 공정 설명·범위는 칸을 떠날 때 저장되고 감사 기록에 남습니다(예전에는 글자마다 바로 바뀌고 기록이 없었음).',
+    ],
+    try: ['BOM Report "Excel 다운로드"', 'Mass Balance → 시나리오 비교 아래 "BOM 소요량 차이"', '대시보드 → Process Map 열기 → 새 Process Map'] },
   { version: 'v135', date: '2026-12-22', title: 'PCS Report 표 편집·고객사 비교, 주석·새 섹션 저장',
     items: [
       'PCS Report 위 "표·주석 편집"을 켜면 표마다 "표 설정"이 생깁니다 — 열 숨기기·순서 바꾸기, 줄 숨기기(👁), 칸을 눌러 값 고치기. 고친 값은 보고서에만 남고 원본(마스터·PFD Set Point)은 그대로이며, 종이에는 "†"와 표 아래 각주가 붙습니다. ↺로 원래 값, "표 원래대로"로 한 번에 되돌립니다.',
@@ -6833,17 +6861,30 @@ async function createNewProcessMap(productId){
   if(!product) return;
   const r = await uiForm({ title:'새 Process Map', okLabel:'만들기', fields:[
     { key:'name', label:'Process Map 이름', placeholder:'예: Upstream PCS, Downstream PCS', required:true },
+    { key:'code', label:'PCS 코드 (전사에서 하나뿐)', value:pmSuggestCode(product) },
     { key:'kind', label:'공정 유형', type:'select', options:['Upstream','Downstream'], value:'Upstream' },
   ]});
   if(!r || !r.name.trim()) return;
   const name = r.name, kind = r.kind || 'Upstream';
-  const code = product.code.split(' ')[0] || 'LT-NEW';
+  // v136: 코드는 전사에서 하나뿐 — 전에는 늘 제품 코드 첫 단어라 같은 제품의 PCS가 같은 코드·같은 제목("LT-P119 Upstream PCS")으로 보였다
+  const want = String(r.code || '').trim() || pmSuggestCode(product);
+  const code = DATA.processMaps.some(m => m.code === want) ? pmSuggestCode(product, want) : want;
   const id = genId('pm');
-  const rootId = genId('root');
   store.addProcessMap({ id, productId, code, name:name.trim(), kind:kind.trim(), reviewedBy:'', approvedBy:'', status:'Draft', version:'v1.0', description:'', scope:'', approvalHistory:[], layout:{ mode:'flow' } });   // v117: 새 Process Map은 좌→우 공정 흐름
-  store.addNode({ id:rootId, pmId:id, name:name.trim(), parentId:null, x:100, y:80 });
+  // v136: 예전에는 PCS 이름으로 UO 하나를 만들어(루트 같지만 실제로는 UO) 헷갈렸다 → 빈 맵으로 시작하고 캔버스가 첫 단계를 안내한다
   ensurePmFlowEdges(id);
   openProcessMapInNewTab(id);   // v105: 레인·목록에서 여는 것과 같이 새 탭 [DSH-009]
+  if(code !== want) uiToast(`PCS 코드 ${want}가 이미 있어 ${code}로 정했습니다.`, { kind:'info' });
+}
+/* v136: 비어 있는 PCS 코드 — base(제품 코드 첫 단어 또는 원하는 코드), 이미 있으면 -2, -3 … */
+function pmSuggestCode(product, base){
+  const b = String(base || (product && product.code ? product.code.split(' ')[0] : '') || 'LT-NEW').trim();
+  const used = new Set(DATA.processMaps.map(m => m.code));
+  if(!used.has(b)) return b;
+  const m = /^(.*\S)-(\d+)$/.exec(b);   // "LT-P119-2"가 있으면 "LT-P119-3"(LT-P119-2-2가 아니라)
+  const root = m ? m[1] : b;
+  let i = m ? Number(m[2]) + 1 : 2; while(used.has(`${root}-${i}`)) i++;
+  return `${root}-${i}`;
 }
 async function addUnitOperation(parentId){
   const parent = parentId==='ROOT' ? null : DATA.nodes.find(n=>n.id===parentId);
@@ -6899,13 +6940,13 @@ function renderProcessMap(){
   const meta = `<div class="pm-meta-inline" data-pm-meta><span>Product <b>${escapeXml(product.code)}</b></span><span>버전 <b>${escapeXml(pm.version)}</b></span><span>Reviewed by <b>${escapeXml(pm.reviewedBy || '–')}</b></span><span>Approved by <b>${escapeXml(pm.approvedBy || '–')}</b></span>${pm.scenarioOf ? `<span data-pm-scenario>시나리오 <b>${escapeXml(pm.scenarioLabel || '')}</b> · 원본 ${escapeXml((DATA.processMaps.find(m=>m.id===pm.scenarioOf) || {}).code || '')}</span>` : ''}</div>`;
   const ribbon = ribbonOpen
     ? `<div class="pm-ribbon open" data-pm-ribbon="open">
-    <div class="view-head pm-head"><div><span class="view-eyebrow">${escapeXml(product.code)}</span><h1 class="view-title">${escapeXml(pm.code)} ${escapeXml(pm.kind || 'Upstream')} PCS</h1>
+    <div class="view-head pm-head"><div><span class="view-eyebrow">${escapeXml(product.code)} · PCS ${escapeXml(pm.code)} · ${escapeXml(pm.kind || 'Upstream')}</span><h1 class="view-title">${escapeXml(pm.name || pm.code)}</h1>
       ${meta}</div>
       <div class="view-actions">${actions}${toggle}</div></div>
     ${strip}</div>`
     : `<div class="pm-ribbon collapsed" data-pm-ribbon="collapsed">
     <div class="pm-ribbon-bar">
-      <div class="pm-ribbon-title"><span class="pm-ribbon-code">${escapeXml(pm.code)}</span><h1 class="pm-ribbon-name">${escapeXml(pm.code)} ${escapeXml(pm.kind || 'Upstream')} PCS</h1>
+      <div class="pm-ribbon-title"><span class="pm-ribbon-code">${escapeXml(pm.code)}</span><h1 class="pm-ribbon-name">${escapeXml(pm.name || pm.code)}</h1>
         <button class="pm-ribbon-uo ${uoWarn ? 'warn' : ''}" data-pm-ribbon-uo ${pcsOn('click', 'pmToggleRibbon', [])} title="Unit Operation 승인 현황 — 누르면 머리를 펴서 자세히">UO ${uoSum.nodes.length - uoSum.notApproved.length}/${uoSum.nodes.length}${uoWarn ? ` · 주의 ${uoWarn}` : ''}</button>
         ${pm.scenarioOf ? `<span class="pm-ribbon-scn" data-pm-scenario>시나리오 ${escapeXml(pm.scenarioLabel || '')}</span>` : ''}</div>
       <div class="view-actions pm-ribbon-actions">${actions}</div>${toggle}
@@ -6917,6 +6958,7 @@ function renderProcessMap(){
       <div class="card pm-canvas-card" style="padding:0; overflow:hidden; position:relative;${sidePanel?` max-width:calc(100% - ${getPmPanelWidth()+48}px);`:''}">
         <div id="pmToolbarHost"></div>
         <div id="pmCanvasWrap" data-pmid="${pm.id}"></div>
+        ${pmEmptyHintHtml(pm)}
         ${pmLegendDockHtml()}
       </div>
       ${sidePanel ? `<div class="pm-resize-handle" role="separator" aria-orientation="vertical" aria-label="패널 폭 — 끌어서 조절, 끝까지 줄이면 접힘" data-on-mousedown="startPmPanelResize_1e78b1" data-on-dblclick="closePmPanel" title="끌어서 패널 폭 조절 · 끝까지 줄이면 접힘 · 두 번 누르면 닫기"></div>` : ''}
@@ -7259,11 +7301,11 @@ function renderPcsReport(){
 
       ${rptAfterSection(pm, 1)}
       <h3 class="pcs-report-h3">2. PROCESS CONTROL DEFINITIONS AND DESCRIPTION</h3>
-      ${srcEditable ? `<div class="report-editable-block" contenteditable="true" data-on-blur="syncReportEdit_963b30" data-a-blur="${pcsArgs([String(pm.id)])}">${pcsSanitizeHtml(pm.description||'<p>공정 설명을 입력하세요…</p>')}</div>` : `<p class="pcs-report-p">${pcsSanitizeHtml(pm.description||'-')}</p>`}
+      ${srcEditable ? `<div class="report-editable-block" contenteditable="true" data-on-blur="syncReportEdit_963b30" data-a-blur="${pcsArgs([String(pm.id)])}">${pcsSanitizeHtml(pm.description||'<p>공정 설명을 입력하세요…</p>')}</div>` : `<p class="pcs-report-p">${pcsSanitizeHtml(pm.description||'-')}</p>${pm.description ? '' : rptEmptyHint(pm, '전체 공정 설명')}`}
 
       ${rptAfterSection(pm, 2)}
       <h3 class="pcs-report-h3">3. PROCESS SCOPE</h3>
-      ${srcEditable ? `<div class="report-editable-block" contenteditable="true" data-on-blur="syncReportEdit_335c5b" data-a-blur="${pcsArgs([String(pm.id)])}">${pcsSanitizeHtml(pm.scope||'<p>공정 범위를 입력하세요…</p>')}</div>` : `<p class="pcs-report-p">${pcsSanitizeHtml(pm.scope||'─')}</p>`}
+      ${srcEditable ? `<div class="report-editable-block" contenteditable="true" data-on-blur="syncReportEdit_335c5b" data-a-blur="${pcsArgs([String(pm.id)])}">${pcsSanitizeHtml(pm.scope||'<p>공정 범위를 입력하세요…</p>')}</div>` : `<p class="pcs-report-p">${pcsSanitizeHtml(pm.scope||'─')}</p>${pm.scope ? '' : rptEmptyHint(pm, 'Scope(공정 범위)')}`}
 
       ${rptAfterSection(pm, 3)}
       <h3 class="pcs-report-h3">4. PROCESS OVERVIEW</h3>
@@ -7439,6 +7481,19 @@ function downloadPcsReport(pmId){
   URL.revokeObjectURL(url);
 }
 
+
+/* v136: 빈 Process Map 안내(제3자 점검 — 새 PCS를 만들면 캔버스에 상자 하나뿐이라 다음에 무엇을 할지 몰랐다) */
+function pmEmptyHintHtml(pm){
+  if(getPmTreeNodes(pm.id).length) return '';   // 공정 단계만 있어도 빈 맵이 아니다
+  const ok = pm.status === 'Draft';
+  return `<div class="pm-empty-hint" data-pm-empty-hint role="note">
+    <b>빈 Process Map입니다</b>
+    <p>공정 단계(예: A01 Upstream)와 Unit Operation을 추가해 계층을 만듭니다. 맨 위 상자를 고르고 ＋를 눌러도 됩니다.</p>
+    ${ok ? `<div class="pm-empty-actions"><button class="btn btn-sm btn-primary" data-pm-empty-add="stage" data-on-click="pmAddChildUi" data-a-click="${pcsArgs(['ROOT', 'stage'])}">${icon('plus')} 공정 단계</button>
+      <button class="btn btn-sm" data-pm-empty-add="uo" data-on-click="pmAddChildUi" data-a-click="${pcsArgs(['ROOT', 'uo'])}">${icon('plus')} Unit Operation</button>
+      <button class="btn btn-sm" data-on-click="pmImportOpen" data-a-click="${pcsArgs([pm.id, '', ''])}" title="고객사 문서의 목차·표를 붙여 넣어 한 번에">${icon('upload')} 아웃라인 붙여 넣기</button></div>` : `<p class="mb-uo-sub">${escapeXml(pm.status)} 상태라 지금은 고칠 수 없습니다.</p>`}
+  </div>`;
+}
 /* ============================================================================
    07b_pm_hierarchy.js — v112  Process Map 계층 구조 (ROADMAP Phase 6, ThinkWise 둘러본 결과)
    노드 종류 3가지(루트 = Process Map 자체):
@@ -10956,6 +11011,11 @@ function pcsReportCppModel(allParams){
     cells: { uo: p.nodeName, name: p.name || '', unit: p.unit && p.unit !== '-' ? p.unit : '-', sp: String(pcsReportSetPointText(p.nodeId, p)), low: String(pcsReportNum(p.low)), high: String(pcsReportNum(p.high)) } })) };
 }
 
+/* v136: 2·3장(공정 설명·범위)이 비었을 때 — 어디서 적는지 몰라 비워 둔 채 보고서를 내는 일이 없게(인쇄 안 됨) */
+function rptEmptyHint(pm, what){
+  return `<div class="rpt-empty-hint no-print" data-rpt-empty-hint>${icon('info')}<span>${escapeXml(what)}이(가) 비어 있습니다 — Process Map 맨 위(루트) 노드 패널에서 적습니다${pm.status === 'Draft' ? '' : `(${escapeXml(pm.status)} 상태라 지금은 읽기 전용)`}.</span><button class="btn btn-sm" data-on-click="openPmRootPanelFor" data-a-click="${pcsArgs([pm.id])}">Process Map에서 적기</button></div>`;
+}
+function openPmRootPanelFor(pmId){ openProcessMapInNewTab(pmId); getActiveTab().ctx.pmPanel = { type: 'root' }; render(); }
 function openBomReport(pmId){
   goTo('bomReport', { reportPmId: pmId }, { label:'BOM Report', tag:'BOM' });
 }
@@ -11023,6 +11083,7 @@ function renderBomReport(){
       <div class="view-actions">
         <button class="btn" data-on-click="openPcsReport" data-a-click="${pcsArgs([String(pm.id)])}">${icon('fileText')}<span style="margin-left:4px;">PCS Report 보기</span></button>
         <button class="btn" data-on-click="exportBomReportDocx" data-a-click="${pcsArgs([String(pm.id)])}">${icon('download')}<span style="margin-left:4px;">Word 다운로드</span></button>
+        <button class="btn" data-bom-excel data-on-click="bomExcelDownload" data-a-click="${pcsArgs([String(pm.id)])}" title="지금 보기(규모·배치 수)대로 BOM·종합·준비량 시트">${icon('download')}<span style="margin-left:4px;">Excel 다운로드</span></button>
         <button class="btn" data-on-click="downloadBomReport" data-a-click="${pcsArgs([String(pm.id)])}">${icon('download')}<span style="margin-left:4px;">HTML 다운로드</span></button>
         <button class="btn btn-primary" data-on-click="print_b7805e">${icon('fileText')}<span style="margin-left:4px;">인쇄 / PDF로 저장</span></button>
       </div>
@@ -11312,15 +11373,23 @@ function renderPmPanelRoot(pm){
     </div>
 
     <div class="pm-note-label">전체 공정 설명</div>
-    <textarea class="pm-textarea" ${pm.status==='Draft'?'':'readonly'} data-on-input="setPmRootText_de5940" data-a-input="${pcsArgs([String(pm.id)])}">${pcsSanitizeHtml(pm.description||'')}</textarea>
+    <textarea class="pm-textarea" aria-label="전체 공정 설명" ${pm.status==='Draft'?'':'readonly'} data-on-change="setPmRootText_de5940" data-a-change="${pcsArgs([String(pm.id)])}">${escapeXml(pm.description||'')}</textarea>
 
     <div class="pm-note-label">Scope (공정 범위)</div>
-    <textarea class="pm-textarea" ${pm.status==='Draft'?'':'readonly'} data-on-input="setPmRootText_1db802" data-a-input="${pcsArgs([String(pm.id)])}">${pcsSanitizeHtml(pm.scope||'')}</textarea>
+    <textarea class="pm-textarea" aria-label="Scope (공정 범위)" ${pm.status==='Draft'?'':'readonly'} data-on-change="setPmRootText_1db802" data-a-change="${pcsArgs([String(pm.id)])}">${escapeXml(pm.scope||'')}</textarea>
   `;
 }
+/* [store] v136: PCS 전체 설명·범위(PCS Report 2·3장) — 전에는 글자마다 바로 대입하고 감사 기록이 없었다. 칸을 떠날 때 한 번, Draft만 */
 function setPmRootText(pmId, field, value){
   const pm = DATA.processMaps.find(m=>m.id===pmId);
-  if(pm) pm[field] = value;
+  if(!pm || !['description','scope'].includes(field) || pm.status !== 'Draft') return false;
+  const v = String(value == null ? '' : value);
+  if((pm[field] || '') === v) return false;
+  const old = pm[field] || '';
+  pm[field] = v;
+  logAudit('Process Map', field === 'description' ? '공정 설명 변경' : '공정 범위 변경', `${pm.code} ${pm.name}`, old.slice(0, 100), v.slice(0, 100), { pmId });
+  validateData(DATA);
+  return true;
 }
 
 function renderPmPanelMenu(node){
@@ -11535,7 +11604,7 @@ function renderPmCanvas(){
   const view = pmViewLayout(pmId, treeRows);
   const nodes = treeRows.filter(r=>!r.hidden).map(r=>pmViewNode(r.node, view));
   const rootId = 'ROOT';
-  const rootNode = { id: rootId, x: view.root.x, y: view.root.y, name: `${pm.code} ${pm.kind} PCS` };
+  const rootNode = { id: rootId, x: view.root.x, y: view.root.y, name: pmDisplayName(pm) };   // v136: 이름(같은 제품의 PCS를 구분)
 
   // v120 무한 캔버스: 내용 둘레로 늘 빈 공간(07i_pm_canvas.js)
   const frame = pmCanvasFrameFor(wrap, pmId, nodes, rootNode, view.bands);
@@ -12611,7 +12680,7 @@ function renderPfdMasterList(){
   }).filter(r=>r.shapeCount > 0); // PFD가 실제로 그려진(도형이 1개 이상 있는) 단위공정만 PFD Master에 표시
 
   const filtered = query ? allRows.filter(r=>{
-    const haystack = `${r.node.name} ${r.pm?r.pm.code:''} ${r.pm?r.pm.kind:''} ${r.product?r.product.code:''}`.toLowerCase();
+    const haystack = `${r.node.name} ${r.pm?pmDisplayName(r.pm):''} ${r.pm?r.pm.kind:''} ${r.product?r.product.code:''}`.toLowerCase();
     return haystack.includes(query);
   }) : allRows;
 
@@ -12621,8 +12690,8 @@ function renderPfdMasterList(){
       return `<span class="pfd-master-typebadge ${r.linkCounts[t]?'has':''}">${icon(meta.icon)}${r.linkCounts[t]}</span>`;
     }).join('');
     return `<tr>
-      <td><strong>${escapeXml(r.node.name)} PFD</strong><div class="mono" style="font-size:11px; color:var(--ink-400);">${r.node.id}</div></td>
-      <td>${r.pm ? r.pm.code+' · '+r.pm.kind : '-'}</td>
+      <td><strong>${escapeXml(r.node.name)} PFD</strong><div style="font-size:11px; color:var(--ink-500);">${escapeXml(uoStatusOf(r.node.id))}${uoVersionOf(r.node.id) ? ` · v${uoVersionOf(r.node.id)}` : ''}</div></td>
+      <td>${r.pm ? `${escapeXml(pmDisplayName(r.pm))}<div style="font-size:11px; color:var(--ink-500);">${escapeXml(r.pm.kind || '')}</div>` : '-'}</td>
       <td>${escapeXml(r.product ? r.product.code : '-')}</td>
       <td><span class="badge badge-blue"><span class="badge-dot"></span>${r.shapeCount} Shapes</span></td>
       <td>${typeBadges}</td>
@@ -13350,7 +13419,7 @@ function renderMbrMasterList(){
     const latest = getLatestMbrVersion(pm.id);
     const batchCount = DATA.batchRecords.filter(b=>b.pmId===pm.id).length;
     return `<tr>
-      <td><strong>${escapeXml(pm.code)} ${pm.kind} PCS</strong><div class="mono" style="font-size:11px;color:var(--ink-500);">${pm.id}</div></td>
+      <td><strong>${escapeXml(pmDisplayName(pm))}</strong><div style="font-size:11px;color:var(--ink-500);">${escapeXml(pm.kind || '')}${pm.scenarioOf ? ` · 시나리오 ${escapeXml(pm.scenarioLabel || '')}` : ''}</div></td>
       <td class="cell-mono">${escapeXml(product?product.code:'-')}</td>
       <td><span class="badge ${summary.allReleased?'badge-green':summary.trackedCount?'badge-amber':'badge-gray'}"><span class="badge-dot"></span>${summary.releasedCount}/${summary.totalNodes} Released</span></td>
       <td>${latest ? `<span class="badge badge-green"><span class="badge-dot"></span>${escapeXml(latest.label)} 발행됨</span>` : `<span class="badge badge-gray"><span class="badge-dot"></span>미발행</span>`}</td>
@@ -14091,7 +14160,7 @@ function renderMBR(){
   if(!latest){
     return `
       <div class="view-head">
-        <div><span class="view-eyebrow">${escapeXml(pm.code)} ${pm.kind} PCS</span><h1 class="view-title">Master Batch Record</h1><p class="view-sub">이 Process Map의 모든 Unit Operation Work Instruction이 Released되면 "Create Master Batch Record" 승인 회람을 거쳐 MBR이 발행됩니다.</p></div>
+        <div><span class="view-eyebrow">${escapeXml(pmDisplayName(pm))}</span><h1 class="view-title">Master Batch Record</h1><p class="view-sub">이 Process Map의 모든 Unit Operation Work Instruction이 Released되면 "Create Master Batch Record" 승인 회람을 거쳐 MBR이 발행됩니다.</p></div>
         <div class="view-actions"><button class="btn ${summary.allReleased?'btn-primary':''}" ${summary.allReleased?'':'disabled style="opacity:.45; cursor:not-allowed;"'} ${summary.allReleased?pcsOn('click','publishMbrFromWi',[pm.id]):''}>${icon('check')}<span style="margin-left:4px;">Create Master Batch Record</span></button></div>
       </div>
       ${releaseStrip}
@@ -14148,7 +14217,7 @@ function renderMBR(){
   return `
     <div class="view-head">
       <div>
-        <span class="view-eyebrow">${escapeXml(pm.code)} ${pm.kind} PCS</span>
+        <span class="view-eyebrow">${escapeXml(pmDisplayName(pm))}</span>
         <h1 class="view-title">Master Batch Record <span style="font-size:14px; font-weight:600; color:var(--ink-500);">${escapeXml(latest.label)}</span></h1>
         <p class="view-sub">모든 Unit Operation의 Work Instruction이 승인되어 발행된 보기 전용 문서입니다. Actual 값은 여기서 입력하지 않으며, Operator가 "Create Batch Record"로 새 배치를 발행해 별도로 작성합니다.</p>
       </div>
@@ -24825,6 +24894,7 @@ function renderMbCompare(){
       <thead><tr><th rowspan="2">Step</th>${head(A)}${head(B)}<th rowspan="2">회수 차이</th></tr><tr>${sub}${sub}</tr></thead><tbody>${rows}</tbody></table></div>
     <div class="card" style="padding:14px 16px;"><b>Set Point가 다른 파라미터</b> <span class="mb-uo-sub">${diff.length}개 — PFD 연동 값, 없으면 Parameter Master 기본값</span>
       ${diff.length ? `<table class="data-table" data-cmp-setpoints style="margin-top:8px;"><thead><tr><th>Parameter</th><th class="mb-s">${escapeXml(A.code)}</th><th class="mb-r">${escapeXml(B.code)}</th><th>Unit</th></tr></thead><tbody>${diff.map(r => `<tr><td>${escapeXml(r.param.name)}</td><td class="mono">${escapeXml(r.a)}</td><td class="mono">${escapeXml(r.b)}</td><td class="mono">${escapeXml(r.param.unit || '')}</td></tr>`).join('')}</tbody></table>` : '<div class="mb-uo-sub" style="margin-top:6px;">두 PCS의 Set Point가 같습니다.</div>'}</div>
+    ${bomScenarioCardHtml(A, B, pfx === 'r_' ? 'receiving' : 'sending')}
     <p class="mb-uo-sub" style="margin-top:10px;"><sup>V</sup> 농도가 없어 부피 비율로 계산한 수율 · 누적 수율은 Step 수율을 곱한 값 · 용기 충진 = 배치 회수량 ÷ 회수 용기 용량(Equipment Master), 90% 초과 여유 부족·100% 초과 넘침</p>`;
 }
 
@@ -25547,6 +25617,85 @@ function mbPanelLinks(pmId, s, ed){
       ${ed && avail.length ? `<select class="mbx-select" style="margin-top:8px; width:100%;" aria-label="PFD Arrow 연동 추가" data-mb-arrow-add data-on-change="if_a9ec9b" data-a-change="${pcsArgs([String(pmId), String(s.id)])}"><option value="">+ PFD Arrow 연동…</option>${avail.map(o => `<option value="${o.key}">${escapeXml(o.label)}</option>`).join('')}</select>` : ''}</div>
     <div class="mbx-sec"><div class="mbx-sec-title">Excel 셀 연동 <span class="mbx-muted">— 값 탭의 🎯로 잇습니다</span></div>
       ${cells.length ? `<table class="data-table mbx-mini"><thead><tr><th>칸</th><th>셀</th><th>값</th></tr></thead><tbody>${cells.map(f => `<tr><td>${escapeXml(mbTplLabel(f))}</td><td class="mono">${escapeXml(s[f + 'CellSheet'])}!${escapeXml(s[f + 'Cell'])}</td><td class="mono">${escapeXml(String(s[f] ?? ''))}</td></tr>`).join('')}</tbody></table>` : '<span class="mbx-muted">연동된 셀이 없습니다</span>'}</div>`;
+}
+/* ============================================================================
+   17i_bom_tools.js — v136  BOM 실전 도구 (제3자 점검)
+   · BOM Excel 내려받기: 구매·준비 담당자는 보고서보다 표 파일을 받아 다시 계산·발주에 쓴다. 지금 보기(Sending/Receiving·배치 수)대로
+     시트 3개 — BOM(UO·Material 줄, 기준·근거·경고·금액), Material 종합, 준비량(물질 클래스별). 계산하지 못한 줄은 그대로 "규칙 미설정/값 없음"으로.
+   · 시나리오 비교에 BOM 소요량 차이: Titer를 바꾼 시나리오에서 버퍼·배지가 얼마나 달라지는지(같은 Material·단위끼리 배치당 합).
+   ========================================================================== */
+
+/* ---------- 순수 ---------- */
+/* BOM 줄 → Excel 시트 3개(2차원 배열). meta: { code, name, site, batches, at } */
+function bomExcelSheets(meta, rows, prep){
+  const st = r => r.unset ? '규칙 미설정' : r.perBatch == null ? '값 없음' : '';
+  const head = [`BOM — ${meta.code || ''} ${meta.name || ''}`.trim(), '', `${meta.site === 'receiving' ? 'Receiving' : 'Sending'} Site · ${meta.batches}배치`, '', `내려받은 시각 ${meta.at || ''}`];
+  const unset = rows.filter(r => r.perBatch == null).length;
+  const bom = [head, unset ? [`계산하지 못한 줄 ${unset}개(규칙 미설정·값 없음)는 수량·금액 합계에 들어 있지 않습니다.`] : [],
+    ['No.', 'Unit Operation', 'BOM Class', 'Material', 'BOM Type', '소요량 기준', '배치당', 'Unit', `${meta.batches}배치`, '상태', '근거', '경고', 'Unit Cost (KRW)', `Amount ${meta.batches}배치 (KRW)`, 'Vendor']];
+  rows.forEach(r => bom.push([r.number || '', r.node.name, r.material.bomClass || '', r.material.name, r.material.bomType || '',
+    r.unset ? '' : (BOM_BASIS[r.rule.basis] || {}).label || r.rule.basis, r.perBatch == null ? '' : r.perBatch, r.unit || '', r.total == null ? '' : r.total,
+    st(r), r.unset ? '' : r.source, r.warn || '', typeof r.material.unitCost === 'number' ? r.material.unitCost : '', r.cost == null ? '' : r.cost, r.material.vendor || '']));
+  const byKey = new Map();
+  rows.forEach(r => {
+    if(r.total == null) return;
+    const k = r.material.id + '|' + r.unit;
+    const g = byKey.get(k) || { m: r.material, unit: r.unit, perBatch: 0, total: 0, cost: 0, uos: [] };
+    g.perBatch = bomRound(g.perBatch + r.perBatch); g.total = bomRound(g.total + r.total); g.cost += r.cost || 0;
+    if(!g.uos.includes(r.node.name)) g.uos.push(r.node.name);
+    byKey.set(k, g);
+  });
+  const total = [head, [], ['BOM Class', 'Material', '배치당', `${meta.batches}배치`, 'Unit', '쓰는 Unit Operation', 'Unit Cost (KRW)', 'Amount (KRW)']];
+  [...byKey.values()].sort((a, b) => (a.m.bomClass || '').localeCompare(b.m.bomClass || '') || a.m.name.localeCompare(b.m.name))
+    .forEach(g => total.push([g.m.bomClass || '', g.m.name, g.perBatch, g.total, g.unit || '', g.uos.join(', '), typeof g.m.unitCost === 'number' ? g.m.unitCost : '', Math.round(g.cost)]));
+  total.push(['', '', '', '', '', '', '총 합계', Math.round([...byKey.values()].reduce((s, g) => s + g.cost, 0))]);
+  const prepAoa = [head, [], ['물질 클래스', 'Material', '배치당', `${meta.batches}배치`, 'Unit', '쓰는 Unit Operation']];
+  (prep || []).forEach(g => g.items.forEach(it => prepAoa.push([g.cls, it.material.name, it.perBatch, it.total, it.unit || '', it.uos.join(', ')])));
+  return { bom, total, prep: prepAoa };
+}
+/* 두 PCS의 BOM 줄 → Material·단위별 배치당 합 비교(순수). 반환 { rows:[{ material, unit, a, b, diff, pct }], unsetA, unsetB } — 같은 값은 뺌 */
+function bomScenarioDiff(rowsA, rowsB){
+  const sum = rows => { const m = new Map(); (rows || []).forEach(r => { if(r.perBatch == null) return; const k = r.material.id + '|' + r.unit; const g = m.get(k) || { material: r.material, unit: r.unit, v: 0 }; g.v = bomRound(g.v + r.perBatch); m.set(k, g); }); return m; };
+  const A = sum(rowsA), B = sum(rowsB);
+  const keys = [...new Set([...A.keys(), ...B.keys()])];
+  const rows = keys.map(k => {
+    const a = A.get(k), b = B.get(k);
+    const va = a ? a.v : null, vb = b ? b.v : null;
+    const diff = va != null && vb != null ? bomRound(vb - va) : null;
+    return { material: (a || b).material, unit: (a || b).unit, a: va, b: vb, diff, pct: diff != null && va ? Math.round(diff / va * 1000) / 10 : null };
+  }).filter(r => r.a !== r.b).sort((x, y) => Math.abs(y.pct || 0) - Math.abs(x.pct || 0) || x.material.name.localeCompare(y.material.name));
+  return { rows, unsetA: (rowsA || []).filter(r => r.perBatch == null).length, unsetB: (rowsB || []).filter(r => r.perBatch == null).length };
+}
+
+/* ---------- 화면 ---------- */
+async function bomExcelDownload(pmId){
+  const pm = DATA.processMaps.find(m => m.id === pmId);
+  if(!pm) return;
+  const XLSX = await mbEnsureXlsx();
+  if(!XLSX){ uiAlert('Excel 라이브러리(SheetJS)를 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도하세요.', { title: 'BOM Excel' }); return; }
+  const ctx = getActiveTab().ctx;
+  const site = ctx.bomSite === 'receiving' ? 'receiving' : 'sending';
+  const batches = Math.max(1, parseInt(ctx.bomBatches, 10) || 1);
+  const rows = bomRequirementRowsForPm(pm.id, site, batches);
+  const t = bomExcelSheets({ code: pm.code, name: pm.name, site, batches, at: new Date().toLocaleString('ko-KR') }, rows, bomPrepSummary(rows));
+  const wb = XLSX.utils.book_new();
+  const add = (aoa, name, widths) => { const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = widths.map(w => ({ wch: w })); XLSX.utils.book_append_sheet(wb, ws, name); };
+  add(t.bom, 'BOM', [6, 26, 12, 30, 10, 16, 10, 6, 10, 10, 50, 36, 12, 14, 16]);
+  add(t.total, 'Material 종합', [12, 30, 10, 10, 6, 40, 12, 14]);
+  add(t.prep, '준비량', [12, 30, 10, 10, 6, 40]);
+  XLSX.writeFile(wb, `BOM_${String(pm.code).replace(/[^\w.-]+/g, '_')}_${site === 'receiving' ? 'Receiving' : 'Sending'}_${batches}batch.xlsx`);
+  uiToast('BOM Excel을 내려받았습니다.', { kind: 'success' });
+}
+/* 시나리오 비교 화면의 "BOM 소요량 차이" 카드 */
+function bomScenarioCardHtml(A, B, site){
+  const d = bomScenarioDiff(bomRequirementRowsForPm(A.id, site, 1), bomRequirementRowsForPm(B.id, site, 1));
+  const n = v => v == null ? '–' : Number(v).toLocaleString('ko-KR', { maximumFractionDigits: 3 });
+  const note = d.unsetA || d.unsetB ? ` · 계산하지 못한 줄 ${escapeXml(A.code)} ${d.unsetA}개 · ${escapeXml(B.code)} ${d.unsetB}개(규칙 미설정·값 없음 — BOM Report "규칙 일괄 편집")` : '';
+  return `<div class="card" style="padding:14px 16px; margin-top:16px;" data-cmp-bom><b>BOM 소요량 차이</b> <span class="mb-uo-sub">배치당 · ${site === 'receiving' ? 'Receiving' : 'Sending'} · 같은 Material·단위 합 · ${d.rows.length}개 다름${note}</span>
+    ${d.rows.length ? `<table class="data-table" style="margin-top:8px;"><thead><tr><th>Material</th><th>BOM Class</th><th class="mb-s">${escapeXml(A.code)}</th><th class="mb-r">${escapeXml(B.code)}</th><th>Unit</th><th>차이</th></tr></thead>
+      <tbody>${d.rows.map(r => `<tr data-cmp-bom-row="${escapeXmlAttr(r.material.id)}"><td>${escapeXml(r.material.name)}</td><td>${escapeXml(r.material.bomClass || '-')}</td><td class="mono">${n(r.a)}</td><td class="mono">${n(r.b)}</td><td class="mono">${escapeXml(r.unit || '')}</td><td class="mono">${r.diff == null ? (r.a == null ? `${escapeXml(B.code)}에만` : `${escapeXml(A.code)}에만`) : `${r.diff > 0 ? '+' : ''}${n(r.diff)}${r.pct != null ? ` (${r.pct > 0 ? '+' : ''}${r.pct}%)` : ''}`}</td></tr>`).join('')}</tbody></table>`
+      : '<div class="mb-uo-sub" style="margin-top:6px;">계산되는 Material의 배치당 소요량이 같습니다.</div>'}
+  </div>`;
 }
 /* =========================================================
    PCS Platform — v74 Knowledge Graph Query Layer
@@ -26916,6 +27065,12 @@ const PFD_EDIT_LABEL = {
   setWiDefaultFlowRole:'WI 서명 역할 변경', setWiDefaultFlowPerm:'WI 서명 권한 변경', addWiStepEsign:'WI Step 서명 추가', setWiStepEsignRole:'WI Step 서명 역할 변경',
   setWiStepEsignPerm:'WI Step 서명 권한 변경', removeWiStepEsign:'WI Step 서명 삭제',
   confirmMasterImport:'리스트에 마스터 항목 추가', removeItemFromNodeList:'리스트 항목 빼기', updateProcessNode:'UO 정보 변경',
+  // v136: 감사 기록에 함수 이름(mbLinkEdge 등)이 그대로 나가던 것 — 사람이 읽는 이름으로
+  mbSetStreamField:'Mass Balance 값 변경', mbLinkEdge:'Mass Balance Step ↔ PFD 화살표 연동', mbUnlinkEdge:'Mass Balance 화살표 연동 해제', mbRemoveStream:'Mass Balance Step 삭제', mbConfirmRemoveStream:'Mass Balance Step 삭제',
+  mbSelectCell:'Mass Balance Excel 셀 연동', mbClearCell:'Mass Balance Excel 셀 연동 해제', mbAddExtra:'추가 투입·산출 줄 추가', mbSetExtraField:'추가 투입·산출 값 변경', mbRemoveExtra:'추가 투입·산출 줄 삭제', mbFillReceiving:'Receiving 채우기',
+  mbSetFormula:'Mass Balance 계산식 변경', mbCreateStream:'Mass Balance Step 추가', mbAddStreamForUo:'Mass Balance Step 추가', mbUiAddStreamForUo:'Mass Balance Step 추가', removePfdTransfer:'전달 해제',
+  bomSetRuleField:'BOM 소요량 규칙 변경', bomUiSetRuleField:'BOM 소요량 규칙 변경', bomMoveRuleToMbExtra:'BOM 규칙 → Mass Balance 추가 투입',
+  pmSetNodeDescription:'UO 설명 변경', pmAddNodeLink:'UO 링크 추가', pmRemoveNodeLink:'UO 링크 삭제',
 };
 function pfdRunEdit(name, target, run){
   if(pfdEditDepth > 0 || PFD_EDIT_SKIP[name]) return run();
@@ -26939,7 +27094,7 @@ function pfdRunEdit(name, target, run){
   // v109: WI·리스트·UO 이름처럼 PFD 도면 밖의 변경은 실행취소 대상은 아니지만 감사 기록은 남긴다
   if(contentChanged && pfdBoardSnapshot() === before && DATA.auditTrail.length === auditLen){
     const cat = /Wi[A-Z]|Wi$/.test(name) ? 'Work Instruction' : /MasterImport|ItemFromNodeList/.test(name) ? 'UO 리스트' : 'Unit Operation';
-    logAudit(cat, PFD_EDIT_LABEL[name] || name, uoNode(target).name, null, null, { nodeId: target });
+    logAudit(cat, PFD_EDIT_LABEL[name] || 'Unit Operation 내용 변경', PFD_EDIT_LABEL[name] ? uoNode(target).name : `${uoNode(target).name} (${name})`, null, null, { nodeId: target });   // v136: 이름표가 없으면 일반 이름 + 상세에 함수 이름
     validateData(DATA);
   }
   if(pfdBoardSnapshot() !== before){
@@ -33712,12 +33867,14 @@ function seedReferenceMassBalance(){
   if(!DATA.processMaps.some(p=>p.id === 'pm_toz')) return;
   const mb = ensureMb('pm_toz');
   if(mb.streams.length) return;
+  const auditLen = DATA.auditTrail.length;   // v136: 시드는 감사 기록을 남기지 않는다(전에는 새로 연 사람마다 "system · mbLinkEdge" 14줄이 남았다)
   MB_TOZ_SEED.forEach(([name, nodeId, inp, out])=>{
       const id = mbCreateStream('pm_toz', { stepName: name, nodeId, stepOrder: ensureMb('pm_toz').streams.filter(s=>s.nodeId === nodeId).length + 1, s_input: String(inp), s_output: String(out) }, true);   // v113: 주인 UO
       const e = (DATA.pfdEdges[nodeId] || []).find(x=>x.lineKind === 'transfer' && (DATA.pfdShapes[nodeId] || []).some(s=>s.id === x.to && s.templateId !== 'sym_pooltank'));
       const outEdge = (DATA.pfdEdges[nodeId] || []).find(x=>x.lineKind === 'transfer' && x !== e);
       if(outEdge) mbLinkEdge('pm_toz', id, nodeId, outEdge.id, true);
   });
+  DATA.auditTrail.length = auditLen;
 }
 seedReferenceMassBalance();
 seedMbModelExample();   // v122: 17c_mb_model.js — ProA 질량·사이클·곁가지 예시
@@ -35126,6 +35283,8 @@ const PCS_CALLABLE = new Set([
   'bomUiSetRuleField',
   'bomMoveRuleToMbExtraUi',
   'masterDownloadTemplate',
+  'bomExcelDownload',
+  'openPmRootPanelFor',
   'rptToggleEdit',
   'rptOpenCfg',
   'rptSectionAddUi',
