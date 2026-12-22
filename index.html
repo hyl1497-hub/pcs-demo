@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="pcs-api-base" content="">
 <meta name="pcs-firebase" content="{&quot;apiKey&quot;:&quot;AIzaSyASB4CKv15IwJUp8pIVKXFtOYwKlY7y1es&quot;,&quot;databaseURL&quot;:&quot;https://pcs-demo-18101-default-rtdb.asia-southeast1.firebasedatabase.app&quot;}">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-6t/7uC4bC+fxok7wbrjiNxL88K2e3e9w142rVmFTrWw=' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-I51H4Vk3gQ9RTedcTN/jMxNvWROyPhY5u6sRlPy7fkY=' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>PCS Platform · Process Control System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -2841,6 +2841,42 @@ textarea.ui-dialog-input{resize:vertical; min-height:72px;}
 .pm-fit-flash{position:absolute; left:50%; top:54px; transform:translateX(-50%); z-index:35; background:rgba(42,8,16,.86); color:#fff; font-size:12px; font-weight:700; padding:6px 14px; border-radius:99px; pointer-events:none; transition:opacity .35s; box-shadow:var(--shadow-md);}
 .pm-fit-flash.out{opacity:0;}
 .pm-canvas-card:has(#pmCanvasWrap.pm-outline-mode) .pm-legend-dock{display:none;}
+
+/* ---- v133 BOM ↔ Mass Balance ---- */
+.mbx-xmat{display:flex; align-items:center; gap:8px; margin-top:7px;}
+.mbx-xmat-l{font-size:11px; font-weight:600; color:var(--ink-500); white-space:nowrap;}
+.mbx-xmat .mbx-select{flex:1; min-width:0; max-width:none;}
+.mbx-bom-line{margin-top:7px; padding:5px 8px; border-radius:7px; background:#EEF6F1; color:#1F5C3A; font-size:11.5px;}
+.mbx-bom-line.warn{background:#FFF6E5; color:#8A5A00;}
+.mbx-bomblock{margin-top:14px; border:1px dashed #C9B8BB; border-radius:10px; padding:10px 12px; background:#FBF9F9;}
+.mbx-bomblock-h{font-weight:700; font-size:12.5px; color:var(--ink-900); margin-bottom:6px;}
+.mbx-bomblock-h .mb-uo-sub{display:block; font-weight:400; margin-top:2px;}
+.mbx-bomrule{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:7px 0; border-top:1px solid #EEE6E7; font-size:12px;}
+.mbx-bomrule:first-of-type{border-top:none;}
+.mbx-bomrule .btn{white-space:nowrap; flex:none;}
+.pfd-detail-select.bom-unset{border-color:#D98E04; background:#FFF8EA; color:#8A5A00;}
+.bom-stats{display:inline-flex; gap:6px; margin-left:auto; flex-wrap:wrap;}
+.bom-stat{font-size:11.5px; font-weight:600; padding:3px 9px; border-radius:999px; border:1px solid transparent;}
+.bom-stat.unset{background:#FFF3DA; color:#8A5A00; border-color:#F0D49A;}
+.bom-stat.error{background:#FDECEC; color:#A12A2A; border-color:#F2C2C2;}
+.bom-stat.warn{background:#FFF8EA; color:#8A5A00; border-color:#F3E1B8;}
+.bom-stat.ok{background:#EAF5EE; color:#1F5C3A; border-color:#C7E3D1;}
+.bom-unset-tag{display:inline-block; font-size:10.5px; font-weight:700; color:#8A5A00; background:#FFF3DA; border:1px solid #F0D49A; border-radius:6px; padding:1px 6px; white-space:nowrap;}
+.bom-report-note{margin:0 0 14px; padding:8px 12px; border-left:3px solid #D98E04; background:#FFF8EA; color:#6B4700; font-size:12px; border-radius:0 8px 8px 0;}
+.bom-editor{padding:12px 14px; margin-bottom:14px;}
+.bom-editor-head{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;}
+.bom-editor-head > .mb-uo-sub{flex:1 1 360px;}
+.bom-editor-filter{display:flex; gap:6px;}
+.bom-editor-wrap{overflow:auto; max-height:60vh; border:1px solid var(--line, #E6DEDF); border-radius:8px;}
+.bom-editor-table{font-size:12px;}
+.bom-editor-table thead th{position:sticky; top:0; background:#F7F3F3; z-index:1;}
+.bom-editor-table td{vertical-align:middle; padding-top:6px; padding-bottom:6px;}
+.bom-editor-table tr.bom-ed-first td{border-top:1px solid #DCCFD1;}
+.bom-editor-table .pfd-detail-input, .bom-editor-table .pfd-detail-select{min-height:30px; padding-top:4px; padding-bottom:4px;}
+.bom-editor-table tr.bom-ed-unset td:first-child{box-shadow:inset 3px 0 0 #D98E04;}
+.bom-editor-table tr.bom-ed-error td:first-child{box-shadow:inset 3px 0 0 #C0392B;}
+.bom-editor-table tr.bom-ed-warn td:first-child{box-shadow:inset 3px 0 0 #E2B04A;}
+@media print{ .bom-report-note{break-inside:avoid;} }
 </style>
 </head>
 <body>
@@ -3684,7 +3720,12 @@ function validateData(data){
   Object.entries(data.massBalance||{}).forEach(([pmId, mb])=>{
     (mb.streams||[]).forEach(s=>{
       // v122: 추가 투입·곁가지 산출 줄, 사이클
-      (s.extras||[]).forEach(x=>{ if(!x.id || !['in','out'].includes(x.dir)) errors.push(`[Mass Balance] Step ${s.id} 곁가지 줄 ${x.id || '?'} 형식 오류`); });
+      (s.extras||[]).forEach(x=>{
+        if(!x.id || !['in','out'].includes(x.dir)) errors.push(`[Mass Balance] Step ${s.id} 곁가지 줄 ${x.id || '?'} 형식 오류`);
+        // v133: 추가 투입 줄의 BOM Material — 있는 Material, 투입 줄만
+        if(x.materialId && !(((data.masterLists || {}).material) || []).some(m=>m.id === x.materialId)) errors.push(`[고아 참조] MB Step ${s.id} 추가 투입 ${x.id} → Material ${x.materialId} 미존재`);
+        if(x.materialId && x.dir !== 'in') errors.push(`[Mass Balance] Step ${s.id} 산출 줄 ${x.id}에 BOM Material이 있음`);
+      });
       // v127: 회수 용기는 있는 Equipment
       ['s_vessel', 'r_vessel'].forEach(k=>{ if(s[k] && !((data.masterLists || {}).equipment || []).some(e=>e.id === s[k])) errors.push(`[고아 참조] MB Step ${s.id} ${k} → Equipment ${s[k]} 미존재`); });
       // v123: 계산식 — 아는 칸에 문자열만
@@ -5356,14 +5397,24 @@ function render(){
 /* -------- DASHBOARD -------- */
 /* ============================================================================
    05b_release_notes.js — v111  앱 버전과 "이번 버전에서 바뀐 점"
-   · PCS_APP_VERSION은 build.sh가 빌드 번호로 바꿔 넣는다(v132 자리).
+   · PCS_APP_VERSION은 build.sh가 빌드 번호로 바꿔 넣는다(v133 자리).
    · PCS_RELEASE_NOTES 맨 앞 항목은 항상 이번 빌드 버전이어야 한다(tests/unit/release-notes.test.cjs가 검사).
      버전을 올릴 때 여기 맨 앞에 한 항목을 넣는다. 테스트하는 사람이 무엇을 눌러 보면 되는지(try)를 같이 쓴다.
    · 오른쪽 위 사용자 메뉴 → "버전 vN · 바뀐 점" 으로 열고, 새 버전으로 처음 열면 알림을 한 번 띄운다.
    ========================================================================== */
-var PCS_APP_VERSION = 'v132';
+var PCS_APP_VERSION = 'v133';
 
 const PCS_RELEASE_NOTES = [
+  { version: 'v133', date: '2026-12-22', title: 'BOM ↔ Mass Balance 연결 — 지어낸 수량 없애기, 추가 투입 줄 → Material, 규칙 일괄 편집',
+    items: [
+      'BOM 소요량 규칙을 정하지 않은 Material은 이제 "규칙 미설정"으로 표시하고 수량·금액 합계에 넣지 않습니다. 예전에는 "PFD 연동 없음 → 1"로 수량 1을 지어내 BOM Report가 그럴듯하지만 틀린 숫자를 보였습니다. 보고서 머리에 계산하지 못한 Material 수를 적습니다.',
+      'Receiving 값이 빈 Step을 쓰는 규칙이 소요량 0으로 나오던 오류를 고쳤습니다. 이제 "값 없음"과 경고를 보입니다.',
+      'Mass Balance 추가 투입 줄(버퍼·Feed)에 BOM Material을 고를 수 있습니다. 고르면 그 Material이 UO 리스트에 들어가고 소요량 기준이 "MB 추가 투입"(연결한 줄 부피 합 × 계수 + 여유)이 됩니다 — 버퍼 양의 원본이 Mass Balance 하나가 됩니다. 산출 줄로 바꾸면 연결이 풀립니다.',
+      'BOM 규칙(MB Step 투입·회수량 × 계수)으로만 계산되던 버퍼는 Step 상세 "투입·산출" 탭 아래에 "수지에 들어가지 않는 양"으로 보이고, "추가 투입 줄로 옮기기"로 같은 숫자를 유지한 채 Mass Balance 줄(필요하면 같은 양의 폐액 줄)로 옮길 수 있습니다.',
+      'BOM Report "규칙 일괄 편집": 모든 UO·Material의 기준·Step·계수·여유를 한 표에서 고칩니다. "손볼 줄"만 골라 볼 수 있고, 잠긴 UO는 막힙니다. "— 미설정 —"을 고르면 규칙을 지웁니다.',
+      '시나리오 PCS(DW-TOZ-10)에 BOM 규칙이 없던 것을 고쳤습니다(시드 순서). 이미 저장된 데이터는 "새 버전 예시 가져오기"로 채울 수 있습니다.',
+    ],
+    try: ['DW-TOZ BOM Report → "규칙 일괄 편집" → "손볼 줄"', 'Mass Balance → Protein A Capture → 투입·산출 탭 → BOM Material', '같은 탭 아래 "추가 투입 줄로 옮기기"'] },
   { version: 'v132', date: '2026-11-23', title: '화면 위 탭 막대 없앰, 접힌 Process Map 머리 겹침 고침',
     items: [
       '화면 위 탭 막대(Dashboard · 문서 이름 …)를 없앴습니다. 왼쪽 메뉴와 같은 일을 하며 자리만 차지했습니다. 화면마다 작업 상태(어디까지 들어갔는지·선택)는 그대로 기억하고, 왼쪽 메뉴로 다시 가면 그 화면으로 돌아갑니다.',
@@ -10342,7 +10393,7 @@ function seedTiterScenario(){
   const res = pmDuplicateProcessMap('pm_toz', { code: src.code + '-10', name: `${src.name} — Titer 10 g/L`, label: 'Titer 10 g/L', withPfd: false });
   if(!res) return null;
   // v128: 원본 UO가 승인돼 있어 원본에 예시 계산식·회수 용기가 없으면 복제본(Draft)에 채운다 — 이미 있으면 아무것도 안 한다
-  seedMbModelExample(res.pmId); seedMbFormulas(res.pmId); seedMbVessels(res.pmId);
+  seedMbModelExample(res.pmId); seedMbFormulas(res.pmId); seedMbVessels(res.pmId); seedMbBomLink(res.pmId);
   pfdEditDepth++;
   try { Object.entries(res.idMap).forEach(([oldId, newId]) => { if(pfdHasReference(oldId)) pfdBuildReferenceDrawingAs(newId, oldId, 'g10'); }); }
   finally { pfdEditDepth--; }
@@ -10406,6 +10457,7 @@ function renderBomReport(){
   });
   const grandTotalCost = grandTotals.reduce((sum,g)=> sum + g.cost, 0);
   const prep = bomPrepSummary(reqRows);
+  const stats = bomRowStats(reqRows);   // v133
   const fmt = v => v == null ? '–' : Number(v).toLocaleString('ko-KR', { maximumFractionDigits:3 });
   const siteLabel = site === 'receiving' ? 'Receiving Site' : 'Sending Site';
 
@@ -10429,8 +10481,10 @@ function renderBomReport(){
       <b>소요량 계산</b>
       <span>규모</span>${['sending','receiving'].map(v=>`<button class="btn btn-sm ${site===v?'btn-primary':''}" data-bom-site="${v}" data-on-click="bomReportSet" data-a-click="${pcsArgs(['bomSite', v])}">${v==='sending'?'Sending':'Receiving'}</button>`).join('')}
       <span>배치 수</span><input class="pfd-detail-input" id="bomBatchesInput" style="width:70px;" type="number" min="1" step="1" value="${batches}" aria-label="배치 수" ${pcsOn('change', 'pcsCallWithValue', ['bomReportSet', 'bomBatches'])}>
-      <span class="mb-uo-sub">수량 기준은 UO 패널 → Mass Balance 탭의 "BOM 소요량"에서 Material마다 정합니다.</span>
+      <span class="bom-stats" data-bom-stats>${stats.unset ? `<span class="bom-stat unset" data-bom-stat-unset>규칙 미설정 ${stats.unset}</span>` : ''}${stats.error ? `<span class="bom-stat error">계산 안 됨 ${stats.error}</span>` : ''}${stats.warn ? `<span class="bom-stat warn">경고 ${stats.warn}</span>` : ''}${!stats.unset && !stats.error && !stats.warn ? '<span class="bom-stat ok">모든 Material 계산됨</span>' : ''}</span>
+      <button class="btn btn-sm ${ctx.bomEdit ? 'btn-primary' : ''}" data-bom-edit-toggle data-on-click="bomReportSet" data-a-click="${pcsArgs(['bomEdit'])}">${icon('edit')} 규칙 일괄 편집</button>
     </div>
+    ${ctx.bomEdit ? bomRuleEditorHtml(pm.id, reqRows, ctx) : ''}
 
     <div class="pcs-report-paper" id="bomReportPaper">
       <div class="pcs-report-header">
@@ -10450,6 +10504,7 @@ function renderBomReport(){
         <div class="pm-meta-cell"><div class="pm-meta-label">Report Generated</div><div class="pm-meta-val mono">${generatedAt}</div></div>
       </div>
 
+      ${stats.unset || stats.error ? `<div class="bom-report-note" data-bom-report-note>⚠ 소요량을 계산하지 못한 Material ${stats.unset + stats.error}개(규칙 미설정 ${stats.unset} · 값 없음 ${stats.error})는 수량·금액 합계에 들어 있지 않습니다.</div>` : ''}
       <h3 class="pcs-report-h3">1. BOM 구성 요약 (Level 1 → 2 → 3)</h3>
       <p class="pcs-report-p" style="font-size:11.5px; color:var(--ink-500);">Level 1 = Unit Operation · Level 2 = 물질 클래스(Buffer/Media/Solution/Column/Membrane) · Level 3 = 개별 Material(RM/Resin/Filter/Consumable)</p>
 
@@ -10464,9 +10519,9 @@ function renderBomReport(){
                 <tbody>${g.items.map(r=>`<tr data-bom-row="${escapeXmlAttr(r.material.id)}">
                   <td>${escapeXml(r.material.name)}</td>
                   <td><span class="bom-type-tag">${escapeXml(r.material.bomType||'-')}</span></td>
-                  <td class="mono" data-bom-qty>${fmt(r.perBatch)}</td>
+                  <td class="mono" data-bom-qty>${r.unset ? '<span class="bom-unset-tag">규칙 미설정</span>' : fmt(r.perBatch)}</td>
                   <td class="mono">${escapeXml(r.unit||'-')}</td>
-                  <td class="bom-src">${escapeXml(r.source)}${r.warn ? `<div class="mb-uo-warn">⚠ ${escapeXml(r.warn)}</div>` : ''}</td>
+                  <td class="bom-src">${r.unset ? '소요량 규칙을 정하지 않음' : `${escapeXml(r.source)}${r.warn ? `<div class="mb-uo-warn">⚠ ${escapeXml(r.warn)}</div>` : ''}`}</td>
                   <td class="mono">${typeof r.material.unitCost==='number' ? r.material.unitCost.toLocaleString('ko-KR') : '-'}</td>
                   <td class="mono">${r.cost == null ? '-' : r.cost.toLocaleString('ko-KR')}</td>
                   <td style="font-size:11.5px;">${escapeXml(r.material.vendor||'-')}</td>
@@ -11772,6 +11827,7 @@ function masterLockedUsers(listKey, itemId){
   Object.entries(DATA.nodeLists || {}).forEach(([nodeId, b]) => { if(b && (b[listKey] || []).includes(itemId) && uoNode(nodeId) && !uoEditable(nodeId)) ids.add(nodeId); });
   Object.entries(DATA.pfdLinks || {}).forEach(([nodeId, ls]) => { if((ls || []).some(l => l.listType === listKey && l.masterItemId === itemId) && uoNode(nodeId) && !uoEditable(nodeId)) ids.add(nodeId); });
   if(listKey === 'material') Object.entries(DATA.bomRules || {}).forEach(([nodeId, rs]) => { if((rs || []).some(r => r.materialId === itemId) && uoNode(nodeId) && !uoEditable(nodeId)) ids.add(nodeId); });
+  if(listKey === 'material') Object.values(DATA.massBalance || {}).forEach(mb => (mb.streams || []).forEach(s => { if(s.nodeId && (s.extras || []).some(x => x.materialId === itemId) && uoNode(s.nodeId) && !uoEditable(s.nodeId)) ids.add(s.nodeId); }));   // v133
   return [...ids].map(id => uoNode(id));
 }
 async function deleteMasterItem(listKey, itemId){
@@ -11802,10 +11858,12 @@ function masterDeleteWithCleanup(listKey, itemId){
   });
   let rules = 0;   // v126: Material이면 BOM 소요량 규칙도(예전에는 고아 참조로 남았다)
   if(listKey === 'material') Object.keys(DATA.bomRules || {}).forEach(nodeId => { const before = DATA.bomRules[nodeId].length; DATA.bomRules[nodeId] = DATA.bomRules[nodeId].filter(r => r.materialId !== itemId); rules += before - DATA.bomRules[nodeId].length; if(!DATA.bomRules[nodeId].length) delete DATA.bomRules[nodeId]; });
+  let mbx = 0;   // v133: Mass Balance 추가 투입 줄의 BOM Material 연결
+  if(listKey === 'material') Object.values(DATA.massBalance || {}).forEach(mb => (mb.streams || []).forEach(s => (s.extras || []).forEach(x => { if(x.materialId === itemId){ delete x.materialId; mbx++; } })));
   store.deleteMasterItem(listKey, itemId);
-  if(lists || links || rules) logAudit('Master Data', 'Delete Cleanup', `${listKey} ${itemId}: UO 리스트 ${lists}곳 · PFD 연동 ${links}건${rules ? ` · 소요량 규칙 ${rules}건` : ''} 정리`);
+  if(lists || links || rules || mbx) logAudit('Master Data', 'Delete Cleanup', `${listKey} ${itemId}: UO 리스트 ${lists}곳 · PFD 연동 ${links}건${rules ? ` · 소요량 규칙 ${rules}건` : ''}${mbx ? ` · MB 추가 투입 연결 ${mbx}건` : ''} 정리`);
   validateData(DATA);
-  return { lists, links, rules };
+  return { lists, links, rules, mbx };
 }
 /* 우측 편집기 패널 HTML — Process Map Unit Operation 패널과 같은 .pm-side-panel 클래스를 재사용해 시각 언어를 통일한다 */
 function renderMasterEditorPanel(){
@@ -22577,6 +22635,7 @@ var BOM_BASIS = {   // var: 앞 조각이 로드 중에 부를 수 있다(LESSON
   fixed:    { label: '배치당 고정량', hint: '계수 = 배치당 양(Receiving은 Scale Factor를 곱함)' },
   mbInput:  { label: 'MB Step 투입량', hint: 'Mass Balance Step 투입량 × 계수(예: L 버퍼 / L 로딩)' },
   mbOutput: { label: 'MB Step 회수량', hint: 'Mass Balance Step 회수량 × 계수' },
+  mbExtra:  { label: 'MB 추가 투입', hint: 'Mass Balance 추가 투입 줄(버퍼·Feed) 중 이 Material에 연결한 줄의 부피 합 × 계수 — 원본은 Mass Balance' },   // v133
 };
 var MB_UNIT_DIM = { mL: ['V', 0.001], L: ['V', 1], m3: ['V', 1000], mg: ['M', 1e-6], g: ['M', 0.001], kg: ['M', 1] };
 
@@ -22592,7 +22651,13 @@ function mbConvertUnit(v, from, to){
 function bomRound(v){ return v == null || !isFinite(v) ? null : Math.round(v * 1000) / 1000; }
 function bomRuleOf(rules, materialId){
   const r = (rules || []).find(x => x.materialId === materialId);
-  return Object.assign({ basis: 'pfd', factor: 1, overage: 0, streamId: '', scale: true, note: '' }, r || {}, { materialId });
+  return Object.assign({ basis: 'pfd', factor: 1, overage: 0, streamId: '', scale: true, note: '' }, r || {}, { materialId, explicit: !!r });   // v133: explicit — 사용자가 정한 규칙인가
+}
+/* v133: UO의 Step들에서 이 Material에 연결한 추가 투입 줄 [{ s, x }] */
+function bomLinkedExtras(streams, materialId){
+  const out = [];
+  (streams || []).forEach(s => (s.extras || []).forEach(x => { if(x.materialId === materialId && x.dir === 'in') out.push({ s, x }); }));
+  return out;
 }
 /* Material 하나의 배치당 소요량.
    o: { material, rule, streams(그 UO의 Step, 순서대로), pfdCount, site:'sending'|'receiving', scaleFactor, uoName }
@@ -22619,14 +22684,33 @@ function bomRequirement(o){
     const raw = mbTotalNum(s, s[pfx + (r.basis === 'mbInput' ? 'input' : 'output')]);   // v122: 사이클당으로 적은 값은 × 사이클
     const su = s[pfx + 'unit'] || 'L';
     const where = `${o.uoName || ''} · MB "${s.stepName || 'Step'}" ${recv ? 'Receiving' : 'Sending'} ${which}`;
-    if(!isFinite(raw)) return out(null, `${where} 값 없음`, `Step "${s.stepName || ''}"의 ${recv ? 'Receiving' : 'Sending'} ${which}량이 비어 있습니다`);
+    if(raw == null || !isFinite(raw)) return out(null, `${where} 값 없음`, `Step "${s.stepName || ''}"의 ${recv ? 'Receiving' : 'Sending'} ${which}량이 비어 있습니다`);   // v133: null은 isFinite를 통과해 0이 됐다
     const conv = mbConvertUnit(raw, su, unit);
     const base = conv == null ? raw : conv;
     const warn = conv == null && unit && su !== unit ? `단위가 다릅니다(${su} → ${unit}) — 계수에 환산을 넣으세요(예: kg/L)` : '';
     return out(base * factor * (1 + ov / 100), `${where} ${raw} ${su}${conv != null && su !== unit ? ` (= ${bomRound(conv)} ${unit})` : ''} × ${factor}${more}`, warn);
   }
+  if(r.basis === 'mbExtra'){   // v133: Mass Balance 추가 투입 줄(원본은 Mass Balance)
+    const links = bomLinkedExtras(o.streams, m.id);
+    if(!links.length) return out(null, `${o.uoName || ''} · 연결된 추가 투입 줄 없음`, 'Mass Balance Step의 추가 투입 줄(버퍼·Feed)에 이 Material을 연결하세요');
+    let sum = 0, warn = '';
+    const parts = [];
+    for(const { s, x } of links){
+      const pfx = recv ? 'r_' : 's_';
+      const raw = mbTotalNum(s, x[pfx + 'vol']);
+      const su = s[pfx + 'unit'] || 'L';
+      if(raw == null || !isFinite(raw)) return out(null, `${o.uoName || ''} · MB "${s.stepName || 'Step'}" "${x.name || ''}" ${recv ? 'Receiving' : 'Sending'} 부피 없음`, `Step "${s.stepName || ''}"의 추가 투입 "${x.name || ''}" ${recv ? 'Receiving' : 'Sending'} 부피가 비어 있습니다`);
+      const conv = mbConvertUnit(raw, su, unit);
+      if(conv == null && unit && su !== unit) warn = `단위가 다릅니다(${su} → ${unit}) — 계수에 환산을 넣으세요(예: kg/L)`;
+      sum += conv == null ? raw : conv;
+      parts.push(`"${s.stepName || 'Step'}" ${x.name || '추가 투입'} ${bomRound(raw)} ${su}${s.perCycle && mbCycles(s) > 1 ? ` (사이클당 × ${mbCycles(s)})` : ''}`);
+    }
+    return out(sum * factor * (1 + ov / 100), `${o.uoName || ''} · MB 추가 투입 ${parts.join(' + ')}${factor !== 1 ? ` × ${factor}` : ''}${more}`, warn);
+  }
   const n = o.pfdCount || 0;
-  return out((n || 1) * factor * (1 + ov / 100), `${n ? `PFD 도형 ${n}개` : 'PFD 연동 없음 → 1'}${factor !== 1 ? ` × ${factor}` : ''}${more}`);
+  // v133: 규칙을 정하지 않았고 PFD에 도형도 없으면 1을 지어내지 않는다 — "규칙 미설정"(계산 안 함)
+  if(r.explicit === false && !n) return Object.assign(out(null, '규칙 미설정', '소요량 기준을 정하세요 — 정하기 전에는 BOM 수량·금액에 넣지 않습니다'), { unset: true });
+  return out((n || 1) * factor * (1 + ov / 100), `${n ? `PFD 도형 ${n}개${r.explicit === false ? ' (기본 기준)' : ''}` : 'PFD 연동 없음 → 1'}${factor !== 1 ? ` × ${factor}` : ''}${more}`, n ? '' : 'PFD에 이 Material 도형이 없어 1로 계산했습니다');
 }
 /* 준비량 요약: bomClass → Material별 합(같은 단위끼리), 쓰는 UO 목록 */
 function bomPrepSummary(rows){
@@ -22714,6 +22798,21 @@ function mbStreamsOfUo(nodeId){
   return ((DATA.massBalance[n.pmId] || {}).streams || []).filter(s => s.nodeId === nodeId).sort((a, b) => (a.stepOrder || 0) - (b.stepOrder || 0));
 }
 function bomRulesOf(nodeId){ return (DATA.bomRules && DATA.bomRules[nodeId]) || []; }
+function bomPfdCount(nodeId, materialId){ return ((DATA.pfdLinks && DATA.pfdLinks[nodeId]) || []).some(l => l.listType === 'material' && l.masterItemId === materialId) ? pfdCountMaterialInstances(nodeId, materialId) : 0; }
+/* v133: UO 하나·Material 하나의 배치당 소요량(BOM Report와 같은 계산) */
+function bomRequirementFor(nodeId, materialId, site){
+  const node = uoNode(nodeId), m = getMasterItem('material', materialId);
+  if(!node || !m) return null;
+  const mb = ensureMb(node.pmId);
+  return bomRequirement({ material: m, rule: bomRuleOf(bomRulesOf(nodeId), materialId), streams: mbStreamsOfUo(nodeId), pfdCount: bomPfdCount(nodeId, materialId), site, scaleFactor: mb.scaleFactor, uoName: node.name });
+}
+/* v133 순수: Mass Balance Step 하나를 기준으로 계산되는 BOM 규칙(MB Step 투입·회수량) — Mass Balance 수지 밖의 양.
+   rules: 그 UO의 규칙, mats: UO Material 리스트(마스터 항목), streams: UO의 Step(순서대로) → [{ material, rule }] */
+function bomRulesOnStep(rules, mats, streams, sid){
+  const first = (streams || [])[0];
+  return (mats || []).map(m => ({ material: m, rule: bomRuleOf(rules, m.id) }))
+    .filter(({ rule }) => (rule.basis === 'mbInput' || rule.basis === 'mbOutput') && ((rule.streamId && rule.streamId === sid) || (!rule.streamId && first && first.id === sid) || (rule.streamId && !(streams || []).some(x => x.id === rule.streamId) && first && first.id === sid)));
+}
 /* Process Map의 UO·Material 소요량 줄(계층 순서). batches: 배치 수 */
 function bomRequirementRowsForPm(pmId, site, batches){
   const mb = ensureMb(pmId);
@@ -22725,7 +22824,7 @@ function bomRequirementRowsForPm(pmId, site, batches){
     const streams = mbStreamsOfUo(node.id);
     mats.forEach(m => {
       const rule = bomRuleOf(bomRulesOf(node.id), m.id);
-      const req = bomRequirement({ material: m, rule, streams, pfdCount: ((DATA.pfdLinks && DATA.pfdLinks[node.id]) || []).some(l => l.listType === 'material' && l.masterItemId === m.id) ? pfdCountMaterialInstances(node.id, m.id) : 0, site, scaleFactor: mb.scaleFactor, uoName: node.name });
+      const req = bomRequirement({ material: m, rule, streams, pfdCount: bomPfdCount(node.id, m.id), site, scaleFactor: mb.scaleFactor, uoName: node.name });
       const total = req.perBatch == null ? null : bomRound(req.perBatch * nb);
       const cost = typeof m.unitCost === 'number' && total != null ? Math.round(total * m.unitCost) : null;
       rows.push(Object.assign({ node, number: r.number, material: m, rule, total, cost }, req));
@@ -22777,6 +22876,17 @@ function bomSetRuleField(nodeId, materialId, field, value){
   if(!n || !BOM_RULE_FIELDS.includes(field)) return false;
   if(!(ensureNodeListBucket(nodeId).material || []).includes(materialId)) return false;
   let v = value;
+  if(field === 'basis' && (v === '' || v == null)){   // v133: "— 미설정 —"으로 되돌리기 = 규칙 지우기
+    const list0 = (DATA.bomRules && DATA.bomRules[nodeId]) || [];
+    const r0 = list0.find(x => x.materialId === materialId);
+    if(!r0) return false;
+    DATA.bomRules[nodeId] = list0.filter(x => x !== r0);
+    if(!DATA.bomRules[nodeId].length) delete DATA.bomRules[nodeId];
+    const m0 = getMasterItem('material', materialId);
+    logAudit('BOM', '소요량 규칙 지움', `${n.name} · ${m0 ? m0.name : materialId} → 규칙 미설정`, r0.basis, null, { nodeId, pmId: n.pmId });
+    validateData(DATA);
+    return true;
+  }
   if(field === 'basis'){ if(!BOM_BASIS[v]) return false; }
   else if(field === 'factor' || field === 'overage'){ v = parseFloat(String(v).replace(/,/g, '')); if(!isFinite(v) || v < 0) return false; }
   else if(field === 'scale') v = v === true || v === 'true' || v === 'on';
@@ -22785,7 +22895,7 @@ function bomSetRuleField(nodeId, materialId, field, value){
   const list = DATA.bomRules[nodeId] = DATA.bomRules[nodeId] || [];
   let r = list.find(x => x.materialId === materialId);
   const before = bomRuleOf(list, materialId)[field];
-  if(before === v) return false;
+  if(before === v && r) return false;   // v133: 아직 규칙이 없으면 기본값과 같아도 "정한 규칙"으로 만든다
   if(!r){ r = { materialId, basis: 'pfd', factor: 1, overage: 0 }; list.push(r); }
   r[field] = v;
   const m = getMasterItem('material', materialId);
@@ -22794,6 +22904,99 @@ function bomSetRuleField(nodeId, materialId, field, value){
   return true;
 }
 function bomUiSetRuleField(nodeId, materialId, field, value){ if(bomSetRuleField(nodeId, materialId, field, value)) render(); }
+/* [store] v133 BOM 규칙(MB Step 투입·회수량 × 계수)으로만 있던 버퍼를 Mass Balance 추가 투입 줄로 옮긴다.
+   부피 = Step 값 × 계수(준비 여유는 BOM 규칙에 남김), 농도 0. withWaste면 같은 양을 폐액 줄로도(평형·세척·DF 버퍼는 폐액으로 나간다).
+   규칙은 "MB 추가 투입"·계수 1로 — 그 뒤 원본은 Mass Balance 하나. 반환 추가한 줄 id 또는 null */
+function bomMoveRuleToMbExtra(nodeId, materialId, sid, withWaste){
+  const n = uoNode(nodeId), m = getMasterItem('material', materialId);
+  if(!n || !m) return null;
+  const streams = mbStreamsOfUo(nodeId);
+  const s = streams.find(x => x.id === sid);
+  if(!s) return null;
+  const list = (DATA.bomRules && DATA.bomRules[nodeId]) || [];
+  const r = list.find(x => x.materialId === materialId);
+  if(!r || !bomRulesOnStep(list, [m], streams, sid).length) return null;
+  const factor = isFinite(parseFloat(r.factor)) ? parseFloat(r.factor) : 1;
+  const vol = pfx => {
+    const raw = mbTotalNum(s, s[pfx + (r.basis === 'mbInput' ? 'input' : 'output')]);
+    if(raw == null || !isFinite(raw)) return '';
+    if(mbConvertUnit(1, s[pfx + 'unit'] || 'L', m.unit) == null) return null;   // 다른 차원(예: L → kg)은 옮기지 않는다
+    const v = raw * factor;
+    return String(s.perCycle ? Math.round(v / mbCycles(s) * 1000) / 1000 : Math.round(v * 1000) / 1000);   // 사이클당으로 적는 Step이면 사이클당 값으로
+  };
+  const sv = vol('s_'), rv = vol('r_');
+  if(sv === null || rv === null || sv === '') return null;
+  const x = { id: genId('mbx'), kind: 'buffer', dir: 'in', name: m.name, s_vol: sv, s_conc: '0', r_vol: rv, r_conc: rv === '' ? '' : '0', materialId };
+  const add = [x];
+  if(withWaste) add.push({ id: genId('mbx'), kind: 'waste', dir: 'out', name: `${m.name} 폐액`, s_vol: sv, s_conc: '0', r_vol: rv, r_conc: rv === '' ? '' : '0' });
+  s.extras = (s.extras || []).concat(add);
+  const before = `${BOM_BASIS[r.basis].label} × ${factor}`;
+  r.basis = 'mbExtra'; r.factor = 1; delete r.streamId;
+  r.note = `${r.note ? r.note + ' · ' : ''}MB 추가 투입으로 옮김(전: ${before})`;
+  logAudit('BOM', '소요량 규칙 → Mass Balance 추가 투입', `${n.name} · ${m.name}: ${before} → MB "${s.stepName || sid}" 추가 투입 ${sv} ${s.s_unit || 'L'}${withWaste ? ' + 같은 양 폐액' : ''}`, before, 'mbExtra', { nodeId, pmId: n.pmId });
+  validateData(DATA);
+  return x.id;
+}
+async function bomMoveRuleToMbExtraUi(nodeId, materialId, sid){
+  const m = getMasterItem('material', materialId);
+  const r = await uiForm({ title: 'Mass Balance 추가 투입 줄로 옮기기', okLabel: '옮기기', message: `"${m ? m.name : ''}"은(는) 지금 BOM 규칙(Step 값 × 계수)으로만 계산되어 Mass Balance 수지에 들어가지 않습니다.\n옮기면 이 Step에 추가 투입 줄(부피 = Step 값 × 계수, 농도 0)이 생기고, BOM 소요량은 그 줄을 따릅니다(준비 여유는 그대로). 소요량 숫자는 바뀌지 않습니다.`, fields: [
+    { key: 'waste', label: '같은 양을 폐액 줄로도 적기', type: 'select', options: ['예 — 평형·세척·DF 버퍼처럼 폐액으로 나감', '아니오 — 투입 줄만'], value: '예 — 평형·세척·DF 버퍼처럼 폐액으로 나감' },
+  ] });
+  if(!r) return;
+  const id = bomMoveRuleToMbExtra(nodeId, materialId, sid, String(r.waste || '').startsWith('예'));
+  if(id){ uiToast('Mass Balance 추가 투입 줄로 옮겼습니다.', { kind: 'success' }); render(); }
+  else uiAlert('옮길 수 없습니다 — Step 값이 비었거나, 단위 차원이 다르거나(예: L → kg), Unit Operation이 잠겨 있습니다.', { title: 'Mass Balance 추가 투입 줄로 옮기기' });
+}
+/* v133: 추가 투입 카드의 BOM Material 고르기 — UO 리스트를 먼저, 나머지 Master는 따로(고르면 UO 리스트에 들어감) */
+function mbExtraMaterialSelect(pmId, s, x, editable){
+  if(x.dir !== 'in') return '';
+  const listIds = s.nodeId ? (ensureNodeListBucket(s.nodeId).material || []) : [];
+  const all = getMasterArray('material') || [];
+  const opt = m => `<option value="${escapeXmlAttr(m.id)}" ${x.materialId === m.id ? 'selected' : ''}>${escapeXml(m.name)}${m.unit ? ' (' + escapeXml(m.unit) + ')' : ''}</option>`;
+  const inList = all.filter(m => listIds.includes(m.id)), other = all.filter(m => !listIds.includes(m.id));
+  const dis = editable && s.nodeId ? '' : 'disabled';
+  const title = s.nodeId ? 'BOM Material — 고르면 BOM 소요량이 이 줄의 부피를 따릅니다' : '주인 UO가 없는 Step은 BOM에 연결할 수 없습니다';
+  return `<select class="mbx-select mbx-mat" ${dis} title="${escapeXmlAttr(title)}" aria-label="${escapeXmlAttr((x.name || '') + ' BOM Material')}" data-mbx-material="${escapeXmlAttr(x.id)}" ${pcsOn('change', 'pcsCallWithValue', ['mbUiSetExtra', pmId, s.id, x.id, 'materialId'])}>
+    <option value="">BOM 연결 안 함</option>${inList.length ? `<optgroup label="이 UO의 Material">${inList.map(opt).join('')}</optgroup>` : ''}${other.length ? `<optgroup label="Material Master (고르면 UO 리스트에 추가)">${other.map(opt).join('')}</optgroup>` : ''}</select>`;
+}
+/* v133: 추가 투입 카드 아래 — 연결한 Material의 BOM 소요량 한 줄 */
+function mbExtraBomLine(s, x){
+  if(!x.materialId || !s.nodeId) return '';
+  const m = getMasterItem('material', x.materialId);
+  if(!m) return '';
+  const site = ensureMb(uoNode(s.nodeId) ? uoNode(s.nodeId).pmId : '').activeVersion === 'receiving' ? 'receiving' : 'sending';
+  const inList = (ensureNodeListBucket(s.nodeId).material || []).includes(m.id);
+  const rule = bomRuleOf(bomRulesOf(s.nodeId), m.id);
+  if(!inList) return `<div class="mbx-bom-line warn" data-mbx-bom="${escapeXmlAttr(x.id)}">⚠ ${escapeXml(m.name)}이(가) UO Material 리스트에 없어 BOM에 들어가지 않습니다</div>`;
+  if(rule.basis !== 'mbExtra') return `<div class="mbx-bom-line warn" data-mbx-bom="${escapeXmlAttr(x.id)}">⚠ BOM 기준이 "${escapeXml(BOM_BASIS[rule.basis].label)}"이라 이 줄을 쓰지 않습니다 — UO의 BOM 소요량에서 기준을 "MB 추가 투입"으로 바꾸세요</div>`;
+  const req = bomRequirementFor(s.nodeId, m.id, site);
+  return `<div class="mbx-bom-line" data-mbx-bom="${escapeXmlAttr(x.id)}">BOM · ${escapeXml(m.name)} 배치당 <b>${req && req.perBatch != null ? escapeXml(req.perBatch.toLocaleString('ko-KR')) + ' ' + escapeXml(req.unit) : '–'}</b> (${site === 'receiving' ? 'Receiving' : 'Sending'}${rule.overage ? ` · 여유 ${escapeXml(String(rule.overage))}%` : ''})${req && req.warn ? ` <span class="mb-uo-warn">⚠ ${escapeXml(req.warn)}</span>` : ''}</div>`;
+}
+/* v133: Step의 "BOM 연동" 구역 — 이 Step 값으로 계산되는데 Mass Balance 수지에는 없는 버퍼(옮기기 단추) */
+function mbStepBomBlockHtml(pmId, s, editable){
+  if(!s.nodeId || !uoNode(s.nodeId)) return '';
+  const streams = mbStreamsOfUo(s.nodeId);
+  const mats = (ensureNodeListBucket(s.nodeId).material || []).map(id => getMasterItem('material', id)).filter(Boolean);
+  const on = bomRulesOnStep(bomRulesOf(s.nodeId), mats, streams, s.id);
+  if(!on.length) return '';
+  const site = ensureMb(pmId).activeVersion === 'receiving' ? 'receiving' : 'sending';
+  const rows = on.map(({ material: m, rule }) => {
+    const req = bomRequirementFor(s.nodeId, m.id, site);
+    const movable = editable && MB_UNIT_DIM[m.unit] && MB_UNIT_DIM[m.unit][0] === 'V' && mbConvertUnit(1, s.s_unit || 'L', m.unit) != null;
+    return `<div class="mbx-bomrule" data-mb-bomrule="${escapeXmlAttr(m.id)}"><div><b>${escapeXml(m.name)}</b> <span class="mb-uo-sub">${escapeXml(BOM_BASIS[rule.basis].label)} × ${escapeXml(String(rule.factor))}${rule.overage ? ` + 여유 ${escapeXml(String(rule.overage))}%` : ''}</span>
+      <div class="mb-uo-sub">배치당 ${req && req.perBatch != null ? escapeXml(req.perBatch.toLocaleString('ko-KR')) + ' ' + escapeXml(req.unit) : '–'} (${site === 'receiving' ? 'Receiving' : 'Sending'}) — 이 양은 위 수지에 들어가지 않습니다</div></div>
+      ${movable ? `<button class="btn btn-sm" data-mb-bom-move="${escapeXmlAttr(m.id)}" data-on-click="bomMoveRuleToMbExtraUi" data-a-click="${pcsArgs([s.nodeId, m.id, s.id])}">추가 투입 줄로 옮기기</button>` : ''}</div>`;
+  }).join('');
+  return `<div class="mbx-bomblock" data-mb-bomblock="${escapeXmlAttr(s.id)}"><div class="mbx-bomblock-h">BOM 규칙으로만 계산되는 버퍼 <span class="mb-uo-sub">Step 값 × 계수 — 옮기면 Mass Balance 수지와 BOM이 같은 숫자를 씁니다</span></div>${rows}</div>`;
+}
+
+/* v133: 소요량 기준 고르기 — 규칙을 정하지 않았으면 "— 미설정 —"이 골라져 있다(고르면 정한 규칙이 됨, 다시 고르면 지움) */
+function bomBasisSelect(nodeId, r, dis){
+  return `<select class="pfd-detail-select ${r.rule.explicit ? '' : 'bom-unset'}" ${dis} aria-label="소요량 기준" data-bom-basis="${escapeXmlAttr(r.material.id)}" ${pcsOn('change', 'pcsCallWithValue', ['bomUiSetRuleField', nodeId, r.material.id, 'basis'])}>
+    <option value="" ${r.rule.explicit ? '' : 'selected'}>— 미설정 —</option>${Object.entries(BOM_BASIS).map(([k, b]) => `<option value="${k}" ${r.rule.explicit && r.rule.basis === k ? 'selected' : ''} title="${escapeXmlAttr(b.hint)}">${escapeXml(b.label)}</option>`).join('')}</select>`;
+}
+/* v133 순수: 소요량 줄 상태 — 'unset'(규칙 미설정) | 'error'(계산 불가) | 'warn'(경고) | 'ok' */
+function bomRowState(r){ return r.unset ? 'unset' : r.perBatch == null ? 'error' : r.warn ? 'warn' : 'ok'; }
 
 /* ---------- 화면: UO 패널 "Mass Balance" 탭 ---------- */
 function renderUoMassBalanceBody(node){
@@ -22815,7 +23018,7 @@ function renderUoMassBalanceBody(node){
   const stepOpts = (r) => `<option value="">첫 Step</option>` + streams.map(s => `<option value="${escapeXmlAttr(s.id)}" ${r.rule.streamId === s.id ? 'selected' : ''}>${escapeXml(s.stepName || s.id)}</option>`).join('');
   const bomRows = bom.map(r => `<tr data-bom-rule="${escapeXmlAttr(r.material.id)}">
       <td><b>${escapeXml(r.material.name)}</b><div class="mb-uo-sub">${escapeXml(r.material.bomClass || '-')} · ${escapeXml(r.material.unit || '')}</div></td>
-      <td><select class="pfd-detail-select" ${dis} aria-label="소요량 기준" ${pcsOn('change', 'pcsCallWithValue', ['bomUiSetRuleField', node.id, r.material.id, 'basis'])}>${Object.entries(BOM_BASIS).map(([k, b]) => `<option value="${k}" ${r.rule.basis === k ? 'selected' : ''} title="${escapeXmlAttr(b.hint)}">${escapeXml(b.label)}</option>`).join('')}</select>
+      <td>${bomBasisSelect(node.id, r, dis)}
         ${r.rule.basis === 'mbInput' || r.rule.basis === 'mbOutput' ? `<select class="pfd-detail-select" style="margin-top:4px;" ${dis} aria-label="Mass Balance Step" ${pcsOn('change', 'pcsCallWithValue', ['bomUiSetRuleField', node.id, r.material.id, 'streamId'])}>${stepOpts(r)}</select>` : ''}</td>
       <td><input class="pfd-detail-input" style="width:64px;" value="${escapeXmlAttr(String(r.rule.factor))}" ${dis} aria-label="계수" ${pcsOn('change', 'pcsCallWithValue', ['bomUiSetRuleField', node.id, r.material.id, 'factor'])}></td>
       <td><input class="pfd-detail-input" style="width:52px;" value="${escapeXmlAttr(String(r.rule.overage || 0))}" ${dis} aria-label="준비 여유 %" ${pcsOn('change', 'pcsCallWithValue', ['bomUiSetRuleField', node.id, r.material.id, 'overage'])}></td>
@@ -22900,8 +23103,47 @@ function bomReportSet(key, value){
   const ctx = getActiveTab().ctx;
   if(key === 'bomSite') ctx.bomSite = value === 'receiving' ? 'receiving' : 'sending';
   else if(key === 'bomBatches') ctx.bomBatches = Math.max(1, Math.min(999, parseInt(value, 10) || 1));
+  else if(key === 'bomEdit') ctx.bomEdit = value == null ? !ctx.bomEdit : !!value;   // v133 규칙 일괄 편집
+  else if(key === 'bomEditFilter') ctx.bomEditFilter = ['all', 'todo'].includes(value) ? value : 'all';
   else return;
   render();
+}
+/* v133 순수: 소요량 줄 상태 개수 */
+function bomRowStats(rows){
+  const st = { unset: 0, error: 0, warn: 0, ok: 0 };
+  (rows || []).forEach(r => { st[bomRowState(r)]++; });
+  return st;
+}
+/* v133: BOM Report 위 "규칙 일괄 편집" — Process Map의 모든 UO·Material 규칙을 한 표에서(UO 패널을 하나씩 열지 않고) */
+function bomRuleEditorHtml(pmId, rows, ctx){
+  const filter = ctx.bomEditFilter === 'todo' ? 'todo' : 'all';
+  const shown = filter === 'todo' ? rows.filter(r => bomRowState(r) !== 'ok') : rows;
+  const fmt = v => v == null ? '–' : Number(v).toLocaleString('ko-KR', { maximumFractionDigits: 3 });
+  let prevUo = null;
+  const tr = shown.map(r => {
+    const ed = uoEditable(r.node.id), dis = ed ? '' : 'disabled';
+    const streams = mbStreamsOfUo(r.node.id);
+    const stepSel = r.rule.basis === 'mbInput' || r.rule.basis === 'mbOutput'
+      ? `<select class="pfd-detail-select" ${dis} aria-label="${escapeXmlAttr(r.material.name)} Mass Balance Step" ${pcsOn('change', 'pcsCallWithValue', ['bomUiSetRuleField', r.node.id, r.material.id, 'streamId'])}><option value="">첫 Step${streams[0] ? ` (${escapeXml(streams[0].stepName || '')})` : ''}</option>${streams.map(s => `<option value="${escapeXmlAttr(s.id)}" ${r.rule.streamId === s.id ? 'selected' : ''}>${escapeXml(s.stepName || s.id)}</option>`).join('')}</select>`
+      : r.rule.basis === 'mbExtra' ? `<span class="mb-uo-sub">${bomLinkedExtras(streams, r.material.id).map(({ s, x }) => escapeXml(`${s.stepName || ''} · ${x.name || ''}`)).join('<br>') || '연결한 줄 없음'}</span>` : '<span class="mb-uo-sub">–</span>';
+    const num = (f, w) => `<input class="pfd-detail-input mono" style="width:${w}px;" value="${escapeXmlAttr(String(r.rule[f] ?? ''))}" ${dis} aria-label="${escapeXmlAttr(r.material.name + ' ' + (f === 'factor' ? '계수' : '여유 %'))}" ${pcsOn('change', 'pcsCallWithValue', ['bomUiSetRuleField', r.node.id, r.material.id, f])}>`;
+    const state = bomRowState(r);
+    const firstOfUo = prevUo !== r.node.id; prevUo = r.node.id;   // 같은 UO의 둘째 줄부터는 UO 칸을 비워 묶음으로 보이게
+    return `<tr class="bom-ed-${state} ${firstOfUo ? 'bom-ed-first' : ''}" data-bom-ed-row="${escapeXmlAttr(r.node.id + '|' + r.material.id)}">
+      <td class="mono">${firstOfUo ? escapeXml(r.number || '') : ''}</td>
+      <td>${firstOfUo ? `${escapeXml(r.node.name)}${ed ? '' : ` <span class="badge badge-gray">${escapeXml(uoStatusOf(r.node.id))} · 잠김</span>`}` : (ed ? '' : '<span class="mb-uo-sub">잠김</span>')}</td>
+      <td><b>${escapeXml(r.material.name)}</b><div class="mb-uo-sub">${escapeXml(r.material.bomClass || '-')} · ${escapeXml(r.material.unit || '')}</div></td>
+      <td>${bomBasisSelect(r.node.id, r, dis)}</td><td>${stepSel}</td><td>${num('factor', 64)}</td><td>${num('overage', 52)}</td>
+      <td class="mono" data-bom-ed-qty>${state === 'unset' ? '<span class="bom-unset-tag">규칙 미설정</span>' : `${fmt(r.perBatch)} ${escapeXml(r.unit || '')}`}</td>
+      <td class="bom-src">${state === 'unset' ? '<span class="mb-uo-sub">기준을 고르면 계산합니다</span>' : `${escapeXml(r.source)}${r.warn ? `<div class="mb-uo-warn">⚠ ${escapeXml(r.warn)}</div>` : ''}`}</td></tr>`;
+  }).join('');
+  return `<section class="card no-print bom-editor" data-bom-editor aria-label="소요량 규칙 일괄 편집">
+    <div class="bom-editor-head"><b>소요량 규칙 일괄 편집</b>
+      <span class="mb-uo-sub">기준: PFD 인스턴스 수 · 배치당 고정량 · MB Step 투입/회수량 × 계수 · MB 추가 투입(Mass Balance 줄에 연결한 Material). 잠긴 UO는 재작업을 시작해야 고칠 수 있습니다.</span>
+      <div class="bom-editor-filter">${[['all', `전체 ${rows.length}`], ['todo', `손볼 줄 ${rows.filter(r => bomRowState(r) !== 'ok').length}`]].map(([k, l]) => `<button class="btn btn-sm ${filter === k ? 'btn-primary' : ''}" data-bom-ed-filter="${k}" data-on-click="bomReportSet" data-a-click="${pcsArgs(['bomEditFilter', k])}">${escapeXml(l)}</button>`).join('')}</div></div>
+    <div class="bom-editor-wrap"><table class="data-table bom-editor-table"><thead><tr><th>No.</th><th>Unit Operation</th><th>Material</th><th>기준</th><th>Step · 연결한 줄</th><th>계수</th><th>여유 %</th><th>배치당</th><th>근거</th></tr></thead>
+    <tbody>${tr || `<tr><td colspan="9" style="text-align:center; color:var(--ink-400); padding:14px;">손볼 줄이 없습니다 — 모든 Material의 소요량이 계산됩니다.</td></tr>`}</tbody></table></div>
+  </section>`;
 }
 /* ============================================================================
    17c_mb_model.js — v122  Mass Balance 모델 보완
@@ -22917,7 +23159,7 @@ var MB_EXTRA_KINDS = [
   ['flowthrough', 'Flow-through', 'out'], ['strip', 'Strip·Regeneration', 'out'], ['waste', '폐액', 'out'],
   ['sample', 'QC 샘플', 'out'], ['holdup', 'Hold-up·라인 잔량', 'out'], ['other', '기타', 'both'],
 ];
-var MB_EXTRA_FIELDS = ['kind', 'name', 's_vol', 's_conc', 'r_vol', 'r_conc', 'dir'];
+var MB_EXTRA_FIELDS = ['kind', 'name', 's_vol', 's_conc', 'r_vol', 'r_conc', 'dir', 'materialId'];   // v133: materialId — 추가 투입 줄 → BOM Material
 
 /* ---------- 순수 함수 ---------- */
 function mbCycles(s){ const c = parseInt(s && s.cycles, 10); return c > 1 ? c : 1; }
@@ -23005,6 +23247,7 @@ function mbSetExtraField(pmId, sid, xid, field, value){
   const s = getMbStreamById(pmId, sid);
   const x = s && (s.extras || []).find(e => e.id === xid);
   if(!x || !MB_EXTRA_FIELDS.includes(field)) return false;
+  if(field === 'materialId') return mbLinkExtraMaterial(pmId, s, x, value);
   let v = String(value == null ? '' : value).trim();
   if(field === 'dir' && !['in', 'out'].includes(v)) return false;
   if(field === 'kind'){ if(!MB_EXTRA_KINDS.some(k => k[0] === v)) return false; }
@@ -23013,7 +23256,9 @@ function mbSetExtraField(pmId, sid, xid, field, value){
   const old = x[field];
   x[field] = v;
   if(field === 'kind'){ const d = mbExtraDefaults(v); if((MB_EXTRA_KINDS.find(k => k[0] === v) || [])[2] !== 'both') x.dir = d.dir; }
-  logAudit('Mass Balance', '곁가지 줄 값', `${pmId} · ${s.stepName || sid} · ${x.name} ${field} = ${v}`, old, v, { nodeId: s.nodeId, pmId });
+  const unlinked = x.materialId && x.dir !== 'in' ? x.materialId : null;   // v133: 산출 줄은 Material(구매 소요량)을 갖지 않는다
+  if(unlinked) delete x.materialId;
+  logAudit('Mass Balance', '곁가지 줄 값', `${pmId} · ${s.stepName || sid} · ${x.name} ${field} = ${v}${unlinked ? ` (산출 줄이 되어 Material 연결 해제: ${(getMasterItem('material', unlinked) || {}).name || unlinked})` : ''}`, old, v, { nodeId: s.nodeId, pmId });
   validateData(DATA);
   return true;
 }
@@ -23024,6 +23269,30 @@ function mbRemoveExtra(pmId, sid, xid){
   s.extras = s.extras.filter(e => e.id !== xid);
   if(!s.extras.length) delete s.extras;
   logAudit('Mass Balance', '곁가지 줄 삭제', `${pmId} · ${s.stepName || sid} · ${x.name}`, xid, null, { nodeId: s.nodeId, pmId });
+  validateData(DATA);
+  return true;
+}
+/* [store] v133 추가 투입 줄 → BOM Material 연결(값 ''이면 해제). 투입 줄만. Material이 주인 UO의 Material 리스트에 없으면 넣고,
+   그 UO에 이 Material 규칙이 아직 없으면 기준을 "MB 추가 투입"으로 만든다 — 한 번의 감사 기록 */
+function mbLinkExtraMaterial(pmId, s, x, value){
+  const v = String(value == null ? '' : value).trim();
+  if((x.materialId || '') === v) return false;
+  if(v){
+    if(x.dir !== 'in') return false;
+    if(!s.nodeId) return false;   // 주인 UO가 없는 Step은 BOM에 들어갈 곳이 없다
+    if(!getMasterItem('material', v)) return false;
+  }
+  const old = x.materialId || '';
+  const bits = [];
+  if(v){
+    x.materialId = v;
+    if(!(ensureNodeListBucket(s.nodeId).material || []).includes(v)){ addMasterItemToNode(s.nodeId, 'material', v); bits.push('UO Material 리스트에 추가'); }
+    if(!DATA.bomRules) DATA.bomRules = {};
+    const list = DATA.bomRules[s.nodeId] = DATA.bomRules[s.nodeId] || [];
+    if(!list.some(r => r.materialId === v)){ list.push({ materialId: v, basis: 'mbExtra', factor: 1, overage: 0 }); bits.push('소요량 기준 = MB 추가 투입'); }
+  } else delete x.materialId;
+  const nm = id => id ? ((getMasterItem('material', id) || {}).name || id) : '(없음)';
+  logAudit('Mass Balance', '추가 투입 Material 연결', `${pmId} · ${s.stepName || s.id} · ${x.name || ''}: ${nm(old)} → ${nm(v)}${bits.length ? ' · ' + bits.join(' · ') : ''}`, old || null, v || null, { nodeId: s.nodeId, pmId });
   validateData(DATA);
   return true;
 }
@@ -23097,9 +23366,11 @@ function mbStepExtrasHtml(pmId, s, editable){
         ${inp(x, 'name', '이름', 'mbx-xname')}
         ${editable ? `<button class="mb-icon-btn danger" aria-label="줄 삭제" title="줄 삭제" data-on-click="mbUiRemoveExtra" data-a-click="${pcsArgs([pmId, s.id, x.id])}">${icon('trash')}</button>` : ''}
       </div>
-      <div class="mbx-xsites">${site(x, 's_')}${site(x, 'r_')}</div></div>`).join('');
+      ${x.dir === 'in' ? `<div class="mbx-xmat"><span class="mbx-xmat-l">BOM Material</span>${mbExtraMaterialSelect(pmId, s, x, editable)}</div>` : ''}
+      <div class="mbx-xsites">${site(x, 's_')}${site(x, 'r_')}</div>${mbExtraBomLine(s, x)}</div>`).join('');
   return `<div class="mb-extra-wrap mbx-xlist" data-mb-extras="${escapeXmlAttr(s.id)}">${rows || `<div class="mb-uo-sub mbx-xempty">추가 투입·곁가지 산출이 없습니다 — 버퍼·Feed, Flow-through·Strip·폐액·QC 샘플을 적으면 수지를 맞춰 봅니다.</div>`}</div>
-    ${editable ? `<div class="mb-detail-add">${MB_EXTRA_KINDS.filter(k => k[0] !== 'other').map(k => `<button class="btn btn-sm mb-add-${k[2]}" data-mb-add-extra="${k[0]}" data-on-click="mbUiAddExtra" data-a-click="${pcsArgs([pmId, s.id, k[0]])}">${k[2] === 'in' ? '＋' : '－'} ${escapeXml(k[1])}</button>`).join('')}</div>` : ''}`;
+    ${editable ? `<div class="mb-detail-add">${MB_EXTRA_KINDS.filter(k => k[0] !== 'other').map(k => `<button class="btn btn-sm mb-add-${k[2]}" data-mb-add-extra="${k[0]}" data-on-click="mbUiAddExtra" data-a-click="${pcsArgs([pmId, s.id, k[0]])}">${k[2] === 'in' ? '＋' : '－'} ${escapeXml(k[1])}</button>`).join('')}</div>` : ''}
+    ${mbStepBomBlockHtml(pmId, s, editable)}`;
 }
 /* Step 상세(UO 패널에서 펼쳤을 때 한 번에): 수지 요약, 운전·용기, 계산식, 추가 투입·곁가지 산출 */
 function mbStepDetailHtml(pmId, s, editable){
@@ -23135,6 +23406,27 @@ function seedMbModelExample(pmId){
   const f = mbAddExtra(pmId, s.id, 'flowthrough');
   mbSetExtraField(pmId, s.id, f, 's_vol', String(inp)); mbSetExtraField(pmId, s.id, f, 's_conc', '0.4');
   DATA.auditTrail.length = auditLen;
+}
+
+/* v133 시드: 참고 PCS Protein A Capture의 용출 버퍼(추가 투입 줄)를 BOM Material(Citrate Buffer)에 연결 — 실제 store 함수(mbSetExtraField).
+   연결하면 UO Material 리스트에 들어가고 소요량 기준이 "MB 추가 투입"이 된다. Draft UO만, 이미 연결돼 있으면 아무것도 안 한다.
+   시나리오 PCS·예시 가져오기에서도 같은 함수를 쓴다. */
+var MB_BOM_LINK_SEED = [['Protein A Capture', 'buffer', 'Citrate Buffer']];
+function seedMbBomLink(pmId){
+  pmId = pmId || 'pm_toz';
+  if(!DATA.processMaps.some(p => p.id === pmId)) return 0;
+  const auditLen = DATA.auditTrail.length;
+  let n = 0;
+  MB_BOM_LINK_SEED.forEach(([step, kind, matName]) => {
+    const s = ensureMb(pmId).streams.find(x => x.stepName === step);
+    if(!s || !s.nodeId || !mbSeedEditable(s)) return;
+    const x = (s.extras || []).find(e => e.kind === kind && e.dir === 'in');
+    const m = (getMasterArray('material') || []).find(mm => mm.name === matName);
+    if(!x || !m || x.materialId) return;
+    if(mbSetExtraField(pmId, s.id, x.id, 'materialId', m.id)) n++;
+  });
+  DATA.auditTrail.length = auditLen;
+  return n;
 }
 /* ============================================================================
    17d_mb_formula.js — v123  Mass Balance 숫자 출처: 계산식
@@ -25614,7 +25906,7 @@ const UO_CONTENT_MUTATORS = {
   mbAddExtra:mbStreamOwner, mbSetExtraField:mbStreamOwner, mbRemoveExtra:mbStreamOwner, mbFillReceiving:mbStreamOwner,   // v122
   mbSetFormula:mbStreamOwner,   // v123
   removePfdTransfer:uoTransferDst, mbCreateStream:uoStreamFieldsOwner,   // v126: 잠금 우회 막기
-  mbAddStreamForUo:uoArg(0), mbUiAddStreamForUo:uoArg(0), bomSetRuleField:uoArg(0), bomUiSetRuleField:uoArg(0),
+  mbAddStreamForUo:uoArg(0), mbUiAddStreamForUo:uoArg(0), bomSetRuleField:uoArg(0), bomUiSetRuleField:uoArg(0), bomMoveRuleToMbExtra:uoArg(0),   // v133
 };
 /* Process Map 구조를 바꾸는 함수 — 값은 pmId를 찾는 방법 */
 const pmOfNode = i => args => { const n = uoNode(args[i]); return n ? n.pmId : null; };
@@ -27181,7 +27473,8 @@ function seedExamplesFrom(seed){
       if(p) add('parameter', p.id);
       return m;
     }));
-    out.streams.push({ stepName: s.stepName, formulas: !!(s.formulas && Object.keys(s.formulas).length), vessel: !!s.s_vessel, model: !!(s.extras || []).length });
+    (s.extras || []).forEach(x => add('material', x.materialId));   // v133: 추가 투입 줄이 잇는 BOM Material
+    out.streams.push({ stepName: s.stepName, formulas: !!(s.formulas && Object.keys(s.formulas).length), vessel: !!s.s_vessel, model: !!(s.extras || []).length, bomLink: (s.extras || []).some(x => x.materialId) });
   });
   // 시나리오 PCS의 PFD(다시 그린 참고 도면)가 잇는 마스터 항목
   const scen = (seed.processMaps || []).find(p => p.scenarioOf === SEED_EXAMPLE_PM);
@@ -27199,7 +27492,7 @@ function seedExamplesFrom(seed){
 }
 /* 지금 데이터에 빠진 예시. editable(nodeId) — 생략하면 data의 UO 상태(Draft만 고칠 수 있음)로 판단 */
 function seedExampleStatus(data, ex, editable){
-  const st = { masters: { add: [], fill: [] }, mb: { todo: [], locked: [] }, scenario: { available: false, code: '', name: '' }, any: false };
+  const st = { masters: { add: [], fill: [] }, mb: { todo: [], locked: [] }, scenario: { available: false, code: '', name: '' }, bom: { todo: [] }, any: false };
   if(!ex || !data) return st;
   const canEdit = editable || (id => { const n = (data.nodes || []).find(x => x.id === id); return !n || (n.uoStatus || 'Draft') === 'Draft'; });
   ex.masters.forEach(m => {
@@ -27219,14 +27512,29 @@ function seedExampleStatus(data, ex, editable){
     ex.streams.forEach(es => {
       const s = streams.find(x => x.stepName === es.stepName);
       if(!s) return;
-      const need = (es.formulas && !(s.formulas && Object.keys(s.formulas).length)) || (es.vessel && !s.s_vessel) || (es.model && !(s.extras || []).length);
+      const need = (es.formulas && !(s.formulas && Object.keys(s.formulas).length)) || (es.vessel && !s.s_vessel) || (es.model && !(s.extras || []).length) || (es.bomLink && !(s.extras || []).some(x => x.materialId));
       if(!need) return;
       (s.nodeId && !canEdit(s.nodeId) ? st.mb.locked : st.mb.todo).push(es.stepName);
     });
     if(!(data.processMaps || []).some(p => p.scenarioOf === SEED_EXAMPLE_PM)) st.scenario = { available: true, code: pm.code + '-10', name: `${pm.name} — Titer 10 g/L` };
+    st.bom.todo = seedScenarioBomTodo(data, canEdit).map(x => x.dst.name);   // v133: 시나리오 PCS에 없는 소요량 규칙(v127~v132 저장본)
   }
-  st.any = !!(st.masters.add.length || st.masters.fill.length || st.mb.todo.length || st.scenario.available);
+  st.any = !!(st.masters.add.length || st.masters.fill.length || st.mb.todo.length || st.scenario.available || st.bom.todo.length);
   return st;
+}
+/* v133 순수: 시나리오 PCS의 Draft UO 중 소요량 규칙이 하나도 없는데, 원본 PCS의 같은 이름 UO에는 있는 것 → [{ src, dst, rules }] */
+function seedScenarioBomTodo(data, canEdit){
+  const out = [];
+  (data.processMaps || []).filter(p => p.scenarioOf === SEED_EXAMPLE_PM).forEach(scen => {
+    const srcUos = (data.nodes || []).filter(n => n.pmId === SEED_EXAMPLE_PM && (n.kind || 'uo') === 'uo');
+    (data.nodes || []).filter(n => n.pmId === scen.id && (n.kind || 'uo') === 'uo').forEach(dst => {
+      if(((data.bomRules || {})[dst.id] || []).length || !canEdit(dst.id)) return;
+      const src = srcUos.find(x => x.name === dst.name);
+      const rules = src && ((data.bomRules || {})[src.id] || []);
+      if(rules && rules.length) out.push({ src, dst, rules });
+    });
+  });
+  return out;
 }
 /* 확인 창·알림에 쓰는 한 줄씩 */
 function seedExampleLines(st){
@@ -27238,7 +27546,8 @@ function seedExampleLines(st){
     lines.push('마스터 추가 — ' + Object.entries(by).map(([t, a]) => `${MASTER_LIST_LABEL_KO[t] || t} ${a.length}개(${a.join(', ')})`).join(' · '));
   }
   if(st.masters.fill.length) lines.push(`Equipment 용량(L) 채우기 — ${st.masters.fill.map(f => `${f.label} ${Number(f.capacityL).toLocaleString()} L`).join(', ')}`);
-  if(st.mb.todo.length) lines.push(`${SEED_EXAMPLE_PM_CODE()} Mass Balance 예시(계산식·사이클·회수 용기) — Step ${st.mb.todo.length}개(${st.mb.todo.join(', ')})`);
+  if(st.mb.todo.length) lines.push(`${SEED_EXAMPLE_PM_CODE()} Mass Balance 예시(계산식·사이클·회수 용기·추가 투입 BOM 연결) — Step ${st.mb.todo.length}개(${st.mb.todo.join(', ')})`);
+  if(st.bom.todo.length) lines.push(`시나리오 PCS BOM 소요량 규칙(원본 PCS와 같게) — UO ${st.bom.todo.length}개(${st.bom.todo.join(', ')})`);
   return lines;
 }
 var MASTER_LIST_LABEL_KO = { equipment: 'Equipment', material: 'Material', parameter: 'Parameter', training: 'Training', sampling: 'Sampling Plan' };
@@ -27247,7 +27556,7 @@ function SEED_EXAMPLE_PM_CODE(){ const pm = DATA.processMaps.find(p => p.id === 
 /* ---------- 데이터 ---------- */
 function seedExamplesCapture(){ PCS_SEED_EXAMPLES = seedExamplesFrom(DATA); }
 function seedExamplesNow(){ return seedExampleStatus(DATA, PCS_SEED_EXAMPLES); }
-function seedExamplesSignature(st){ return JSON.stringify([st.scenario.code, st.masters.add.map(m => m.item.id), st.masters.fill.map(f => f.id), st.mb.todo]); }
+function seedExamplesSignature(st){ return JSON.stringify([st.scenario.code, st.masters.add.map(m => m.item.id), st.masters.fill.map(f => f.id), st.mb.todo, (st.bom || { todo: [] }).todo]); }
 
 /* ---------- store ---------- */
 /* [store] 빠진 예시를 가져온다. 반환 { pmId(만든 시나리오 PCS 또는 null), lines, locked } 또는 null(가져올 것 없음) */
@@ -27267,8 +27576,21 @@ function seedImportExamples(){
   st.masters.fill.forEach(f => store.updateMasterItem('equipment', f.id, 'capacityL', f.capacityL));
   // 2) 참고 PCS Mass Balance — 시드와 같은 함수(Draft UO의 Step만)
   if(st.mb.todo.length){
-    seedMbModelExample(SEED_EXAMPLE_PM); seedMbFormulas(SEED_EXAMPLE_PM); seedMbVessels(SEED_EXAMPLE_PM);
+    seedMbModelExample(SEED_EXAMPLE_PM); seedMbFormulas(SEED_EXAMPLE_PM); seedMbVessels(SEED_EXAMPLE_PM); seedMbBomLink(SEED_EXAMPLE_PM);
     mbRecalcFormulas(SEED_EXAMPLE_PM);
+  }
+  // 2b) v133 시나리오 PCS 소요량 규칙 — 원본 같은 이름 UO의 규칙을 복사(MB Step은 같은 이름 Step으로), 추가 투입 BOM 연결도
+  if(st.bom.todo.length){
+    seedScenarioBomTodo(DATA, id => uoEditable(id)).forEach(({ src, dst, rules }) => {
+      const srcSteps = mbStreamsOfUo(src.id), dstSteps = mbStreamsOfUo(dst.id);
+      const mapStep = sid => { const a = srcSteps.find(x => x.id === sid); const b = a && dstSteps.find(x => x.stepName === a.stepName); return b ? b.id : ''; };
+      rules.forEach(r => {
+        if(!(ensureNodeListBucket(dst.id).material || []).includes(r.materialId)) addMasterItemToNode(dst.id, 'material', r.materialId);
+        ['basis', 'factor', 'overage', 'scale', 'note'].forEach(f => { if(r[f] !== undefined) bomSetRuleField(dst.id, r.materialId, f, r[f]); });
+        if(r.streamId){ const sid = mapStep(r.streamId); if(sid) bomSetRuleField(dst.id, r.materialId, 'streamId', sid); }
+      });
+    });
+    DATA.processMaps.filter(p => p.scenarioOf === SEED_EXAMPLE_PM).forEach(p => seedMbBomLink(p.id));
   }
   // 3) 시나리오 PCS — 시드와 같은 함수(지금 참고 PCS를 복제 → 참고 도면 10 g/L로 다시 그리기 → 사이클·계산식 다시 계산)
   const pmId = st.scenario.available ? seedTiterScenario() : null;
@@ -32428,10 +32750,11 @@ seedReferenceMassBalance();
 seedMbModelExample();   // v122: 17c_mb_model.js — ProA 질량·사이클·곁가지 예시
 seedMbFormulas();       // v123: 17d_mb_formula.js — Step 값을 Parameter Master·앞 Step에 잇는 계산식
 seedMbVessels();        // v127: 17e_mb_compare.js — 참고 PCS Step의 회수 탱크(용량)
+seedReferenceBomRules();   // v113: 17b_uo_mass_balance.js — v133: 시나리오 복제 전에(예전에는 복제 뒤라 시나리오 PCS에 규칙이 없었다)
+seedMbBomLink();        // v133: 17c_mb_model.js — 용출 버퍼 추가 투입 줄 → BOM Material
 seedTiterScenario();    // v127: 07k_pm_scenario.js — Titer 10 g/L 시나리오 PCS(참고 PDF 3쪽)
 seedPmHierarchy();   // v112: 07b_pm_hierarchy.js
 pmMigrateVersionTrees(DATA);   // v119: 시드의 승인 버전에도 구조(스키마 3과 같은 규칙)
-seedReferenceBomRules();   // v113: 17b_uo_mass_balance.js
 seedExamplesCapture();     // v128: 23b_seed_examples.js — 저장본에 없는 예시를 알려 주고 가져오기 위해 시드 예시를 적어 둔다
 
 /* ---------- Process Map ↔ PFD 경로 정리 ---------- */
@@ -33828,6 +34151,7 @@ const PCS_CALLABLE = new Set([
   'mbUiSetOwner',
   'mbUiAddStreamForUo',
   'bomUiSetRuleField',
+  'bomMoveRuleToMbExtraUi',
   'bomReportSet',
   'moveProcessNode',
   'openReleaseNotesFromToast',
