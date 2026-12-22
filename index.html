@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="pcs-api-base" content="">
 <meta name="pcs-firebase" content="{&quot;apiKey&quot;:&quot;AIzaSyASB4CKv15IwJUp8pIVKXFtOYwKlY7y1es&quot;,&quot;databaseURL&quot;:&quot;https://pcs-demo-18101-default-rtdb.asia-southeast1.firebasedatabase.app&quot;}">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4npAiHLRMpJnDtjZqQuervL11MKpfKaDDMxtN4eeZMs=' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Lp0TMkm5C0a5nvKrRrsy2Ri9r9eh0L5B1l824FrZ968=' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>PCS Platform · Process Control System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -2898,6 +2898,44 @@ textarea.ui-dialog-input{resize:vertical; min-height:72px;}
 .eq-spec-table th{white-space:nowrap;}
 .eq-spec-table td:nth-child(2){white-space:nowrap;}
 
+/* ---- v135 PCS Report 표 편집·고객사 비교 ---- */
+.rpt-bar{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+.rpt-bar .btn{white-space:nowrap;}
+.rpt-bar-hint{font-size:11.5px; color:var(--ink-500);}
+.rpt-bar-locked{display:flex; align-items:center; gap:8px; font-size:12px; color:var(--ink-500);}
+.rpt-table-wrap{margin-top:8px;}
+.rpt-table-head{display:flex; align-items:center; justify-content:space-between; gap:8px;}
+.rpt-table-tools{display:flex; align-items:center; gap:6px;}
+.rpt-chip{font-size:10.5px; font-weight:700; color:#6B4700; background:#FFF3DA; border:1px solid #F0D49A; border-radius:999px; padding:1px 8px;}
+.rpt-table th.rpt-client, .rpt-table td.rpt-client{background:#F3F0FA;}
+.rpt-table th.rpt-client{color:#4B2F86;}
+.rpt-table td.rpt-diff{background:#FFF1E0; box-shadow:inset 3px 0 0 #D98E04;}
+.rpt-diff-tag{display:inline-block; margin-left:5px; font-size:9.5px; font-weight:800; color:#8A5A00; background:#FFE2B0; border-radius:4px; padding:0 4px; vertical-align:1px;}
+.rpt-dagger{color:#9A2A2A; font-weight:800; margin-left:1px;}
+.rpt-foot{font-size:10.5px; color:#7A3B3B; margin-top:4px;}
+.rpt-table td.sm{font-size:11px;}
+.rpt-edit .rpt-table td.rpt-editing{position:relative;}
+.rpt-cell-edit{display:inline-block; min-width:2.5em; min-height:1.2em; padding:1px 3px; border-radius:4px; outline:1px dashed transparent; cursor:text;}
+.rpt-edit .rpt-cell-edit{outline-color:#D6C3C7;}
+.rpt-cell-edit:hover{background:#FFF8F6;}
+.rpt-cell-edit:focus{outline:2px solid var(--burgundy-700, #7A1F33); background:#fff;}
+.rpt-table td.rpt-ovr{background:#FFF7F7;}
+.rpt-mini{border:1px solid var(--line, #E6DEDF); background:#fff; border-radius:5px; font-size:11px; line-height:1; padding:2px 5px; margin-left:4px; cursor:pointer; color:var(--ink-700); display:inline-flex; align-items:center;}
+.rpt-mini:hover{background:#F6F1F2;} .rpt-mini:disabled{opacity:.35; cursor:default;}
+.rpt-mini svg{width:12px; height:12px;}
+.rpt-rowctl{width:30px; text-align:center;}
+.rpt-cfg{border:1px solid #D9CCCE; border-radius:10px; background:#FCFAFA; padding:10px 12px; margin:6px 0 8px; display:grid; gap:10px;}
+.rpt-cfg-sec{display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; font-size:12px;}
+.rpt-cfg-sec > b{width:100%; font-size:11px; color:var(--ink-500); text-transform:uppercase; letter-spacing:.04em;}
+.rpt-cfg-col{display:inline-flex; align-items:center; gap:2px; border:1px solid #EAE1E2; border-radius:7px; padding:2px 6px; background:#fff;}
+.rpt-cfg-client{display:flex; align-items:center; gap:6px; flex-wrap:wrap;}
+.rpt-cfg-foot{justify-content:flex-start;}
+.rpt-add-note{display:inline-block; margin:4px 0 8px; font-size:11px; color:var(--ink-500); background:none; border:1px dashed #D6C3C7; border-radius:6px; padding:2px 8px; cursor:pointer;}
+.rpt-add-note:hover{color:var(--burgundy-900, #3D0C16); border-color:var(--burgundy-700, #7A1F33);}
+.rpt-note-tools{margin-left:6px;}
+.rpt-sec-title{outline:1px dashed #D6C3C7; border-radius:4px; padding:0 3px;}
+.rpt-paper-edit .report-editable-block{outline:1px dashed #D6C3C7;}
+@media print{ .rpt-cell-edit{outline:none !important;} .rpt-table td.rpt-ovr{background:none;} }
 </style>
 </head>
 <body>
@@ -3472,6 +3510,9 @@ const DATA = {
   /* ===== v75: Process Templates — 공정 복제용 템플릿 라이브러리 ===== */
   processTemplates: [],
 
+  /* ===== v135: 고객사 값(제품 단위) — PCS Report 고객사 비교 열 { productId: { parameter|equipment|material: { id: { sp, range, spec, note } } } } ===== */
+  clientSpecs: {},
+
   /* ===== v80: UO 승인 스냅샷 — nodeId별 승인본 목록 [{version, approvedBy, approvedAt, content, masters, hash}] ===== */
   uoSnapshots: {},
   approvalPackages: [],   // v108 결재 묶음(21b_approval_package.js) — 실제 상신으로만 생긴다
@@ -3757,6 +3798,21 @@ function validateData(data){
       if(!n) errors.push(`[고아 참조] MB Step ${s.id} → Node ${s.nodeId} 미존재`);
       else if(n.pmId !== pmId || (n.kind||'uo') !== 'uo') errors.push(`[계층 규칙] MB Step ${s.id}의 주인 ${s.nodeId}는 ${pmId}의 Unit Operation이 아님`);
     });
+  });
+  // v135: 고객사 값(제품 단위)·보고서 겹침
+  Object.entries(data.clientSpecs||{}).forEach(([productId, P])=>{
+    if(!(data.products||[]).some(p=>p.id===productId)) errors.push(`[고아 참조] 고객사 값 → Product ${productId} 미존재`);
+    Object.entries(P||{}).forEach(([t, items])=>{
+      const arr = ((data.masterLists||{})[t]) || null;
+      if(!arr){ errors.push(`[고객사 값] ${productId} 종류 ${t} 오류`); return; }
+      Object.keys(items||{}).forEach(id=>{ if(!arr.some(x=>x.id===id)) errors.push(`[고아 참조] 고객사 값 ${productId} → ${t} ${id} 미존재`); });
+    });
+  });
+  (data.processMaps||[]).forEach(pm=>{
+    const e = pm.reportEdits;
+    if(e === undefined) return;
+    if(!e || typeof e !== 'object' || (e.tables && typeof e.tables !== 'object') || (e.notes && !Array.isArray(e.notes)) || (e.sections && !Array.isArray(e.sections))) errors.push(`[보고서] ${pm.id} 표 편집 형식 오류`);
+    else { (e.notes||[]).forEach(n=>{ if(!n.id || !n.anchor || typeof n.text !== 'string') errors.push(`[보고서] ${pm.id} 주석 형식 오류`); }); (e.sections||[]).forEach(x=>{ if(!x.id || !x.title) errors.push(`[보고서] ${pm.id} 섹션 형식 오류`); }); }
   });
   Object.entries(data.bomRules||{}).forEach(([nodeId, rules])=>{
     const n = (data.nodes||[]).find(x=>x.id===nodeId);
@@ -4834,7 +4890,7 @@ function cloneProcessMap(sourcePmId, newPmId, newName) {
     approvalHistory: [],
     baseline: null, versionHistory: []   // v80: 기준선은 물려받지 않는다
   };
-  delete newPm._reportStatus; delete newPm._reportHistory;   // v104: 보고서 상태는 복제 범위 밖
+  delete newPm._reportStatus; delete newPm._reportHistory; delete newPm.reportEdits;   // v104: 보고서 상태는 복제 범위 밖(v135: 보고서 표 편집·주석·섹션도 — 고객사 값은 제품 단위라 그대로 보임)
   store.addProcessMap(newPm);
 
   sourceNodes.forEach(n => {
@@ -5064,7 +5120,7 @@ function createFromTemplate(templateId, newPmId, newName) {
     approvalHistory: [],
     baseline: null, versionHistory: []   // v80: 기준선은 물려받지 않는다
   };
-  delete newPm._reportStatus; delete newPm._reportHistory;   // v104: 보고서 상태는 복제 범위 밖
+  delete newPm._reportStatus; delete newPm._reportHistory; delete newPm.reportEdits;   // v104: 보고서 상태는 복제 범위 밖(v135: 보고서 표 편집·주석·섹션도 — 고객사 값은 제품 단위라 그대로 보임)
   store.addProcessMap(newPm);
 
   snap.nodes.forEach(n => {
@@ -5418,14 +5474,22 @@ function render(){
 /* -------- DASHBOARD -------- */
 /* ============================================================================
    05b_release_notes.js — v111  앱 버전과 "이번 버전에서 바뀐 점"
-   · PCS_APP_VERSION은 build.sh가 빌드 번호로 바꿔 넣는다(v134 자리).
+   · PCS_APP_VERSION은 build.sh가 빌드 번호로 바꿔 넣는다(v135 자리).
    · PCS_RELEASE_NOTES 맨 앞 항목은 항상 이번 빌드 버전이어야 한다(tests/unit/release-notes.test.cjs가 검사).
      버전을 올릴 때 여기 맨 앞에 한 항목을 넣는다. 테스트하는 사람이 무엇을 눌러 보면 되는지(try)를 같이 쓴다.
    · 오른쪽 위 사용자 메뉴 → "버전 vN · 바뀐 점" 으로 열고, 새 버전으로 처음 열면 알림을 한 번 띄운다.
    ========================================================================== */
-var PCS_APP_VERSION = 'v134';
+var PCS_APP_VERSION = 'v135';
 
 const PCS_RELEASE_NOTES = [
+  { version: 'v135', date: '2026-12-22', title: 'PCS Report 표 편집·고객사 비교, 주석·새 섹션 저장',
+    items: [
+      'PCS Report 위 "표·주석 편집"을 켜면 표마다 "표 설정"이 생깁니다 — 열 숨기기·순서 바꾸기, 줄 숨기기(👁), 칸을 눌러 값 고치기. 고친 값은 보고서에만 남고 원본(마스터·PFD Set Point)은 그대로이며, 종이에는 "†"와 표 아래 각주가 붙습니다. ↺로 원래 값, "표 원래대로"로 한 번에 되돌립니다.',
+      '"고객사 비교 열"을 켠 표에만 고객사 값 열(예: DowonBio Set Point·범위, 설비·사양, Material·Grade)이 붙습니다. 칸에 바로 적거나 "고객사 값 Excel"로 한꺼번에 넣습니다. 고객사 값은 제품 단위로 저장되어 같은 제품의 다른 PCS(시나리오 등) 보고서도 함께 씁니다. Set Point·범위가 당사 값과 숫자로 다르면 "다름"으로 강조합니다.',
+      '주석(＋ 주석 — 각 장 끝·Unit Operation 카드)과 새 섹션(넣을 자리 선택, 본문은 굵게·목록 등 서식)이 저장됩니다. 예전에는 화면에만 넣어 다시 그리면 사라졌습니다.',
+      '보고서가 Pending Approval·Published가 되면 표 편집·주석·섹션은 잠기고 보이는 그대로 출력됩니다. 인쇄·Word·HTML에는 편집 단추와 편집 표시가 빠집니다.',
+    ],
+    try: ['DW-TOZ PCS Report → "표·주석 편집" → 표 설정 → 고객사 비교 열', 'Set Point 칸을 눌러 고치기(† 표시)', '각 장 끝 "＋ 주석", 막대의 "§+ 새 섹션"'] },
   { version: 'v134', date: '2026-12-22', title: '설비 사양 — Equipment Master 고정 사양, PCS Report 설비 사양 표, Master Excel 템플릿',
     items: [
       'Equipment Master에 설비 종류(Class 2)별 고정 사양 항목이 생겼습니다 — 용기·Bioreactor: 공칭·작업 부피·재질, Column: 내경(i.d.)·Bed Height(충전 부피 계산), Filter: 면적·Pore Size, TFF: 면적·MWCO, 펌프·원심분리기: 최대 유량, 모든 종류에 사양 메모. 편집기는 Class 2에 맞는 항목만 보여 줍니다.',
@@ -7157,10 +7221,8 @@ function renderPcsReport(){
         <p class="view-sub">${reportWorkingCopy ? '승인 전 작업본입니다 — 지금 편집 중인 내용으로 만든 중간 결과이며 공식 문서가 아닙니다. 인쇄·다운로드에도 작업본 표시가 함께 나갑니다.' : '승인된(Approved) Process Map 정보를 종합한 보고서입니다. 화면에서 검토한 뒤 다운로드하거나 인쇄/PDF로 저장할 수 있습니다.'}</p>
       </div>
       <div class="view-actions">
-        ${reportWorkingCopy ? '' : `${!pm._reportStatus||pm._reportStatus==='Draft' ? `<button class="btn" data-on-click="setReportStatus" data-a-click="${pcsArgs([String(pm.id), 'In Review'])}">${icon('arrowR')}<span style="margin-left:4px;">Send for Review</span></button>` : ''}
-        ${pm._reportStatus==='In Review' ? `<button class="btn" data-on-click="setReportStatus" data-a-click="${pcsArgs([String(pm.id), 'Pending Approval'])}">${icon('arrowR')}<span style="margin-left:4px;">Send for Approval</span></button>` : ''}
-        ${pm._reportStatus==='Pending Approval' ? `<button class="btn btn-primary" data-on-click="setReportStatus" data-a-click="${pcsArgs([String(pm.id), 'Published'])}">${icon('check')}<span style="margin-left:4px;">Publish</span></button>` : ''}`}
-        ${reportWorkingCopy ? `<span class="badge badge-amber" data-report-badge><span class="badge-dot"></span>작업본 · ${escapeXml(reportWorkingCopy.status)}</span>` : `<span class="badge ${({'Draft':'badge-gray','In Review':'badge-amber','Pending Approval':'badge-blue','Published':'badge-green'})[pm._reportStatus||'Draft']||'badge-gray'}"><span class="badge-dot"></span>${pm._reportStatus||'Draft'}</span>`}
+        ${reportWorkingCopy ? '' : reportStatusButtonsHtml(pm)}
+        ${reportWorkingCopy ? `<span class="badge badge-amber" data-report-badge><span class="badge-dot"></span>작업본 · ${escapeXml(reportWorkingCopy.status)}</span>` : `<span class="badge ${REPORT_STATUS_BADGE[pm._reportStatus||'Draft']||'badge-gray'}"><span class="badge-dot"></span>${pm._reportStatus||'Draft'}</span>`}
         <button class="btn" data-on-click="openBomReport" data-a-click="${pcsArgs([String(pm.id)])}">${icon('flask')}<span style="margin-left:4px;">BOM</span></button>
         <button class="btn" data-on-click="exportPcsReportDocx" data-a-click="${pcsArgs([String(pm.id)])}">${icon('download')}<span style="margin-left:4px;">Word</span></button>
         <button class="btn" data-on-click="downloadPcsReport" data-a-click="${pcsArgs([String(pm.id)])}">${icon('download')}<span style="margin-left:4px;">HTML</span></button>
@@ -7169,7 +7231,7 @@ function renderPcsReport(){
     </div>
 
     ${renderReportToolbar(pm.id, editable)}
-    <div class="pcs-report-paper" id="pcsReportPaper">
+    <div class="pcs-report-paper${rptEditOn(pm) ? ' rpt-paper-edit' : ''}" id="pcsReportPaper">
       <div class="pcs-report-header">
         <div>
           <div class="pcs-report-eyebrow">PROCESS CONTROL STRATEGY REPORT</div>
@@ -7195,16 +7257,20 @@ function renderPcsReport(){
       <h3 class="pcs-report-h3">1. INTRODUCTION</h3>
       <p class="pcs-report-p">본 문서는 ${escapeXml(pm.code)} ${escapeXml(product?product.name:'')} 제품의 ${escapeXml(pm.kind || 'Upstream')} 공정에 대한 Process Control Strategy를 정의한다. PCS Platform에서 관리하는 Process Map, Unit Operation별 장비/자재/파라미터, Work Instruction 정보를 기반으로 자동 생성되었다.</p>
 
+      ${rptAfterSection(pm, 1)}
       <h3 class="pcs-report-h3">2. PROCESS CONTROL DEFINITIONS AND DESCRIPTION</h3>
       ${srcEditable ? `<div class="report-editable-block" contenteditable="true" data-on-blur="syncReportEdit_963b30" data-a-blur="${pcsArgs([String(pm.id)])}">${pcsSanitizeHtml(pm.description||'<p>공정 설명을 입력하세요…</p>')}</div>` : `<p class="pcs-report-p">${pcsSanitizeHtml(pm.description||'-')}</p>`}
 
+      ${rptAfterSection(pm, 2)}
       <h3 class="pcs-report-h3">3. PROCESS SCOPE</h3>
       ${srcEditable ? `<div class="report-editable-block" contenteditable="true" data-on-blur="syncReportEdit_335c5b" data-a-blur="${pcsArgs([String(pm.id)])}">${pcsSanitizeHtml(pm.scope||'<p>공정 범위를 입력하세요…</p>')}</div>` : `<p class="pcs-report-p">${pcsSanitizeHtml(pm.scope||'─')}</p>`}
 
+      ${rptAfterSection(pm, 3)}
       <h3 class="pcs-report-h3">4. PROCESS OVERVIEW</h3>
       ${pcsReportOverviewFigure(pm, overview)}
       <p class="pcs-report-p" style="font-size:11.5px; color:var(--ink-500); margin-top:10px;" data-fig-note>${escapeXml(pcsOverviewNote(overview, flowEdges.length))}</p>
 
+      ${rptAfterSection(pm, 4)}
       <h3 class="pcs-report-h3">5. UNIT OPERATION DETAIL</h3>
       ${nodeSections.map((ns,i)=>`
         <div class="pcs-uo-card">
@@ -7213,41 +7279,50 @@ function renderPcsReport(){
           ${srcEditable ? `<div style="margin:4px 0 10px;">${editableTextarea(ns.node.description,'node',ns.node.id,'description',srcEditable)}</div>` : ''}
           ${pmReportNodeInfoHtml(ns.node, srcEditable)}
           <div class="pcs-uo-row"><span class="pcs-uo-label">Work Instruction</span><span class="badge ${WI_STATUS_BADGE[ns.wi ? wiStatusOf(ns.node.id) : '']||'badge-gray'}"><span class="badge-dot"></span>${ns.wiStatus}</span></div>
-          ${ns.eq.length ? `<div class="pcs-uo-label" style="margin-top:8px;">Equipment (${ns.eq.length})</div><table class="pcs-report-table"><thead><tr><th>Name</th><th>Tag ID</th><th>Class 2</th><th>사양</th><th>Area</th><th>Calibration</th></tr></thead><tbody>${ns.eq.map(e=>`<tr data-report-eq="${escapeXmlAttr(e.id)}"><td>${editableCell(e.name,'equipment',e.id,'name',srcEditable)}</td><td class="mono">${editableCell(e.tag,'equipment',e.id,'tag',srcEditable)}</td><td style="font-size:11px;">${escapeXml(e.class2 || '-')}</td><td class="eq-spec-cell">${eqSpecReportCell(ns.node.id, e)}</td><td>${editableCell(e.area,'equipment',e.id,'area',srcEditable)}</td><td>${editableCell(e.cal,'equipment',e.id,'cal',srcEditable)}</td></tr>`).join('')}</tbody></table>` : ''}
-          ${ns.mat.length ? `<div class="pcs-uo-label" style="margin-top:8px;">Material (${ns.mat.length})</div><table class="pcs-report-table"><thead><tr><th>Name</th><th>Cat No.</th><th>Specification</th><th>BOM Class</th><th>Storage</th></tr></thead><tbody>${ns.mat.map(m=>`<tr><td>${editableCell(m.name,'material',m.id,'name',srcEditable)}</td><td class="mono">${editableCell(m.cat,'material',m.id,'cat',srcEditable)}</td><td>${editableCell(m.spec,'material',m.id,'spec',srcEditable)}</td><td>${editableCell(m.bomClass,'material',m.id,'bomClass',srcEditable)}</td><td>${editableCell(m.storage,'material',m.id,'storage',srcEditable)}</td></tr>`).join('')}</tbody></table>` : ''}
-          ${ns.param.length ? `<div class="pcs-uo-label" style="margin-top:8px;">Parameter (${ns.param.length})</div><table class="pcs-report-table"><thead><tr><th>Parameter</th><th>Unit</th><th>Set Point</th><th>Low</th><th>High</th></tr></thead><tbody>${ns.param.map(p=>`<tr><td>${editableCell(p.name,'parameter',p.id,'name',srcEditable)}</td><td class="mono">${editableCell(p.unit,'parameter',p.id,'unit',srcEditable)}</td><td class="mono" data-report-sp="${escapeXmlAttr(p.id)}">${escapeXml(String(pcsReportSetPointText(ns.node.id, p)))}</td><td class="mono">${editableCell(pcsReportNum(p.low),'parameter',p.id,'low',srcEditable)}</td><td class="mono">${editableCell(pcsReportNum(p.high),'parameter',p.id,'high',srcEditable)}</td></tr>`).join('')}</tbody></table>` : ''}
+          ${(() => { const M = pcsReportTableModels(ns); return (ns.eq.length ? rptTableHtml(pm, M.equip, `Equipment (${ns.eq.length})`) : '') + (ns.mat.length ? rptTableHtml(pm, M.mat, `Material (${ns.mat.length})`) : '') + (ns.param.length ? rptTableHtml(pm, M.param, `Parameter (${ns.param.length})`) : ''); })()}
           ${ns.wi && ns.wi.defaultSignatureFlow && ns.wi.defaultSignatureFlow.length ? `
             <div class="pcs-uo-row" style="margin-top:8px;"><span class="pcs-uo-label">서명 흐름</span><span style="font-size:11.5px; color:var(--ink-700);">
               ${ns.wi.defaultSignatureFlow.map(f=>`${(SIGNATURE_ROLES.find(r=>r.id===f.signRole)||{}).label||f.signRole}(${f.permLevel})`).join(' → ')}
             </span></div>` : ''}
+          ${rptNotesHtml(pm, 'uo:' + ns.node.id)}
         </div>
       `).join('')}
       ${eqSpecReportHtml(nodeSections)}
+      ${rptAfterSection(pm, 5)}
 
       <h3 class="pcs-report-h3">6. CRITICAL PROCESS PARAMETERS</h3>
       <div class="pcs-table-caption">Table 1 — Process Control Parameters (전체 Unit Operation 종합)</div>
-      ${allParams.length ? `
-        <table class="pcs-report-table">
-          <thead><tr><th>Unit Operation</th><th>Parameter</th><th>Unit</th><th>Set Point</th><th>Low</th><th>High</th></tr></thead>
-          <tbody>${allParams.map(p=>`<tr><td>${escapeXml(p.nodeName)}</td><td>${escapeXml(p.name)}</td><td class="mono">${escapeXml(p.unit&&p.unit!=='-'?p.unit:'-')}</td><td class="mono">${escapeXml(String(pcsReportSetPointText(p.nodeId, p)))}</td><td class="mono">${escapeXml(String(pcsReportNum(p.low)))}</td><td class="mono">${escapeXml(String(pcsReportNum(p.high)))}</td></tr>`).join('')}</tbody>
-        </table>` : `<p class="pcs-report-p" style="color:var(--ink-400);">등록된 파라미터가 없습니다.</p>`}
+      ${allParams.length ? rptTableHtml(pm, pcsReportCppModel(allParams), 'Process Control Parameters') : `<p class="pcs-report-p" style="color:var(--ink-400);">등록된 파라미터가 없습니다.</p>`}
+      ${rptAfterSection(pm, 6)}
 
       <h3 class="pcs-report-h3">7. MASS BALANCE SUMMARY</h3>
       ${pcsReportMbSummaryHtml(pm)}
+      ${rptAfterSection(pm, 7)}
 
       <h3 class="pcs-report-h3">8. APPROVAL HISTORY</h3>
       <table class="pcs-report-table">
         <thead><tr><th>Status</th><th>By</th><th>At</th></tr></thead>
         <tbody>${approvalRows || '<tr><td colspan="3" style="color:var(--ink-400);">이력 없음</td></tr>'}</tbody>
       </table>
+      ${rptAfterSection(pm, 8)}
+      ${rptSectionsHtml(pm, 'end')}
 
       <div class="pcs-report-footer">본 보고서는 PCS Platform에서 ${generatedAt}에 자동 생성되었습니다. · ${escapeXml(pm.code)} ${escapeXml(pm.name)} ${pm.version}</div>
     </div>
   `;
 }
 
-/* Report 승인 워크플로우: Draft → In Review → Pending Approval → Published */
-function isReportEditable(pm){ return !pm._reportStatus || pm._reportStatus==='Draft' || pm._reportStatus==='In Review'; }
+/* Report 승인 워크플로우: Draft → Under Review → Pending Approval → Approved(발행) — 선언형 전이표(WORKFLOW_TRANSITIONS.Report)와 같은 이름.
+   v135: 화면은 'In Review'·'Published'를 써서 전이표와 맞지 않아 보고서 단추가 늘 "허용되지 않습니다"로 막혔다(제3자 점검). 이제 전이표 이름을 그대로 쓴다. */
+const REPORT_STATUS_BADGE = { 'Draft':'badge-gray', 'Under Review':'badge-amber', 'Pending Approval':'badge-blue', 'Approved':'badge-green' };
+const REPORT_STATUS_ACTION = { 'Draft':['Under Review', 'Send for Review', 'arrowR'], 'Under Review':['Pending Approval', 'Send for Approval', 'arrowR'], 'Pending Approval':['Approved', '승인 · 발행', 'check'] };
+function reportStatusButtonsHtml(pm){
+  const cur = pm._reportStatus || 'Draft', a = REPORT_STATUS_ACTION[cur];
+  if(!a || !isTransitionAllowed('Report', cur, a[0])) return '';
+  const back = cur !== 'Draft' && cur !== 'Approved' && isTransitionAllowed('Report', cur, cur === 'Under Review' ? 'Draft' : 'Under Review');
+  return `<button class="btn ${a[0] === 'Approved' ? 'btn-primary' : ''}" data-report-next="${escapeXmlAttr(a[0])}" data-on-click="setReportStatus" data-a-click="${pcsArgs([String(pm.id), a[0]])}">${icon(a[2])}<span style="margin-left:4px;">${escapeXml(a[1])}</span></button>${back ? `<button class="btn" data-report-back data-on-click="setReportStatus" data-a-click="${pcsArgs([String(pm.id), cur === 'Under Review' ? 'Draft' : 'Under Review'])}" title="한 단계 되돌려 다시 고칠 수 있게">되돌리기</button>` : ''}`;
+}
+function isReportEditable(pm){ return !pm._reportStatus || pm._reportStatus==='Draft' || pm._reportStatus==='Under Review'; }
 /* Report 인라인 수정 → 원본 데이터에 역반영. 수정 가능한 대상: PM 설명/Scope, 노드 이름/설명, Equipment/Material/Parameter 각 필드 */
 function syncReportEdit(type, id, field, value){
   let oldVal = null;
@@ -7267,44 +7342,7 @@ function syncReportEdit(type, id, field, value){
 function reportExecCmd(cmd, val){ document.execCommand(cmd, false, val||null); }
 function reportIndent(){ document.execCommand('indent', false, null); }
 function reportOutdent(){ document.execCommand('outdent', false, null); }
-async function reportInsertAnnotation(){
-  /* v86: 대화상자가 포커스를 가져가면 편집 중이던 선택 영역이 사라진다 → 먼저 기억해 둔다 */
-  const sel0 = window.getSelection();
-  const saved = sel0 && sel0.rangeCount ? sel0.getRangeAt(0).cloneRange() : null;
-  const raw = await uiPrompt('', '', { title:'주석 추가', label:'주석 내용', multiline:true });
-  if(!raw) return;
-  const note = escapeXml(raw);   // v86: 입력을 HTML로 그대로 넣던 것을 이스케이프
-  const sel = window.getSelection();
-  if(saved){ sel.removeAllRanges(); sel.addRange(saved); }
-  /* 주석은 현재 블록 아래에 별도 div로 삽입 — 인라인이 아닌 블록 하단에 표시 */
-  if(sel.rangeCount){
-    const range = sel.getRangeAt(0);
-    let block = range.startContainer;
-    while(block && block.nodeType!==1) block = block.parentNode;
-    while(block && block.parentNode && !block.parentNode.classList?.contains('report-editable-block') && !block.parentNode.classList?.contains('pcs-report-paper')) block = block.parentNode;
-    const annoDiv = document.createElement('div');
-    annoDiv.className = 'report-annotation';
-    annoDiv.innerHTML = '📌 ' + note;
-    if(block && block.parentNode){
-      block.parentNode.insertBefore(annoDiv, block.nextSibling);
-    } else {
-      document.execCommand('insertHTML', false, '<div class="report-annotation">📌 '+note+'</div>');
-    }
-  } else {
-    document.execCommand('insertHTML', false, '<div class="report-annotation">📌 '+note+'</div>');
-  }
-}
-async function reportAddSection(){
-  const title = await uiPrompt('', '', { title:'새 섹션', label:'섹션 제목' });
-  if(!title) return;
-  const paper = document.getElementById('pcsReportPaper');
-  if(!paper) return;
-  /* 페이퍼 마지막(footer 직전)에 새 섹션 추가 */
-  const footer = paper.querySelector('.pcs-report-footer');
-  const section = document.createElement('div');
-  section.innerHTML = `<h3 class="pcs-report-h3">${title}</h3><div class="report-editable-block" contenteditable="true" style="min-height:60px;"><p>내용을 입력하세요…</p></div>`;
-  if(footer){ paper.insertBefore(section, footer); } else { paper.appendChild(section); }
-}
+/* v135: 예전 reportInsertAnnotation·reportAddSection은 화면(DOM)에만 넣어 다시 그리면 사라졌다 → 07l_report_tables.js rptAddNote·rptAddSection(저장) */
 /* Shift+Alt+Arrow 키보드 단축키 — 들여쓰기/내어쓰기 */
 document.addEventListener('keydown', function(e){
   if(e.shiftKey && e.altKey && (e.key==='ArrowRight' || e.key==='ArrowLeft')){
@@ -7364,32 +7402,7 @@ function pfdCloneShapeLinks(nodeId, srcShapeId, newShapeId){
   logAudit('PFD','도형 연동 값 복제', `${nodeId} · ${links.length}건`);
   validateData(DATA);
 }
-function renderReportToolbar(pmId, editable){
-  if(!editable) return '';
-  return `<div class="report-toolbar">
-    <button class="report-toolbar-btn" data-on-click="reportExecCmd" data-a-click="${pcsArgs(['bold'])}" title="굵게"><b>B</b></button>
-    <button class="report-toolbar-btn" data-on-click="reportExecCmd" data-a-click="${pcsArgs(['italic'])}" title="기울임"><i>I</i></button>
-    <button class="report-toolbar-btn" data-on-click="reportExecCmd" data-a-click="${pcsArgs(['underline'])}" title="밑줄"><u>U</u></button>
-    <button class="report-toolbar-btn" data-on-click="reportExecCmd" data-a-click="${pcsArgs(['strikeThrough'])}" title="취소선"><s>S</s></button>
-    <div class="report-toolbar-sep"></div>
-    <select data-on-change="reportExecCmd_2ce6d5" title="글꼴 크기"><option value="">크기</option><option value="1">작게</option><option value="3">보통</option><option value="4">크게</option><option value="5">매우 크게</option><option value="7">최대</option></select>
-    <select data-on-change="reportExecCmd_6abb42" title="문단 스타일"><option value="">스타일</option><option value="h2">제목 2</option><option value="h3">제목 3</option><option value="h4">제목 4</option><option value="p">본문</option><option value="blockquote">인용</option></select>
-    <input type="color" value="#3D0C16" data-on-change="reportExecCmd_367ef3" title="글자 색상">
-    <input type="color" value="#FFFFFF" data-on-change="reportExecCmd_c1228e" title="배경 색상">
-    <div class="report-toolbar-sep"></div>
-    <button class="report-toolbar-btn" data-on-click="reportExecCmd" data-a-click="${pcsArgs(['insertUnorderedList'])}" title="글머리 기호">•</button>
-    <button class="report-toolbar-btn" data-on-click="reportExecCmd" data-a-click="${pcsArgs(['insertOrderedList'])}" title="번호 매기기">1.</button>
-    <button class="report-toolbar-btn" data-on-click="reportIndent" title="들여쓰기 (Shift+Alt+→)" style="font-size:11px;">→⇥</button>
-    <button class="report-toolbar-btn" data-on-click="reportOutdent" title="내어쓰기 (Shift+Alt+←)" style="font-size:11px;">⇤←</button>
-    <button class="report-toolbar-btn" data-on-click="reportExecCmd" data-a-click="${pcsArgs(['justifyLeft'])}" title="왼쪽 맞춤">⫤</button>
-    <button class="report-toolbar-btn" data-on-click="reportExecCmd" data-a-click="${pcsArgs(['justifyCenter'])}" title="가운데 맞춤">⫿</button>
-    <button class="report-toolbar-btn" data-on-click="reportExecCmd" data-a-click="${pcsArgs(['justifyRight'])}" title="오른쪽 맞춤">⫥</button>
-    <div class="report-toolbar-sep"></div>
-    <button class="report-toolbar-btn" data-on-click="reportAddSection" title="섹션 추가" style="font-size:11px;">§+</button>
-    <button class="report-toolbar-btn" data-on-click="reportInsertAnnotation" title="주석 추가 (블록 아래 표시)" style="font-size:11px;">📌</button>
-    <button class="report-toolbar-btn" data-on-click="reportExecCmd" data-a-click="${pcsArgs(['insertHorizontalRule'])}" title="구분선">─</button>
-  </div>`;
-}
+/* v135: renderReportToolbar는 07l_report_tables.js(표·주석 편집 막대)로 옮김 */
 /* contenteditable 스팬 헬퍼 — 수정 가능할 때만 편집 활성화, blur 시 역반영 */
 function editableCell(val, type, id, field, editable){
   if(!editable) return val!=null && val!=='' ? escapeXml(val) : '-';
@@ -7414,7 +7427,7 @@ function downloadPcsReport(pmId){
   const styleTag = document.querySelector('style')?.outerHTML || '';
   const html = `<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>${escapeXml(pm?pm.name:'PCS')} Report</title>${styleTag}
     <style>body{background:#fff; padding:40px;} .pcs-report-paper{max-width:900px; margin:0 auto;}</style>
-    </head><body>${paper.outerHTML}</body></html>`;
+    </head><body>${pcsReportPaperForExport(paper)}</body></html>`;   // v135: 편집 단추·표시를 뺀 복사본
   const blob = new Blob([html], { type:'text/html' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -10438,6 +10451,511 @@ function seedTiterScenario(){
   DATA.auditTrail.length = auditLen;
   return res.pmId;
 }
+/* ============================================================================
+   07l_report_tables.js — v135  PCS Report 표 편집·고객사 비교, 주석·새 섹션 저장
+   검토 의견(2026-12-22): "우리 공정 정보가 표로 자동 정리되는데, 사용자 선택에 따라 고객사 정보를 같은 표에 비교해 싣는 경우가 많다 —
+   늘 그런 것은 아니니 원할 때 표를 편집할 수 있으면 좋겠다". 사용자 결정: 고객사 값은 제품(Product) 단위 — 같은 제품의 여러 PCS가 함께 쓴다.
+     · 원본은 그대로(v80 결정: 보고서에서 고친 값을 원본에 역반영하지 않는다). 보고서 전용 겹침 pm.reportEdits:
+         tables[표 키] = { hide:[열], order:[열], hideRows:[줄], ovr:{ 줄:{ 열: 글 } }, client:true|false }
+         notes:[{ id, anchor, text, by, at }] · sections:[{ id, after, title, html }]
+       고친 칸은 종이에 "†"와 표 아래 각주(원본과 다름)를 남긴다 — 인쇄·Word·HTML에도.
+     · 고객사 값 DATA.clientSpecs[productId] = { parameter:{ id:{ sp, range, note } }, equipment:{ id:{ spec } }, material:{ id:{ spec } } }.
+       표마다 "고객사 비교 열"을 켤 때만 보이고, Set Point·범위가 숫자로 다르면 강조한다. Excel로도 넣는다(아래).
+     · 편집은 보고서가 Draft·In Review일 때만(isReportEditable). 바꿀 때마다 감사 기록.
+     · 예전 "주석 추가"·"섹션 추가"는 화면(DOM)에만 넣어 다시 그리면 사라졌다 — 이제 저장한다.
+   ========================================================================== */
+/* 표 종류 — 열 [키, 머리글, 클래스, 고객사와 비교하는 열이면 "당사" 꼬리표], 고객사 열 [키, 머리글, 비교 대상 열], 고객사 값 종류 */
+var RPT_TABLE_KINDS = {
+  uoEquip: { label: 'Equipment', item: 'equipment',
+    cols: [['name', 'Name'], ['tag', 'Tag ID', 'mono'], ['class2', 'Class 2', 'sm'], ['spec', '사양', 'sm eq-spec-cell', 1], ['area', 'Area'], ['cal', 'Calibration']],
+    client: [['spec', '설비·사양', 'spec']] },
+  uoMat: { label: 'Material', item: 'material',
+    cols: [['name', 'Name'], ['cat', 'Cat No.', 'mono'], ['spec', 'Specification', '', 1], ['bomClass', 'BOM Class'], ['storage', 'Storage']],
+    client: [['spec', 'Material·Grade', 'spec']] },
+  uoParam: { label: 'Parameter', item: 'parameter',
+    cols: [['name', 'Parameter'], ['unit', 'Unit', 'mono'], ['sp', 'Set Point', 'mono', 1], ['low', 'Low', 'mono', 1], ['high', 'High', 'mono', 1]],
+    client: [['sp', 'Set Point', 'sp'], ['range', '범위', 'range']] },
+  cpp: { label: 'Process Control Parameters', item: 'parameter',
+    cols: [['uo', 'Unit Operation'], ['name', 'Parameter'], ['unit', 'Unit', 'mono'], ['sp', 'Set Point', 'mono', 1], ['low', 'Low', 'mono', 1], ['high', 'High', 'mono', 1]],
+    client: [['sp', 'Set Point', 'sp'], ['range', '범위', 'range']] },
+};
+var RPT_CLIENT_FIELDS = { parameter: ['sp', 'range', 'note'], equipment: ['spec', 'note'], material: ['spec', 'note'] };
+
+/* ---------- 순수 ---------- */
+/* 글에서 숫자들(쉼표·± 고려 없이 앞에서부터) */
+function rptNums(t){ return (String(t == null ? '' : t).replace(/,/g, '').match(/(?<![\d.])-?\d+(?:\.\d+)?/g) || []).map(Number); }   // "25-80"의 -는 범위 구분(음수 아님)
+/* 고객사 Set Point가 우리와 숫자로 다른가(둘 다 숫자가 있을 때만) */
+function rptDiffSp(our, client){ const a = rptNums(our), b = rptNums(client); return !!(a.length && b.length && a[0] !== b[0]); }
+/* 고객사 범위(예: "36.5–37.5", "≥ 30")가 우리 Low·High와 다른가 */
+function rptDiffRange(low, high, client){
+  const b = rptNums(client);
+  if(!b.length) return false;
+  const lo = rptNums(low)[0], hi = rptNums(high)[0];
+  if(b.length >= 2) return (lo != null && lo !== b[0]) || (hi != null && hi !== b[1]) || (lo == null && hi == null);
+  return lo != null && hi != null ? !(b[0] === lo || b[0] === hi) : (lo ?? hi) !== b[0];
+}
+/* 표 모델 + 겹침 + 고객사 값 → 그릴 모양(순수).
+   model: { key, kind, rows:[{ id, item(고객사 값 키), cells:{ 열: 글 } }] }, cfg: tables[key], client: { [item]: { 필드: 글 } }, opts: { clientName }
+   반환 { cols:[{ key, label, cls, client }], rows:[{ id, cells:[{ key, text, orig, ovr, client, diff }] }], hiddenRows:[id], anyOvr, allCols:[{ key, label, hidden }] } */
+function rptBuildTable(model, cfg, client, opts){
+  const K = RPT_TABLE_KINDS[model.kind];
+  const c = cfg || {};
+  const hide = new Set(c.hide || []);
+  const order = (c.order || []).filter(k => K.cols.some(x => x[0] === k));
+  const base = order.concat(K.cols.map(x => x[0]).filter(k => !order.includes(k)));
+  const showClient = !!c.client;
+  const name = (opts && opts.clientName) || '고객사';
+  const allCols = base.map(k => { const d = K.cols.find(x => x[0] === k); return { key: k, label: d[1], hidden: hide.has(k) }; });
+  const cols = base.filter(k => !hide.has(k)).map(k => { const d = K.cols.find(x => x[0] === k); return { key: k, label: showClient && d[3] ? `당사 ${d[1]}` : d[1], cls: d[2] || '', client: false }; });
+  if(showClient) K.client.forEach(([k, label]) => cols.push({ key: 'c_' + k, label: `${name} ${label}`, cls: 'rpt-client', client: true }));
+  const hiddenRows = (c.hideRows || []).filter(id => model.rows.some(r => r.id === id));
+  let anyOvr = false;
+  const rows = model.rows.filter(r => !hiddenRows.includes(r.id)).map(r => {
+    const ov = (c.ovr || {})[r.id] || {};
+    const cv = (client || {})[r.item] || {};
+    return { id: r.id, item: r.item, cells: cols.map(col => {
+      if(col.client){
+        const f = col.key.slice(2), text = cv[f] == null ? '' : String(cv[f]);
+        const cmp = (K.client.find(x => x[0] === f) || [])[2];
+        const our = k => (ov[k] != null ? ov[k] : r.cells[k]);
+        const diff = !!text && (cmp === 'sp' ? rptDiffSp(our('sp'), text) : cmp === 'range' ? rptDiffRange(our('low'), our('high'), text) : false);
+        return { key: col.key, text, orig: text, ovr: false, client: true, diff };
+      }
+      const orig = r.cells[col.key] == null ? '' : String(r.cells[col.key]);
+      const has = Object.prototype.hasOwnProperty.call(ov, col.key);
+      if(has) anyOvr = true;
+      return { key: col.key, text: has ? String(ov[col.key]) : orig, orig, ovr: has, client: false, diff: false };
+    }) };
+  });
+  return { cols, rows, hiddenRows, anyOvr, allCols, client: showClient };
+}
+/* 보고서 겹침 기본 모양 */
+function rptEditsOf(pm){ return Object.assign({ tables: {}, notes: [], sections: [] }, (pm && pm.reportEdits) || {}); }
+
+/* ---------- store ---------- */
+function rptEnsure(pm){
+  if(!pm.reportEdits) pm.reportEdits = { tables: {}, notes: [], sections: [] };
+  ['tables', 'notes', 'sections'].forEach(k => { if(!pm.reportEdits[k]) pm.reportEdits[k] = k === 'tables' ? {} : []; });
+  return pm.reportEdits;
+}
+function rptTableCfg(pm, key){ const e = rptEnsure(pm); return e.tables[key] = e.tables[key] || {}; }
+function rptTidy(pm, key){
+  const e = pm.reportEdits, t = e && e.tables[key];
+  if(!t) return;
+  ['hide', 'order', 'hideRows'].forEach(k => { if(t[k] && !t[k].length) delete t[k]; });
+  if(t.ovr){ Object.keys(t.ovr).forEach(r => { if(!Object.keys(t.ovr[r]).length) delete t.ovr[r]; }); if(!Object.keys(t.ovr).length) delete t.ovr; }
+  if(t.client === false) delete t.client;
+  if(!Object.keys(t).length) delete e.tables[key];
+}
+function rptKindOfKey(key){ return String(key || '').split(':')[0]; }
+function rptGuard(pmId, key){
+  const pm = DATA.processMaps.find(m => m.id === pmId);
+  if(!pm) return null;
+  if(!isReportEditable(pm)){ uiToast(`보고서가 ${pm._reportStatus} 상태라 고칠 수 없습니다.`, { kind: 'info' }); return null; }
+  if(key != null && !RPT_TABLE_KINDS[rptKindOfKey(key)]) return null;
+  return pm;
+}
+/* [store] 표 설정: 열 숨기기·보이기(colKey, true/false), 고객사 비교 열 켜기(client) */
+function rptSetColHidden(pmId, key, colKey, hidden){
+  const pm = rptGuard(pmId, key); if(!pm) return false;
+  if(!RPT_TABLE_KINDS[rptKindOfKey(key)].cols.some(c => c[0] === colKey)) return false;
+  const t = rptTableCfg(pm, key), set = new Set(t.hide || []);
+  if(!!hidden === set.has(colKey)) return false;
+  if(hidden) set.add(colKey); else set.delete(colKey);
+  t.hide = [...set]; rptTidy(pm, key);
+  logAudit('Report', '표 열 ' + (hidden ? '숨김' : '보임'), `${pm.code} · ${key} · ${colKey}`, null, colKey, { pmId });
+  validateData(DATA); return true;
+}
+/* [store] 열 순서: dir -1(앞) / +1(뒤) */
+function rptMoveCol(pmId, key, colKey, dir){
+  const pm = rptGuard(pmId, key); if(!pm) return false;
+  const K = RPT_TABLE_KINDS[rptKindOfKey(key)];
+  const t = rptTableCfg(pm, key);
+  const cur = (t.order || []).filter(k => K.cols.some(c => c[0] === k));
+  const all = cur.concat(K.cols.map(c => c[0]).filter(k => !cur.includes(k)));
+  const hidden = new Set(t.hide || []);
+  const i = all.indexOf(colKey), step = dir < 0 ? -1 : 1;
+  let j = i + step;
+  while(j >= 0 && j < all.length && hidden.has(all[j])) j += step;   // 숨긴 열은 건너뛴다(보이는 순서가 바뀌게)
+  if(i < 0 || j < 0 || j >= all.length){ rptTidy(pm, key); return false; }
+  all.splice(i, 1); all.splice(j, 0, colKey);
+  t.order = all.join() === K.cols.map(c => c[0]).join() ? [] : all; rptTidy(pm, key);
+  logAudit('Report', '표 열 순서', `${pm.code} · ${key} · ${colKey} ${dir < 0 ? '앞으로' : '뒤로'}`, null, colKey, { pmId });
+  validateData(DATA); return true;
+}
+function rptSetClient(pmId, key, on){
+  const pm = rptGuard(pmId, key); if(!pm) return false;
+  const t = rptTableCfg(pm, key);
+  if(!!t.client === !!on){ rptTidy(pm, key); return false; }
+  t.client = !!on; rptTidy(pm, key);
+  logAudit('Report', '고객사 비교 열 ' + (on ? '켬' : '끔'), `${pm.code} · ${key}`, null, String(!!on), { pmId });
+  validateData(DATA); return true;
+}
+/* [store] 모든 표의 고객사 비교 열 한꺼번에 */
+function rptSetClientAll(pmId, keys, on){
+  const pm = rptGuard(pmId); if(!pm) return 0;
+  let n = 0;
+  (keys || []).forEach(key => { if(!RPT_TABLE_KINDS[rptKindOfKey(key)]) return; const t = rptTableCfg(pm, key); if(!!t.client !== !!on){ t.client = !!on; n++; } rptTidy(pm, key); });
+  if(n){ logAudit('Report', '고객사 비교 열 모두 ' + (on ? '켬' : '끔'), `${pm.code} · 표 ${n}개`, null, String(!!on), { pmId }); validateData(DATA); }
+  return n;
+}
+/* [store] 줄 숨기기·보이기 */
+function rptSetRowHidden(pmId, key, rowId, hidden){
+  const pm = rptGuard(pmId, key); if(!pm) return false;
+  const t = rptTableCfg(pm, key), set = new Set(t.hideRows || []);
+  if(!!hidden === set.has(rowId)){ rptTidy(pm, key); return false; }
+  if(hidden) set.add(rowId); else set.delete(rowId);
+  t.hideRows = [...set]; rptTidy(pm, key);
+  logAudit('Report', '표 줄 ' + (hidden ? '숨김' : '보임'), `${pm.code} · ${key} · ${rowId}`, null, rowId, { pmId });
+  validateData(DATA); return true;
+}
+/* [store] 칸 덮어쓰기 — 원래 값과 같거나 null이면 덮어쓴 것을 지운다(원본은 그대로) */
+function rptSetOverride(pmId, key, rowId, colKey, text, orig){
+  const pm = rptGuard(pmId, key); if(!pm) return false;
+  if(!RPT_TABLE_KINDS[rptKindOfKey(key)].cols.some(c => c[0] === colKey)) return false;
+  const t = rptTableCfg(pm, key);
+  const cur = t.ovr && t.ovr[rowId] && Object.prototype.hasOwnProperty.call(t.ovr[rowId], colKey) ? t.ovr[rowId][colKey] : null;
+  const v = text == null ? null : String(text).replace(/\s+/g, ' ').trim();
+  const clear = v == null || v === String(orig == null ? '' : orig).trim();
+  if(clear ? cur == null : cur === v){ rptTidy(pm, key); return false; }
+  if(clear) delete t.ovr[rowId][colKey];
+  else { t.ovr = t.ovr || {}; t.ovr[rowId] = t.ovr[rowId] || {}; t.ovr[rowId][colKey] = v; }
+  rptTidy(pm, key);
+  logAudit('Report', clear ? '표 값 원래대로' : '표 값 고침(보고서만)', `${pm.code} · ${key} · ${rowId} · ${colKey}: ${String(orig == null ? '' : orig)} → ${clear ? '(원래 값)' : v}`, cur, clear ? null : v, { pmId });
+  validateData(DATA); return true;
+}
+/* [store] 이 표의 덮어쓴 값·숨긴 줄 모두 원래대로 */
+function rptResetTable(pmId, key){
+  const pm = rptGuard(pmId, key); if(!pm) return false;
+  const t = pm.reportEdits && pm.reportEdits.tables[key];
+  if(!t || (!t.ovr && !t.hideRows && !t.hide && !t.order)) return false;
+  const n = Object.values(t.ovr || {}).reduce((a, o) => a + Object.keys(o).length, 0);
+  delete t.ovr; delete t.hideRows; delete t.hide; delete t.order; rptTidy(pm, key);
+  logAudit('Report', '표 원래대로', `${pm.code} · ${key} · 덮어쓴 값 ${n}칸·숨김·순서 해제`, null, null, { pmId });
+  validateData(DATA); return true;
+}
+/* [store] 고객사 값(제품 단위 — 같은 제품의 모든 PCS가 같이 씀) */
+function clientSpecSet(productId, itemType, itemId, field, text){
+  if(!DATA.products.some(p => p.id === productId) || !RPT_CLIENT_FIELDS[itemType] || !RPT_CLIENT_FIELDS[itemType].includes(field)) return false;
+  if(!getMasterItem(itemType, itemId)) return false;
+  const v = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
+  if(!DATA.clientSpecs) DATA.clientSpecs = {};
+  const P = DATA.clientSpecs[productId] = DATA.clientSpecs[productId] || {};
+  const T = P[itemType] = P[itemType] || {};
+  const cur = T[itemId] && T[itemId][field] != null ? String(T[itemId][field]) : '';
+  if(cur === v) return false;
+  if(v){ T[itemId] = T[itemId] || {}; T[itemId][field] = v; }
+  else if(T[itemId]){ delete T[itemId][field]; if(!Object.keys(T[itemId]).length) delete T[itemId]; }
+  if(!Object.keys(T).length) delete P[itemType];
+  if(!Object.keys(P).length) delete DATA.clientSpecs[productId];
+  const it = getMasterItem(itemType, itemId), pr = DATA.products.find(p => p.id === productId);
+  logAudit('Client Spec', '고객사 값', `${pr.code} · ${itemType} ${it.name || itemId} · ${field}: ${cur || '(없음)'} → ${v || '(없음)'}`, cur || null, v || null);
+  validateData(DATA); return true;
+}
+/* [store] 주석 — anchor: 'sec:1'~'sec:8', 'uo:<nodeId>', 'end' */
+function rptAddNote(pmId, anchor, text){
+  const pm = rptGuard(pmId); if(!pm) return null;
+  const t = String(text || '').trim();
+  if(!t || !anchor) return null;
+  const n = { id: genId('rnote'), anchor: String(anchor), text: t, by: (STATE.auth && (STATE.auth.name || STATE.auth.id)) || '', at: new Date().toISOString().slice(0, 16).replace('T', ' ') };
+  rptEnsure(pm).notes.push(n);
+  logAudit('Report', '주석 추가', `${pm.code} · ${anchor} · ${t.slice(0, 80)}`, null, n.id, { pmId });
+  validateData(DATA); return n.id;
+}
+function rptSetNote(pmId, id, text){
+  const pm = rptGuard(pmId); if(!pm) return false;
+  const n = rptEditsOf(pm).notes.find(x => x.id === id), t = String(text || '').trim();
+  if(!n || !t || n.text === t) return false;
+  const old = n.text; n.text = t;
+  logAudit('Report', '주석 고침', `${pm.code} · ${n.anchor}`, old.slice(0, 100), t.slice(0, 100), { pmId });
+  validateData(DATA); return true;
+}
+function rptRemoveNote(pmId, id){
+  const pm = rptGuard(pmId); if(!pm) return false;
+  const e = rptEnsure(pm), n = e.notes.find(x => x.id === id);
+  if(!n) return false;
+  e.notes = e.notes.filter(x => x !== n);
+  logAudit('Report', '주석 삭제', `${pm.code} · ${n.anchor} · ${n.text.slice(0, 80)}`, n.id, null, { pmId });
+  validateData(DATA); return true;
+}
+/* [store] 새 섹션 — after: 앞 섹션 번호('1'~'8') 또는 'end'. 본문은 서식 있는 글(정리한 HTML) */
+function rptAddSection(pmId, after, title){
+  const pm = rptGuard(pmId); if(!pm) return null;
+  const t = String(title || '').trim();
+  if(!t) return null;
+  const s = { id: genId('rsec'), after: String(after || 'end'), title: t, html: '' };
+  rptEnsure(pm).sections.push(s);
+  logAudit('Report', '섹션 추가', `${pm.code} · ${t} (${s.after === 'end' ? '맨 끝' : s.after + '장 뒤'})`, null, s.id, { pmId });
+  validateData(DATA); return s.id;
+}
+function rptSetSection(pmId, id, field, value){
+  const pm = rptGuard(pmId); if(!pm) return false;
+  const s = rptEditsOf(pm).sections.find(x => x.id === id);
+  if(!s || !['title', 'html'].includes(field)) return false;
+  const v = field === 'html' ? pcsSanitizeHtml(String(value || '')).trim() : String(value || '').replace(/\s+/g, ' ').trim();
+  if(field === 'title' && !v) return false;
+  if(s[field] === v) return false;
+  const old = s[field]; s[field] = v;
+  logAudit('Report', '섹션 ' + (field === 'title' ? '제목' : '본문'), `${pm.code} · ${s.title}`, String(old).slice(0, 100), v.slice(0, 100), { pmId });
+  validateData(DATA); return true;
+}
+function rptRemoveSection(pmId, id){
+  const pm = rptGuard(pmId); if(!pm) return false;
+  const e = rptEnsure(pm), s = e.sections.find(x => x.id === id);
+  if(!s) return false;
+  e.sections = e.sections.filter(x => x !== s);
+  logAudit('Report', '섹션 삭제', `${pm.code} · ${s.title}`, s.id, null, { pmId });
+  validateData(DATA); return true;
+}
+
+/* ---------- 화면 ---------- */
+function rptEditOn(pm){ const c = getActiveTab().ctx; return !!(c.reportEdit && isReportEditable(pm) && c.reportPmId === pm.id); }
+function rptToggleEdit(){ const c = getActiveTab().ctx; c.reportEdit = !c.reportEdit; c.rptCfgOpen = null; render(); }
+function rptOpenCfg(key){ const c = getActiveTab().ctx; c.rptCfgOpen = c.rptCfgOpen === key ? null : key; render(); }
+function rptClientNameOf(pm){ const pr = DATA.products.find(p => p.id === pm.productId); const cl = pr && DATA.clients.find(c => c.id === pr.clientId); return cl ? cl.name : '고객사'; }
+/* 표 하나 — model: { key, kind, rows }, title(작은 머리글) */
+function rptTableHtml(pm, model, title){
+  const edit = rptEditOn(pm);
+  const pr = DATA.products.find(p => p.id === pm.productId);
+  const client = pr && DATA.clientSpecs && DATA.clientSpecs[pr.id] ? DATA.clientSpecs[pr.id][RPT_TABLE_KINDS[model.kind].item] : null;
+  const cfg = rptEditsOf(pm).tables[model.key];
+  const T = rptBuildTable(model, cfg, client, { clientName: rptClientNameOf(pm) });
+  const a = (fn, args) => `data-on-click="${fn}" data-a-click="${pcsArgs(args)}"`;
+  const cell = (r, c) => {
+    const cls = `${c.client ? 'rpt-client' : ''} ${c.ovr ? 'rpt-ovr' : ''} ${c.diff ? 'rpt-diff' : ''} ${(T.cols.find(x => x.key === c.key) || {}).cls || ''}`.trim();
+    const shown = c.text === '' ? '-' : c.text;
+    const mark = c.ovr ? `<sup class="rpt-dagger" title="${escapeXmlAttr('보고서에서 고친 값 — 원본: ' + (c.orig || '(빈 칸)'))}">†</sup>` : '';
+    const extra = !c.ovr && r.extra && r.extra[c.key] ? r.extra[c.key] : '';   // 표 모델이 붙인 표시(예: 마스터와 다름) — 덮어쓴 칸에는 안 붙임
+    const compat = model.kind === 'uoParam' && c.key === 'sp' ? ` data-report-sp="${escapeXmlAttr(r.item)}"` : '';
+    if(!edit) return `<td class="${cls}" data-rpt-cell="${escapeXmlAttr(c.key)}"${compat}>${escapeXml(shown)}${mark}${extra}${c.diff ? '<span class="rpt-diff-tag">다름</span>' : ''}</td>`;
+    const args = c.client ? ['client', pm.id, pr ? pr.id : '', RPT_TABLE_KINDS[model.kind].item, r.item, c.key.slice(2)] : ['ovr', pm.id, model.key, r.id, c.key];
+    return `<td class="${cls} rpt-editing" data-rpt-cell="${escapeXmlAttr(c.key)}"><span class="rpt-cell-edit" contenteditable="true" spellcheck="false" role="textbox" aria-label="${escapeXmlAttr(((T.cols.find(x => x.key === c.key) || {}).label || c.key) + ' 고치기')}" data-orig="${escapeXmlAttr(c.orig)}" data-on-blur="rptCellBlur_h" data-a-blur="${pcsArgs(args)}" data-on-keydown="rptCellKey_h">${escapeXml(c.text)}</span>${mark}${extra}${c.ovr ? `<button class="rpt-mini no-print" title="원래 값으로(${escapeXmlAttr(c.orig || '빈 칸')})" aria-label="원래 값으로" ${a('rptCellReset_h', [pm.id, model.key, r.id, c.key, c.orig])}>↺</button>` : ''}${c.diff ? '<span class="rpt-diff-tag">다름</span>' : ''}</td>`;
+  };
+  const extraOf = new Map(model.rows.map(r => [r.id, r.extra]));
+  T.rows.forEach(r => { r.extra = extraOf.get(r.id); });
+  const rows = T.rows.map(r => `<tr data-rpt-row="${escapeXmlAttr(r.id)}"${model.kind === 'uoEquip' ? ` data-report-eq="${escapeXmlAttr(r.id)}"` : ''}>${r.cells.map(c => cell(r, c)).join('')}${edit ? `<td class="rpt-rowctl no-print"><button class="rpt-mini" title="이 줄을 보고서에서 숨기기" aria-label="줄 숨기기" ${a('rptRowHide_h', [pm.id, model.key, r.id])}>${icon('eyeOff')}</button></td>` : ''}</tr>`).join('');
+  const open = edit && getActiveTab().ctx.rptCfgOpen === model.key;
+  const ovrN = Object.values((cfg || {}).ovr || {}).reduce((s, o) => s + Object.keys(o).length, 0);
+  const cfgPanel = open ? `<div class="rpt-cfg no-print" data-rpt-cfg="${escapeXmlAttr(model.key)}">
+      <div class="rpt-cfg-sec"><b>열</b>${T.allCols.map((c, i) => `<div class="rpt-cfg-col"><label><input type="checkbox" ${c.hidden ? '' : 'checked'} data-rpt-col="${escapeXmlAttr(c.key)}" data-on-change="rptColToggle_h" data-a-change="${pcsArgs([pm.id, model.key, c.key])}"> ${escapeXml(c.label)}</label>
+        <span><button class="rpt-mini" ${i ? '' : 'disabled'} aria-label="${escapeXmlAttr(c.label)} 앞으로" ${a('rptColMove_h', [pm.id, model.key, c.key, -1])}>↑</button><button class="rpt-mini" ${i < T.allCols.length - 1 ? '' : 'disabled'} aria-label="${escapeXmlAttr(c.label)} 뒤로" ${a('rptColMove_h', [pm.id, model.key, c.key, 1])}>↓</button></span></div>`).join('')}</div>
+      <div class="rpt-cfg-sec"><label class="rpt-cfg-client"><input type="checkbox" ${T.client ? 'checked' : ''} data-rpt-client-toggle data-on-change="rptClientToggle_h" data-a-change="${pcsArgs([pm.id, model.key])}"> <b>고객사 비교 열</b> <span class="mb-uo-sub">${escapeXml(rptClientNameOf(pm))} 값(제품 단위 — 같은 제품의 PCS가 함께 씀)을 오른쪽에 붙이고, Set Point·범위가 다르면 강조</span></label></div>
+      <div class="rpt-cfg-sec rpt-cfg-foot">${T.hiddenRows.length ? `<button class="btn btn-sm" ${a('rptRowsShow_h', [pm.id, model.key])}>숨긴 줄 ${T.hiddenRows.length}개 다시 보이기</button>` : ''}${ovrN || T.hiddenRows.length || (cfg && (cfg.hide || cfg.order)) ? `<button class="btn btn-sm" data-rpt-reset ${a('rptTableReset_h', [pm.id, model.key])}>표 원래대로${ovrN ? ` (고친 값 ${ovrN}칸)` : ''}</button>` : ''}<span class="mb-uo-sub">칸을 눌러 고치면 보고서에만 남습니다(원본 데이터는 그대로, 종이에 † 표시).</span></div>
+    </div>` : '';
+  const head = `<div class="rpt-table-head"><div class="pcs-uo-label">${title}</div>${edit ? `<div class="rpt-table-tools no-print">${T.hiddenRows.length ? `<span class="rpt-chip">숨긴 줄 ${T.hiddenRows.length}</span>` : ''}${ovrN ? `<span class="rpt-chip">고친 칸 ${ovrN}</span>` : ''}<button class="btn btn-sm ${open ? 'btn-primary' : ''}" data-rpt-cfg-btn="${escapeXmlAttr(model.key)}" aria-expanded="${open}" ${a('rptOpenCfg', [model.key])}>${icon('sliders')} 표 설정</button></div>` : ''}</div>`;
+  return `<div class="rpt-table-wrap ${edit ? 'rpt-edit' : ''}" data-rpt-table="${escapeXmlAttr(model.key)}">${head}${cfgPanel}
+    <table class="pcs-report-table rpt-table"><thead><tr>${T.cols.map(c => `<th class="${c.client ? 'rpt-client' : ''}">${escapeXml(c.label)}</th>`).join('')}${edit ? '<th class="no-print" aria-label="줄 숨기기"></th>' : ''}</tr></thead>
+    <tbody>${rows || `<tr><td colspan="${T.cols.length + (edit ? 1 : 0)}" style="color:var(--ink-400);">모든 줄을 숨겼습니다.</td></tr>`}</tbody></table>
+    ${T.anyOvr ? '<div class="rpt-foot">† 보고서에서 고친 값입니다(원본 데이터와 다름).</div>' : ''}
+  </div>`;
+}
+/* 주석 — 그 자리(anchor)에 붙은 것들 + 편집 모드면 "＋ 주석" */
+function rptNotesHtml(pm, anchor){
+  const edit = rptEditOn(pm);
+  const notes = rptEditsOf(pm).notes.filter(n => n.anchor === anchor);
+  const list = notes.map(n => `<div class="report-annotation" data-rpt-note="${escapeXmlAttr(n.id)}">📌 ${escapeXml(n.text).replace(/\n/g, '<br>')}${edit ? `<span class="rpt-note-tools no-print"><button class="rpt-mini" aria-label="주석 고치기" data-on-click="rptNoteEdit_h" data-a-click="${pcsArgs([pm.id, n.id])}">${icon('edit')}</button><button class="rpt-mini" aria-label="주석 삭제" data-on-click="rptNoteRemove_h" data-a-click="${pcsArgs([pm.id, n.id])}">${icon('trash')}</button></span>` : ''}</div>`).join('');
+  return list + (edit ? `<button class="rpt-add-note no-print" data-rpt-add-note="${escapeXmlAttr(anchor)}" data-on-click="rptNoteAdd_h" data-a-click="${pcsArgs([pm.id, anchor])}">＋ 주석</button>` : '');
+}
+/* 새 섹션 — after 자리(앞 장 번호 또는 'end')에 넣은 것들 */
+function rptSectionsHtml(pm, after){
+  const edit = rptEditOn(pm);
+  return rptEditsOf(pm).sections.filter(s => s.after === after).map(s => `<div class="rpt-section" data-rpt-section="${escapeXmlAttr(s.id)}">
+    <h3 class="pcs-report-h3">${edit ? `<span contenteditable="true" spellcheck="false" class="rpt-sec-title" data-on-blur="rptSecTitle_h" data-a-blur="${pcsArgs([pm.id, s.id])}" data-on-keydown="rptCellKey_h">${escapeXml(s.title)}</span><button class="rpt-mini no-print" aria-label="섹션 삭제" data-on-click="rptSecRemove_h" data-a-click="${pcsArgs([pm.id, s.id])}">${icon('trash')}</button>` : escapeXml(s.title)}</h3>
+    ${edit ? `<div class="report-editable-block" contenteditable="true" data-rpt-sec-body data-on-blur="rptSecBody_h" data-a-blur="${pcsArgs([pm.id, s.id])}">${s.html ? pcsSanitizeHtml(s.html) : '<p>내용을 입력하세요…</p>'}</div>` : `<div class="pcs-report-p rpt-sec-body">${s.html ? pcsSanitizeHtml(s.html) : ''}</div>`}
+    ${rptNotesHtml(pm, 'rsec:' + s.id)}
+  </div>`).join('');
+}
+/* 보고서 편집 막대(종이 위, 인쇄 안 됨) — 편집 모드 켜기, 새 섹션, 고객사 비교 모두, 고객사 값 Excel, 서식(추가한 섹션 본문에서) */
+function renderReportToolbar(pmId, editable){
+  const pm = DATA.processMaps.find(m => m.id === pmId);
+  if(!pm) return '';
+  if(!editable){
+    const e = rptEditsOf(pm);
+    const n = Object.keys(e.tables).length + e.notes.length + e.sections.length;
+    return n ? `<div class="report-toolbar rpt-bar-locked no-print" data-rpt-locked>${icon('lock')}<span>보고서가 ${escapeXml(pm._reportStatus || '')} 상태라 표 편집·주석·섹션을 고칠 수 없습니다(보이는 그대로 출력).</span></div>` : '';
+  }
+  const on = rptEditOn(pm);
+  const b = (fn, args, label, title) => `<button class="report-toolbar-btn" title="${escapeXmlAttr(title || label)}" aria-label="${escapeXmlAttr(title || label)}" data-on-mousedown="rptKeepFocus_h" data-on-click="${fn}" ${args ? `data-a-click="${pcsArgs(args)}"` : ''}>${label}</button>`;
+  return `<div class="report-toolbar rpt-bar no-print" data-rpt-bar>
+    <button class="btn btn-sm ${on ? 'btn-primary' : ''}" data-rpt-edit-toggle aria-pressed="${on}" data-on-click="rptToggleEdit">${icon('edit')} ${on ? '편집 끝내기' : '표·주석 편집'}</button>
+    ${on ? `<div class="report-toolbar-sep"></div>
+      <button class="btn btn-sm" data-rpt-client-all data-on-click="rptClientAll_h" data-a-click="${pcsArgs([pmId, 1])}" title="모든 표에 고객사 비교 열을 붙입니다">고객사 비교 모두 켜기</button>
+      <button class="btn btn-sm" data-on-click="rptClientAll_h" data-a-click="${pcsArgs([pmId, 0])}">모두 끄기</button>
+      <button class="btn btn-sm" data-client-tpl-download data-on-click="clientTplDownload" data-a-click="${pcsArgs([pmId])}" title="이 PCS의 Parameter·Equipment·Material과 고객사 값 칸이 든 Excel">${icon('download')} 고객사 값 Excel</button>
+      <button class="btn btn-sm" data-client-tpl-upload data-on-click="clientTplPick" data-a-click="${pcsArgs([pmId])}">${icon('upload')} 올리기</button>
+      <input type="file" id="clientTplInput_${escapeXmlAttr(pmId)}" accept=".xlsx,.xls,.xlsm" hidden data-on-change="clientTplFile_h" data-a-change="${pcsArgs([pmId])}">
+      <div class="report-toolbar-sep"></div>
+      <button class="btn btn-sm" data-rpt-add-section data-on-click="rptSectionAddUi" data-a-click="${pcsArgs([pmId])}">§+ 새 섹션</button>
+      <div class="report-toolbar-sep"></div>
+      <span class="rpt-bar-hint">서식(새 섹션 본문):</span>
+      ${b('reportExecCmd', ['bold'], '<b>B</b>', '굵게')}${b('reportExecCmd', ['italic'], '<i>I</i>', '기울임')}${b('reportExecCmd', ['underline'], '<u>U</u>', '밑줄')}
+      ${b('reportExecCmd', ['insertUnorderedList'], '•', '글머리 기호')}${b('reportExecCmd', ['insertOrderedList'], '1.', '번호 매기기')}
+      ${b('reportIndent', null, '→⇥', '들여쓰기 (Shift+Alt+→)')}${b('reportOutdent', null, '⇤←', '내어쓰기 (Shift+Alt+←)')}` : `<span class="rpt-bar-hint">표의 열·줄 숨기기, 값 고치기(보고서만), 고객사 비교 열, 주석·새 섹션 — 원본 데이터는 바뀌지 않습니다.</span>`}
+  </div>`;
+}
+/* 섹션 앞뒤 — 새 섹션은 그 장 뒤에, 주석은 그 장 끝에 */
+function rptAfterSection(pm, num){ return rptNotesHtml(pm, 'sec:' + num) + rptSectionsHtml(pm, String(num)); }
+async function rptSectionAddUi(pmId){
+  const r = await uiForm({ title: '새 섹션', okLabel: '추가', fields: [
+    { key: 'title', label: '섹션 제목', placeholder: '예: 9. CLIENT PROCESS COMPARISON', required: true },
+    { key: 'after', label: '넣을 자리', type: 'select', options: PCS_REPORT_TOC.filter(t => t.num).map(t => `${t.num}장 뒤 — ${t.label}`).concat(['맨 끝']), value: '맨 끝' },
+  ] });
+  if(!r || !String(r.title || '').trim()) return;
+  const m = /^(\d+)장 뒤/.exec(r.after || '');
+  if(rptAddSection(pmId, m ? m[1] : 'end', r.title)) render();
+}
+async function rptNoteAddUi(pmId, anchor){
+  const t = await uiPrompt('', '', { title: '주석 추가', label: '주석 내용(이 자리 아래에 붙고 인쇄·Word에도 나갑니다)', multiline: true });
+  if(t && rptAddNote(pmId, anchor, t)) render();
+}
+async function rptNoteEditUi(pmId, id){
+  const pm = DATA.processMaps.find(m => m.id === pmId);
+  const n = pm && rptEditsOf(pm).notes.find(x => x.id === id);
+  if(!n) return;
+  const t = await uiPrompt('', n.text, { title: '주석 고치기', label: '주석 내용', multiline: true });
+  if(t && rptSetNote(pmId, id, t)) render();
+}
+/* 내보내기용 종이 — 편집 단추·편집 표시를 뺀 복사본 HTML */
+function pcsReportPaperForExport(paper){
+  const c = paper.cloneNode(true);
+  c.querySelectorAll('.no-print').forEach(e => e.remove());
+  c.querySelectorAll('.rpt-cell-edit').forEach(e => e.replaceWith(document.createTextNode(e.textContent)));   // 편집 칸은 글자만
+  c.querySelectorAll('[contenteditable]').forEach(e => e.removeAttribute('contenteditable'));
+  c.querySelectorAll('*').forEach(e => [...e.attributes].forEach(a => { if(/^data-(on|a)-/.test(a.name)) e.removeAttribute(a.name); }));   // 화면 이벤트 표시
+  c.querySelectorAll('.rpt-edit').forEach(e => e.classList.remove('rpt-edit'));
+  return c.outerHTML;
+}
+
+/* ---------- 고객사 값 Excel (제품 단위) ---------- */
+var CLIENT_TPL_SHEETS = { parameter: 'Parameter', equipment: 'Equipment', material: 'Material' };
+/* 순수: 시트 하나 — rows:[{ id, name, ours(당사 값 요약), client:{ 필드: 글 } }] */
+function clientTplSheet(type, rows, clientName){
+  const f = RPT_CLIENT_FIELDS[type];
+  const lab = { sp: 'Set Point', range: '범위', spec: type === 'equipment' ? '설비·사양' : 'Material·Grade', note: '메모' };
+  const head = ['ID (수정 금지) [id]', '이름 (참고) [name]', '당사 값 (참고) [ours]'].concat(f.map(k => `${clientName} ${lab[k]} [${k}]`));
+  return [[`${CLIENT_TPL_SHEETS[type]} — ${clientName} 값`], [], head].concat(rows.map(r => [r.id, r.name, r.ours].concat(f.map(k => (r.client || {})[k] || ''))));
+}
+/* 순수: 올린 시트 ↔ 지금 고객사 값 → { changes:[{ type, id, name, field, from, to, row }], issues } (빈 칸은 그대로) */
+function clientTplDiff(type, aoa, items, current){
+  const out = { changes: [], issues: [] };
+  const T = mbTplReadTable(aoa, 'id');
+  if(!T) return out;
+  T.rows.forEach(({ row, cells }) => {
+    const id = String(cells.id || '').trim();
+    if(!id) return;
+    const it = items.find(x => x.id === id);
+    if(!it){ out.issues.push({ row, msg: `${CLIENT_TPL_SHEETS[type]}: ID ${id}를 찾지 못했습니다.` }); return; }
+    RPT_CLIENT_FIELDS[type].forEach(k => {
+      if(!(k in T.cols)) return;
+      const raw = cells[k];
+      if(raw === '' || raw == null) return;
+      const v = String(typeof raw === 'number' ? Math.round(raw * 1e6) / 1e6 : raw).replace(/\s+/g, ' ').trim();
+      const cur = ((current || {})[id] || {})[k] || '';
+      if(v !== cur) out.changes.push({ type, id, name: it.name || id, field: k, from: cur, to: v, row });
+    });
+  });
+  return out;
+}
+function clientTplRowsFor(pm){
+  const nodes = getProcessNodes(pm.id);
+  const pr = DATA.products.find(p => p.id === pm.productId);
+  const cur = (pr && DATA.clientSpecs && DATA.clientSpecs[pr.id]) || {};
+  const ids = { parameter: [], equipment: [], material: [] };
+  nodes.forEach(n => { const b = ensureNodeListBucket(n.id); Object.keys(ids).forEach(t => (b[t] || []).forEach(id => { if(!ids[t].includes(id)) ids[t].push(id); })); });
+  const ours = (t, it) => t === 'parameter' ? [it.target != null && it.target !== '' ? `기본 ${it.target}` : '', it.low != null || it.high != null ? `${pcsReportNum(it.low)}–${pcsReportNum(it.high)}` : '', it.unit || ''].filter(Boolean).join(' · ')
+    : t === 'equipment' ? [it.tag, eqSpecSummary(it)].filter(Boolean).join(' · ') : [it.spec, it.unit].filter(Boolean).join(' · ');
+  const out = {};
+  Object.keys(ids).forEach(t => { out[t] = ids[t].map(id => getMasterItem(t, id)).filter(Boolean).map(it => ({ id: it.id, name: it.name, ours: ours(t, it), client: (cur[t] || {})[it.id] || {} })); });
+  return { rows: out, cur, product: pr };
+}
+let _clientTpl = null;
+async function clientTplDownload(pmId){
+  const pm = DATA.processMaps.find(m => m.id === pmId);
+  if(!pm) return;
+  const XLSX = await mbEnsureXlsx();
+  if(!XLSX){ uiAlert('Excel 라이브러리(SheetJS)를 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도하세요.', { title: '고객사 값 Excel' }); return; }
+  const { rows } = clientTplRowsFor(pm);
+  const name = rptClientNameOf(pm);
+  const wb = XLSX.utils.book_new();
+  Object.keys(CLIENT_TPL_SHEETS).forEach(t => { const ws = XLSX.utils.aoa_to_sheet(clientTplSheet(t, rows[t], name)); ws['!cols'] = [{ wch: 18 }, { wch: 30 }, { wch: 34 }, { wch: 22 }, { wch: 22 }, { wch: 22 }]; XLSX.utils.book_append_sheet(wb, ws, CLIENT_TPL_SHEETS[t]); });
+  const g = XLSX.utils.aoa_to_sheet([[`${name} 값 템플릿 — ${pm.code}`], [], ['1', '이 PCS가 쓰는 Parameter·Equipment·Material마다 고객사 값을 적습니다. 값은 제품 단위로 저장되어 같은 제품의 다른 PCS 보고서도 같이 씁니다.'], ['2', 'ID는 고치지 마세요. "당사 값"은 참고용이며 올려도 바뀌지 않습니다.'], ['3', '빈 칸은 그대로입니다(지우지 않습니다). Set Point·범위는 숫자를 적으면 보고서에서 당사 값과 다를 때 강조합니다(예: 37, 36.5–37.5).'], ['4', '올리면 바뀌는 값을 먼저 보여 주고, 확인해야 적용됩니다.']]);
+  g['!cols'] = [{ wch: 4 }, { wch: 120 }];
+  XLSX.utils.book_append_sheet(wb, g, '안내');
+  XLSX.writeFile(wb, `ClientSpec_${String(pm.code).replace(/[^\w.-]+/g, '_')}_template.xlsx`);
+  uiToast('고객사 값 템플릿을 내려받았습니다 — 채운 뒤 "올리기"로 올리세요.', { kind: 'success' });
+}
+function clientTplPick(pmId){ const el = document.getElementById('clientTplInput_' + pmId); if(el){ el.value = ''; el.click(); } }
+function clientTplFileChosen(pmId, file){
+  if(!file) return;
+  const pm = DATA.processMaps.find(m => m.id === pmId);
+  if(!pm) return;
+  const reader = new FileReader();
+  reader.onload = async ev => {
+    const XLSX = await mbEnsureXlsx();
+    if(!XLSX){ uiAlert('Excel 라이브러리(SheetJS)를 불러오지 못했습니다.', { title: '고객사 값 Excel' }); return; }
+    try {
+      const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
+      const { cur } = clientTplRowsFor(pm);
+      const plan = { changes: [], issues: [] };
+      Object.entries(CLIENT_TPL_SHEETS).forEach(([t, sheet]) => {
+        if(!wb.Sheets[sheet]) return;
+        const d = clientTplDiff(t, XLSX.utils.sheet_to_json(wb.Sheets[sheet], { header: 1, raw: true, defval: '' }), getMasterArray(t) || [], cur[t]);
+        plan.changes.push(...d.changes); plan.issues.push(...d.issues);
+      });
+      clientTplShowPreview(pmId, plan, file.name);
+    } catch(e){ uiAlert('Excel 파일을 읽지 못했습니다.\n' + e.message, { title: '고객사 값 Excel' }); }
+  };
+  reader.readAsArrayBuffer(file);
+}
+function clientTplShowPreview(pmId, plan, fileName){
+  _clientTpl = { pmId, plan, fileName };
+  let host = document.getElementById('clientTplModal');
+  if(!host){ host = document.createElement('div'); host.id = 'clientTplModal'; document.body.appendChild(host); }
+  const n = plan.changes.length;
+  const lab = { sp: 'Set Point', range: '범위', spec: '사양·Grade', note: '메모' };
+  host.innerHTML = `<div class="mb-tpl-backdrop" data-on-mousedown="clientTplBackdrop_h"><div class="mb-tpl-modal" role="dialog" aria-modal="true" aria-labelledby="clientTplTitle" data-ctpl-preview data-on-keydown="clientTplKeydown_h">
+    <header><div><div class="mb-tpl-eyebrow">고객사 값 · Excel 올리기</div><h3 id="clientTplTitle">바뀌는 값 미리보기</h3><div class="mb-tpl-file">${escapeXml(fileName || '')}</div></div><button class="mb-icon-btn" aria-label="닫기" data-on-click="clientTplClose">✕</button></header>
+    <div class="mb-tpl-kpis"><div class="kpi ${n ? 'on' : ''}"><b data-ctpl-count>${n}</b><span>적용할 변경</span></div><div class="kpi ${plan.issues.length ? 'warn' : ''}"><b>${plan.issues.length}</b><span>확인 필요</span></div></div>
+    <div class="mb-tpl-body">${!n && !plan.issues.length ? '<p class="mb-tpl-empty">지금 값과 다른 칸이 없습니다.</p>' : ''}
+      ${n ? `<section class="mb-tpl-sec"><h4>바뀌는 값 <span>${n}</span></h4><div class="mb-tpl-tblwrap"><table class="data-table mb-tpl-table"><thead><tr><th>시트</th><th>항목</th><th>칸</th><th>지금</th><th>올린 값</th></tr></thead><tbody>${plan.changes.map(c => `<tr><td>${escapeXml(CLIENT_TPL_SHEETS[c.type])}</td><td>${escapeXml(c.name)}</td><td>${escapeXml(lab[c.field] || c.field)}</td><td class="mono mb-tpl-from">${escapeXml(c.from || '(빈 칸)')}</td><td class="mono mb-tpl-to">${escapeXml(c.to)}</td></tr>`).join('')}</tbody></table></div></section>` : ''}
+      ${plan.issues.length ? `<section class="mb-tpl-sec warn"><h4>확인 필요 <span>${plan.issues.length}</span></h4><ul class="mb-tpl-list">${plan.issues.map(i => `<li><span class="mono">${i.row}줄</span> ${escapeXml(i.msg)}</li>`).join('')}</ul></section>` : ''}</div>
+    <footer><span class="mb-tpl-note">제품 단위로 저장 — 같은 제품의 다른 PCS 보고서도 같이 씁니다 · Audit Trail에 남습니다</span><button class="btn" data-on-click="clientTplClose">취소</button><button class="btn btn-primary" data-ctpl-apply ${n ? '' : 'disabled'} data-on-click="clientTplApplyUi">${n}개 적용</button></footer>
+  </div></div>`;
+  const ok = host.querySelector('[data-ctpl-apply]'); if(ok) ok.focus();
+}
+function clientTplClose(){ _clientTpl = null; const h = document.getElementById('clientTplModal'); if(h) h.remove(); }
+/* [store] 계획 적용 — 칸마다 clientSpecSet(감사) */
+function clientTplApply(pmId, plan){
+  const pm = DATA.processMaps.find(m => m.id === pmId);
+  if(!pm) return 0;
+  let n = 0;
+  plan.changes.forEach(c => { if(clientSpecSet(pm.productId, c.type, c.id, c.field, c.to)) n++; });
+  return n;
+}
+function clientTplApplyUi(){
+  if(!_clientTpl) return;
+  const n = clientTplApply(_clientTpl.pmId, _clientTpl.plan);
+  clientTplClose();
+  render();
+  uiToast(n ? `고객사 값 ${n}칸을 적용했습니다 — 표의 "고객사 비교 열"을 켜면 보입니다.` : '적용된 값이 없습니다.', { kind: n ? 'success' : 'info' });
+}
+
+/* PCS Report 표 모델(5장 UO 표 3종, 6장 CPP 표) — 지금 데이터(승인본 보고서면 승인 시점 값)에서 */
+function pcsReportTableModels(ns){
+  const n = ns.node;
+  const equip = { key: 'uoEquip:' + n.id, kind: 'uoEquip', rows: ns.eq.map(e => { const s = eqSpecFor(n.id, e); return { id: e.id, item: e.id,
+    cells: { name: e.name || '', tag: e.tag || '', class2: e.class2 || '', spec: eqSpecSummary(s.values), area: e.area || '', cal: e.cal || '' },
+    extra: s.drift.length ? { spec: ` <span class="eq-spec-drift" title="${escapeXmlAttr('승인 이후 바뀐 항목: ' + s.drift.map(k => EQ_SPEC_FIELDS[k].label).join(', '))}" data-eq-drift="${escapeXmlAttr(e.id)}">마스터와 다름</span>` } : null }; }) };
+  const mat = { key: 'uoMat:' + n.id, kind: 'uoMat', rows: ns.mat.map(m => ({ id: m.id, item: m.id, cells: { name: m.name || '', cat: m.cat || '', spec: m.spec || '', bomClass: m.bomClass || '', storage: m.storage || '' } })) };
+  const param = { key: 'uoParam:' + n.id, kind: 'uoParam', rows: ns.param.map(p => ({ id: p.id, item: p.id,
+    cells: { name: p.name || '', unit: p.unit && p.unit !== '-' ? p.unit : '-', sp: String(pcsReportSetPointText(n.id, p)), low: String(pcsReportNum(p.low)), high: String(pcsReportNum(p.high)) } })) };
+  return { equip, mat, param };
+}
+function pcsReportCppModel(allParams){
+  return { key: 'cpp', kind: 'cpp', rows: allParams.map(p => ({ id: p.nodeId + '|' + p.id, item: p.id,
+    cells: { uo: p.nodeName, name: p.name || '', unit: p.unit && p.unit !== '-' ? p.unit : '-', sp: String(pcsReportSetPointText(p.nodeId, p)), low: String(pcsReportNum(p.low)), high: String(pcsReportNum(p.high)) } })) };
+}
+
 function openBomReport(pmId){
   goTo('bomReport', { reportPmId: pmId }, { label:'BOM Report', tag:'BOM' });
 }
@@ -11897,6 +12415,9 @@ function masterDeleteWithCleanup(listKey, itemId){
   });
   let rules = 0;   // v126: Material이면 BOM 소요량 규칙도(예전에는 고아 참조로 남았다)
   if(listKey === 'material') Object.keys(DATA.bomRules || {}).forEach(nodeId => { const before = DATA.bomRules[nodeId].length; DATA.bomRules[nodeId] = DATA.bomRules[nodeId].filter(r => r.materialId !== itemId); rules += before - DATA.bomRules[nodeId].length; if(!DATA.bomRules[nodeId].length) delete DATA.bomRules[nodeId]; });
+  // v135: 고객사 값(제품 단위)에서도 지운다
+  Object.values(DATA.clientSpecs || {}).forEach(P => { if(P && P[listKey] && P[listKey][itemId]){ delete P[listKey][itemId]; if(!Object.keys(P[listKey]).length) delete P[listKey]; } });
+  Object.keys(DATA.clientSpecs || {}).forEach(k => { if(!Object.keys(DATA.clientSpecs[k]).length) delete DATA.clientSpecs[k]; });
   let mbx = 0;   // v133: Mass Balance 추가 투입 줄의 BOM Material 연결
   if(listKey === 'material') Object.values(DATA.massBalance || {}).forEach(mb => (mb.streams || []).forEach(s => (s.extras || []).forEach(x => { if(x.materialId === itemId){ delete x.materialId; mbx++; } })));
   store.deleteMasterItem(listKey, itemId);
@@ -12469,12 +12990,6 @@ function eqSpecEntriesForReport(nodeSections){
 }
 
 /* ---------- 화면 ---------- */
-/* PCS Report UO 표의 "사양" 칸 */
-function eqSpecReportCell(nodeId, item){
-  const s = eqSpecFor(nodeId, item);
-  const text = eqSpecSummary(s.values);
-  return `${text ? escapeXml(text) : '-'}${s.drift.length ? ` <span class="eq-spec-drift" title="${escapeXmlAttr('승인 이후 바뀐 항목: ' + s.drift.map(k => EQ_SPEC_FIELDS[k].label).join(', '))}" data-eq-drift="${escapeXmlAttr(item.id)}">마스터와 다름</span>` : ''}`;
-}
 /* PCS Report "설비 사양 요약" — 묶음별 표(Class 2에 맞는 열) */
 function eqSpecReportHtml(nodeSections){
   const model = eqSpecTableModel(eqSpecEntriesForReport(nodeSections));
@@ -22977,7 +23492,7 @@ function exportPcsReportDocx(pmId){
   if(!paper) return;
   const pm = DATA.processMaps.find(m=>m.id===pmId);
   const styleTag = document.querySelector('style')?.outerHTML || '';
-  const wordHtml = `<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="UTF-8"><title>${escapeXml(pm?pm.name:'')} PCS Report</title>${styleTag}<style>@page{size:A4; margin:2cm;} body{background:#fff; padding:0; font-family:Arial,sans-serif;} .pcs-report-paper{max-width:none; box-shadow:none; border:none; padding:0;} .no-print{display:none;}</style></head><body>${paper.outerHTML}</body></html>`;
+  const wordHtml = `<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="UTF-8"><title>${escapeXml(pm?pm.name:'')} PCS Report</title>${styleTag}<style>@page{size:A4; margin:2cm;} body{background:#fff; padding:0; font-family:Arial,sans-serif;} .pcs-report-paper{max-width:none; box-shadow:none; border:none; padding:0;} .no-print{display:none;}</style></head><body>${pcsReportPaperForExport(paper)}</body></html>`;
   const blob = new Blob([wordHtml], { type:'application/msword' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -26634,7 +27149,7 @@ function renderReportOnBaseline(renderFn){
   let html;
   try { html = renderFn(); } finally { reportWorkingCopy = null; }
   const head = renderReportWorkingHead(pm, state, r.nodes);
-  html = html.replace(/<div class="pcs-report-paper" id="(\w+)">/, (m, id) => `<div class="pcs-report-paper report-working" id="${id}" data-watermark="${state.status === 'Draft' ? 'DRAFT' : 'IN APPROVAL'}">${head}`);
+  html = html.replace(/<div class="pcs-report-paper([^"]*)" id="(\w+)">/, (m, more, id) => `<div class="pcs-report-paper report-working${more}" id="${id}" data-watermark="${state.status === 'Draft' ? 'DRAFT' : 'IN APPROVAL'}">${head}`);   // v135: 편집 모드 클래스가 붙어도
   return toggle + html;
 }
 
@@ -34611,6 +35126,13 @@ const PCS_CALLABLE = new Set([
   'bomUiSetRuleField',
   'bomMoveRuleToMbExtraUi',
   'masterDownloadTemplate',
+  'rptToggleEdit',
+  'rptOpenCfg',
+  'rptSectionAddUi',
+  'clientTplDownload',
+  'clientTplPick',
+  'clientTplClose',
+  'clientTplApplyUi',
   'masterPickTemplate',
   'masterTemplateClose',
   'masterTemplateApplyUi',
@@ -34871,10 +35393,8 @@ const PCS_CALLABLE = new Set([
   'removeWiStepEsign',
   'removeWiTraining',
   'reopenPmForRevision',
-  'reportAddSection',
   'reportExecCmd',
   'reportIndent',
-  'reportInsertAnnotation',
   'reportOutdent',
   'returnPmApproval',
   'returnUo',
@@ -34952,6 +35472,43 @@ const PCS_HANDLERS = {
   masterTplBackdrop_h(event){ if(event.target === this) masterTemplateClose(); },
   masterTplKeydown_h(event){ if(event.key === 'Escape'){ event.preventDefault(); masterTemplateClose(); } },
   masterTplFile_h(event, a){ masterTemplateFileChosen(a[0], this.files && this.files[0]); },
+  // v135 PCS Report 표 편집·고객사 비교·주석·새 섹션(07l_report_tables.js)
+  rptCellBlur_h(event, a){
+    const txt = this.innerText;
+    const ok = a[0] === 'client' ? clientSpecSet(a[2], a[3], a[4], a[5], txt) : rptSetOverride(a[1], a[2], a[3], a[4], txt, this.getAttribute('data-orig'));
+    if(ok) render();
+  },
+  rptCellKey_h(event){
+    if(event.key === 'Enter' && !event.shiftKey){ event.preventDefault(); this.blur(); }
+    else if(event.key === 'Escape'){ event.preventDefault(); const o = this.getAttribute('data-orig'); if(o != null) this.innerText = o; this.blur(); }
+  },
+  rptCellReset_h(event, a){ if(rptSetOverride(a[0], a[1], a[2], a[3], null, a[4])) render(); },
+  rptRowHide_h(event, a){ if(rptSetRowHidden(a[0], a[1], a[2], true)) render(); },
+  rptColToggle_h(event, a){ if(rptSetColHidden(a[0], a[1], a[2], !this.checked)) render(); else render(); },
+  rptColMove_h(event, a){ if(rptMoveCol(a[0], a[1], a[2], a[3])) render(); },
+  rptClientToggle_h(event, a){ if(rptSetClient(a[0], a[1], this.checked)) render(); },
+  rptRowsShow_h(event, a){
+    const pm = DATA.processMaps.find(m => m.id === a[0]);
+    const t = pm && rptEditsOf(pm).tables[a[1]];
+    let n = 0;
+    ((t && t.hideRows) || []).slice().forEach(id => { if(rptSetRowHidden(a[0], a[1], id, false)) n++; });
+    if(n) render();
+  },
+  async rptTableReset_h(event, a){
+    if(!(await uiConfirm('이 표에서 고친 값·숨긴 줄·열 설정을 모두 원래대로 돌립니다. 고객사 비교 열 설정은 그대로입니다.', { title: '표 원래대로', okLabel: '원래대로' }))) return;
+    if(rptResetTable(a[0], a[1])) render();
+  },
+  rptNoteAdd_h(event, a){ rptNoteAddUi(a[0], a[1]); },
+  rptNoteEdit_h(event, a){ rptNoteEditUi(a[0], a[1]); },
+  async rptNoteRemove_h(event, a){ if(!(await uiConfirm('이 주석을 지울까요?', { title: '주석 삭제', okLabel: '삭제', danger: true }))) return; if(rptRemoveNote(a[0], a[1])) render(); },
+  rptSecTitle_h(event, a){ if(rptSetSection(a[0], a[1], 'title', this.innerText)) render(); else if(!this.innerText.trim()) render(); },
+  rptSecBody_h(event, a){ rptSetSection(a[0], a[1], 'html', this.innerHTML); },   // 다시 그리지 않는다(서식 단추로 이어서 고칠 수 있게)
+  async rptSecRemove_h(event, a){ if(!(await uiConfirm('이 섹션을 지울까요? 본문과 그 아래 주석도 함께 지워집니다.', { title: '섹션 삭제', okLabel: '삭제', danger: true }))) return; if(rptRemoveSection(a[0], a[1])) render(); },
+  rptClientAll_h(event, a){ const keys = [...document.querySelectorAll('[data-rpt-table]')].map(e => e.getAttribute('data-rpt-table')); if(rptSetClientAll(a[0], keys, !!a[1])) render(); },
+  rptKeepFocus_h(event){ event.preventDefault(); },   // 서식 단추를 눌러도 본문 선택이 그대로
+  clientTplBackdrop_h(event){ if(event.target === this) clientTplClose(); },
+  clientTplKeydown_h(event){ if(event.key === 'Escape'){ event.preventDefault(); clientTplClose(); } },
+  clientTplFile_h(event, a){ clientTplFileChosen(a[0], this.files && this.files[0]); },
   /* v130 계산식 편집기(17g): 치는 동안 후보·결과, 키보드로 고르기, 넣기 단추는 칸의 포커스를 지킨다 */
   mbFxInput_h(){ _mbFx.sel = 0; mbFxRemember(this); mbFxPreview(this); mbFxRender(this); },
   mbFxKeydown_h(event){
