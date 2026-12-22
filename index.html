@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="pcs-api-base" content="">
 <meta name="pcs-firebase" content="{&quot;apiKey&quot;:&quot;AIzaSyASB4CKv15IwJUp8pIVKXFtOYwKlY7y1es&quot;,&quot;databaseURL&quot;:&quot;https://pcs-demo-18101-default-rtdb.asia-southeast1.firebasedatabase.app&quot;}">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-fCnUlbs8nJI1+VTEaWJxQz68GD4mEgUabAW4xxWvvEo=' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-TNYf4GpXMtZMfD/v5nwdAVEcHIQBy1eLEddvrNT0hIg=' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>PCS Platform · Process Control System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -5492,14 +5492,20 @@ function render(){
 /* -------- DASHBOARD -------- */
 /* ============================================================================
    05b_release_notes.js — v111  앱 버전과 "이번 버전에서 바뀐 점"
-   · PCS_APP_VERSION은 build.sh가 빌드 번호로 바꿔 넣는다(v136 자리).
+   · PCS_APP_VERSION은 build.sh가 빌드 번호로 바꿔 넣는다(v137 자리).
    · PCS_RELEASE_NOTES 맨 앞 항목은 항상 이번 빌드 버전이어야 한다(tests/unit/release-notes.test.cjs가 검사).
      버전을 올릴 때 여기 맨 앞에 한 항목을 넣는다. 테스트하는 사람이 무엇을 눌러 보면 되는지(try)를 같이 쓴다.
    · 오른쪽 위 사용자 메뉴 → "버전 vN · 바뀐 점" 으로 열고, 새 버전으로 처음 열면 알림을 한 번 띄운다.
    ========================================================================== */
-var PCS_APP_VERSION = 'v136';
+var PCS_APP_VERSION = 'v137';
 
 const PCS_RELEASE_NOTES = [
+  { version: 'v137', date: '2026-12-22', title: 'PCS Report "용도별 부피" 표 — Mass Balance·BOM에서 자동',
+    items: [
+      'PCS Report UO 섹션에 "용도별 부피" 표: Step 투입·회수(회수 용기와 충진율), 추가 투입(연결된 BOM Material), 곁가지 산출, BOM 규칙으로만 계산되는 버퍼(준비 여유 포함)를 Sending/Receiving으로. 참고 PFD 한켠의 "Use | Volume" 표를 손으로 적지 않아도 됩니다.',
+      '값은 배치 합계(사이클당으로 적은 Step은 × 사이클)이고, 승인본 보고서는 승인 당시 Mass Balance 값입니다. 표 설정(열·줄 숨기기·값 덮어쓰기)은 다른 표와 같고, 우리 공정의 양이라 고객사 비교 열은 없습니다.',
+    ],
+    try: ['DW-TOZ PCS → PCS Report → 2.1 Protein A Capture 아래 "용도별 부피"'] },
   { version: 'v136', date: '2026-12-22', title: '제3자 관점 점검 — BOM Excel·시나리오 BOM 차이, 새 PCS 코드·빈 맵 안내, PCS 이름 표시, 읽히는 감사 기록',
     items: [
       'BOM Report "Excel 다운로드": 지금 보기(Sending/Receiving·배치 수)대로 BOM 줄(기준·상태·근거·경고·금액)·Material 종합·준비량 시트. 계산하지 못한 줄은 수량을 비우고 "규칙 미설정/값 없음"으로 적습니다.',
@@ -7321,7 +7327,7 @@ function renderPcsReport(){
           ${srcEditable ? `<div style="margin:4px 0 10px;">${editableTextarea(ns.node.description,'node',ns.node.id,'description',srcEditable)}</div>` : ''}
           ${pmReportNodeInfoHtml(ns.node, srcEditable)}
           <div class="pcs-uo-row"><span class="pcs-uo-label">Work Instruction</span><span class="badge ${WI_STATUS_BADGE[ns.wi ? wiStatusOf(ns.node.id) : '']||'badge-gray'}"><span class="badge-dot"></span>${ns.wiStatus}</span></div>
-          ${(() => { const M = pcsReportTableModels(ns); return (ns.eq.length ? rptTableHtml(pm, M.equip, `Equipment (${ns.eq.length})`) : '') + (ns.mat.length ? rptTableHtml(pm, M.mat, `Material (${ns.mat.length})`) : '') + (ns.param.length ? rptTableHtml(pm, M.param, `Parameter (${ns.param.length})`) : ''); })()}
+          ${(() => { const M = pcsReportTableModels(ns); return (ns.eq.length ? rptTableHtml(pm, M.equip, `Equipment (${ns.eq.length})`) : '') + (ns.mat.length ? rptTableHtml(pm, M.mat, `Material (${ns.mat.length})`) : '') + (ns.param.length ? rptTableHtml(pm, M.param, `Parameter (${ns.param.length})`) : '') + (() => { const U = pcsReportUseModel(ns); return U.rows.length ? rptTableHtml(pm, U, '용도별 부피 — Mass Balance·BOM에서 자동') : ''; })(); })()}
           ${ns.wi && ns.wi.defaultSignatureFlow && ns.wi.defaultSignatureFlow.length ? `
             <div class="pcs-uo-row" style="margin-top:8px;"><span class="pcs-uo-label">서명 흐름</span><span style="font-size:11.5px; color:var(--ink-700);">
               ${ns.wi.defaultSignatureFlow.map(f=>`${(SIGNATURE_ROLES.find(r=>r.id===f.signRole)||{}).label||f.signRole}(${f.permLevel})`).join(' → ')}
@@ -10530,6 +10536,9 @@ var RPT_TABLE_KINDS = {
   uoParam: { label: 'Parameter', item: 'parameter',
     cols: [['name', 'Parameter'], ['unit', 'Unit', 'mono'], ['sp', 'Set Point', 'mono', 1], ['low', 'Low', 'mono', 1], ['high', 'High', 'mono', 1]],
     client: [['sp', 'Set Point', 'sp'], ['range', '범위', 'range']] },
+  uoUse: { label: '용도별 부피', item: 'parameter',   // v137: 고객사 비교 열 없음(우리 공정의 양)
+    cols: [['use', '용도'], ['kind', '구분', 'sm'], ['s', 'Sending', 'mono'], ['r', 'Receiving', 'mono'], ['unit', 'Unit', 'mono'], ['where', '용기·Material', 'sm']],
+    client: [] },
   cpp: { label: 'Process Control Parameters', item: 'parameter',
     cols: [['uo', 'Unit Operation'], ['name', 'Parameter'], ['unit', 'Unit', 'mono'], ['sp', 'Set Point', 'mono', 1], ['low', 'Low', 'mono', 1], ['high', 'High', 'mono', 1]],
     client: [['sp', 'Set Point', 'sp'], ['range', '범위', 'range']] },
@@ -10794,7 +10803,7 @@ function rptTableHtml(pm, model, title){
   const cfgPanel = open ? `<div class="rpt-cfg no-print" data-rpt-cfg="${escapeXmlAttr(model.key)}">
       <div class="rpt-cfg-sec"><b>열</b>${T.allCols.map((c, i) => `<div class="rpt-cfg-col"><label><input type="checkbox" ${c.hidden ? '' : 'checked'} data-rpt-col="${escapeXmlAttr(c.key)}" data-on-change="rptColToggle_h" data-a-change="${pcsArgs([pm.id, model.key, c.key])}"> ${escapeXml(c.label)}</label>
         <span><button class="rpt-mini" ${i ? '' : 'disabled'} aria-label="${escapeXmlAttr(c.label)} 앞으로" ${a('rptColMove_h', [pm.id, model.key, c.key, -1])}>↑</button><button class="rpt-mini" ${i < T.allCols.length - 1 ? '' : 'disabled'} aria-label="${escapeXmlAttr(c.label)} 뒤로" ${a('rptColMove_h', [pm.id, model.key, c.key, 1])}>↓</button></span></div>`).join('')}</div>
-      <div class="rpt-cfg-sec"><label class="rpt-cfg-client"><input type="checkbox" ${T.client ? 'checked' : ''} data-rpt-client-toggle data-on-change="rptClientToggle_h" data-a-change="${pcsArgs([pm.id, model.key])}"> <b>고객사 비교 열</b> <span class="mb-uo-sub">${escapeXml(rptClientNameOf(pm))} 값(제품 단위 — 같은 제품의 PCS가 함께 씀)을 오른쪽에 붙이고, Set Point·범위가 다르면 강조</span></label></div>
+      ${RPT_TABLE_KINDS[model.kind].client.length ? `<div class="rpt-cfg-sec"><label class="rpt-cfg-client"><input type="checkbox" ${T.client ? 'checked' : ''} data-rpt-client-toggle data-on-change="rptClientToggle_h" data-a-change="${pcsArgs([pm.id, model.key])}"> <b>고객사 비교 열</b> <span class="mb-uo-sub">${escapeXml(rptClientNameOf(pm))} 값(제품 단위 — 같은 제품의 PCS가 함께 씀)을 오른쪽에 붙이고, Set Point·범위가 다르면 강조</span></label></div>` : ''}
       <div class="rpt-cfg-sec rpt-cfg-foot">${T.hiddenRows.length ? `<button class="btn btn-sm" ${a('rptRowsShow_h', [pm.id, model.key])}>숨긴 줄 ${T.hiddenRows.length}개 다시 보이기</button>` : ''}${ovrN || T.hiddenRows.length || (cfg && (cfg.hide || cfg.order)) ? `<button class="btn btn-sm" data-rpt-reset ${a('rptTableReset_h', [pm.id, model.key])}>표 원래대로${ovrN ? ` (고친 값 ${ovrN}칸)` : ''}</button>` : ''}<span class="mb-uo-sub">칸을 눌러 고치면 보고서에만 남습니다(원본 데이터는 그대로, 종이에 † 표시).</span></div>
     </div>` : '';
   const head = `<div class="rpt-table-head"><div class="pcs-uo-label">${title}</div>${edit ? `<div class="rpt-table-tools no-print">${T.hiddenRows.length ? `<span class="rpt-chip">숨긴 줄 ${T.hiddenRows.length}</span>` : ''}${ovrN ? `<span class="rpt-chip">고친 칸 ${ovrN}</span>` : ''}<button class="btn btn-sm ${open ? 'btn-primary' : ''}" data-rpt-cfg-btn="${escapeXmlAttr(model.key)}" aria-expanded="${open}" ${a('rptOpenCfg', [model.key])}>${icon('sliders')} 표 설정</button></div>` : ''}</div>`;
@@ -11016,6 +11025,35 @@ function rptEmptyHint(pm, what){
   return `<div class="rpt-empty-hint no-print" data-rpt-empty-hint>${icon('info')}<span>${escapeXml(what)}이(가) 비어 있습니다 — Process Map 맨 위(루트) 노드 패널에서 적습니다${pm.status === 'Draft' ? '' : `(${escapeXml(pm.status)} 상태라 지금은 읽기 전용)`}.</span><button class="btn btn-sm" data-on-click="openPmRootPanelFor" data-a-click="${pcsArgs([pm.id])}">Process Map에서 적기</button></div>`;
 }
 function openPmRootPanelFor(pmId){ openProcessMapInNewTab(pmId); getActiveTab().ctx.pmPanel = { type: 'root' }; render(); }
+
+/* v137: UO "용도별 부피" 표 모델 — 참고 PFD 한켠의 "No. | Use | Volume (L)" 표를 손으로 적지 않게 Mass Balance(Step 투입·회수·추가 투입·곁가지 산출, 회수 용기)와
+   BOM(규칙으로만 계산되는 버퍼 — 준비 여유 포함)에서 자동으로. 값은 배치 합계(사이클당으로 적은 Step은 × 사이클). 승인본 보고서는 승인 시점 Mass Balance. */
+function pcsReportUseModel(ns){
+  const n = ns.node, rows = [];
+  const fmt = (s, raw) => { const v = mbTotalNum(s, raw); return v == null || !isFinite(v) ? '' : (Math.round(v * 1000) / 1000).toLocaleString('ko-KR', { maximumFractionDigits: 3 }); };
+  mbStreamsOfUo(n.id).forEach(s => {
+    const cyc = mbCycles(s) > 1 ? ` (사이클 ${mbCycles(s)}${s.perCycle ? ', 배치 합계' : ''})` : '';
+    const unit = s.s_unit || 'L';
+    rows.push({ id: s.id + ':in', item: s.id, cells: { use: `${s.stepName || 'Step'} — 투입${cyc}`, kind: '공정 투입', s: fmt(s, s.s_input), r: fmt(s, s.r_input), unit, where: '' } });
+    const ves = s.s_vessel ? getMasterItem('equipment', s.s_vessel) : null, fill = s.s_vessel ? mbVesselFill(s, 's_') : null;
+    rows.push({ id: s.id + ':out', item: s.id, cells: { use: `${s.stepName || 'Step'} — 회수`, kind: '공정 회수', s: fmt(s, s.s_output), r: fmt(s, s.r_output), unit,
+      where: ves ? `${ves.tag || ves.name}${Number(ves.capacityL) > 0 ? ` ${Number(ves.capacityL).toLocaleString('ko-KR')} L` : ''}${fill && fill.pct != null ? ` (${fill.pct}%)` : ''}` : '' } });
+    (s.extras || []).forEach(x => {
+      const kind = (MB_EXTRA_KINDS.find(k => k[0] === x.kind) || [x.kind, x.kind])[1];
+      const m = x.materialId ? getMasterItem('material', x.materialId) : null;
+      rows.push({ id: `${s.id}:x:${x.id}`, item: s.id, cells: { use: `${s.stepName || 'Step'} — ${x.name || kind}`, kind: `${x.dir === 'in' ? '추가 투입' : '곁가지 산출'} · ${kind}`, s: fmt(s, x.s_vol), r: fmt(s, x.r_vol), unit, where: m ? `BOM: ${m.name}` : '' } });
+    });
+  });
+  const streams = mbStreamsOfUo(n.id);
+  (ensureNodeListBucket(n.id).material || []).map(id => getMasterItem('material', id)).filter(m => m && MB_UNIT_DIM[m.unit] && MB_UNIT_DIM[m.unit][0] === 'V').forEach(m => {
+    const rule = bomRuleOf(bomRulesOf(n.id), m.id);
+    if(!rule.explicit || !['mbInput', 'mbOutput', 'fixed'].includes(rule.basis)) return;   // MB 추가 투입(mbExtra)은 위 줄에 이미 있다
+    const a = bomRequirementFor(n.id, m.id, 'sending'), b = bomRequirementFor(n.id, m.id, 'receiving');
+    const f = v => v && v.perBatch != null ? v.perBatch.toLocaleString('ko-KR', { maximumFractionDigits: 3 }) : '';
+    rows.push({ id: 'bom:' + m.id, item: m.id, cells: { use: `${m.name} — ${(BOM_BASIS[rule.basis] || {}).label || rule.basis}${rule.note ? ` (${rule.note})` : ''}`, kind: `BOM 소요량${rule.overage ? ` · 여유 ${rule.overage}%` : ''}`, s: f(a), r: f(b), unit: m.unit, where: '' } });
+  });
+  return { key: 'uoUse:' + n.id, kind: 'uoUse', rows };
+}
 function openBomReport(pmId){
   goTo('bomReport', { reportPmId: pmId }, { label:'BOM Report', tag:'BOM' });
 }
