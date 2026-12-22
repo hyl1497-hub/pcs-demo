@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="pcs-api-base" content="">
 <meta name="pcs-firebase" content="{&quot;apiKey&quot;:&quot;AIzaSyASB4CKv15IwJUp8pIVKXFtOYwKlY7y1es&quot;,&quot;databaseURL&quot;:&quot;https://pcs-demo-18101-default-rtdb.asia-southeast1.firebasedatabase.app&quot;}">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-I51H4Vk3gQ9RTedcTN/jMxNvWROyPhY5u6sRlPy7fkY=' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4npAiHLRMpJnDtjZqQuervL11MKpfKaDDMxtN4eeZMs=' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>PCS Platform · Process Control System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -2877,6 +2877,27 @@ textarea.ui-dialog-input{resize:vertical; min-height:72px;}
 .bom-editor-table tr.bom-ed-error td:first-child{box-shadow:inset 3px 0 0 #C0392B;}
 .bom-editor-table tr.bom-ed-warn td:first-child{box-shadow:inset 3px 0 0 #E2B04A;}
 @media print{ .bom-report-note{break-inside:avoid;} }
+
+/* ---- v134 설비 사양 ---- */
+.cell-spec{font-size:11.5px; max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.eq-spec-editor{border:1px solid var(--line, #E6DEDF); border-radius:10px; padding:10px 12px 6px; margin:2px 0 14px; background:#FBF9F9;}
+.eq-spec-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px 12px; margin-top:8px;}
+.eq-spec-field{display:flex; flex-direction:column; gap:4px; font-size:11.5px; color:var(--ink-500);}
+.eq-spec-field.wide{grid-column:1 / -1;}
+.eq-spec-field .pfd-detail-input{margin:0;}
+.eq-spec-sub{font-weight:400; font-size:11px; color:var(--ink-500);}
+.eq-spec-editor > .eq-spec-sub{display:block; margin:6px 0 4px;}
+.eq-spec-cell{font-size:11.5px;}
+.eq-spec-drift{display:inline-block; margin-left:4px; font-size:10px; font-weight:700; color:#8A5A00; background:#FFF3DA; border:1px solid #F0D49A; border-radius:5px; padding:0 5px; white-space:nowrap;}
+.eq-spec-report{margin-top:18px; padding:14px 16px; border:1px solid var(--line, #E6DEDF); border-radius:10px; break-inside:avoid-page;}
+.eq-spec-title{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; font-weight:800; font-size:13.5px; color:var(--burgundy-900, #3D0C16);}
+.eq-spec-group{margin-top:10px;}
+.eq-spec-table td.eq-spec-changed{background:#FFF8EA;}
+.eq-spec-uos{font-size:11px; color:var(--ink-500);}
+.eq-spec-note{font-size:11px; color:#6B4700; margin:8px 0 0;}
+.eq-spec-table th{white-space:nowrap;}
+.eq-spec-table td:nth-child(2){white-space:nowrap;}
+
 </style>
 </head>
 <body>
@@ -3126,16 +3147,16 @@ const DATA = {
       { id:'mat_silicon_hose', no:53, name:'Silicon Tubing Hose', cat:'200013', code:'TZ013', spec:'Platinum-cured', storage:'RT', bomType:'Consumables', bomClass:'Tubing', unit:'m', unitCost:38000, vendor:'Watson-Marlow' },
     ],
     equipment: [
-      { id:'e_001', no:1, name:'Erlenmeyer Flask 2L', tag:'ER-101', area:'Suite 100', cal:'Valid · 2027-02', vendor:'Corning', modelNo:'CLS431145', manufacturer:'Corning Life Sciences', class1:'10.MSAT', class2:'SINGLE-USE SYSTEM', linkedParams:['p_001'] },
+      { id:'e_001', no:1, name:'Erlenmeyer Flask 2L', tag:'ER-101', area:'Suite 100', cal:'Valid · 2027-02', vendor:'Corning', modelNo:'CLS431145', manufacturer:'Corning Life Sciences', class1:'10.MSAT', class2:'SINGLE-USE SYSTEM', linkedParams:['p_001'], capacityL:2, matl:'Polycarbonate (single-use)' },
       { id:'e_002', no:2, name:'Shaker Incubator', tag:'SH-102', area:'Suite 100', cal:'Valid · 2026-03', vendor:'Eppendorf', modelNo:'S44I', manufacturer:'Eppendorf AG', class1:'10.MSAT', class2:'INCUBATOR', linkedParams:['p_002','p_003','p_004'] },
       { id:'e_003', no:3, name:'Biosafety Cabinet', tag:'BI-103', area:'Suite 100', cal:'Valid · 2027-04', vendor:'Thermo Fisher', modelNo:'1300 Series A2', manufacturer:'Thermo Fisher Scientific', class1:'10.MSAT', class2:'BIOLOGICAL SAFETY CABINET', linkedParams:[] },
       { id:'e_004', no:4, name:'Heat Exchanger', tag:'HE-104', area:'Suite 200', cal:'Valid · 2026-05', vendor:'Alfa Laval', modelNo:'M10-BFG', manufacturer:'Alfa Laval AB', class1:'01.MECHANICAL', class2:'HEAT EXCHANGER', linkedParams:['p_004'] },
       { id:'e_005', no:5, name:'Peristaltic Pump', tag:'PE-105', area:'Suite 200', cal:'Valid · 2027-06', vendor:'Watson-Marlow', modelNo:'530U', manufacturer:'Watson-Marlow Fluid Technology', class1:'01.MECHANICAL', class2:'PUMP', linkedParams:['p_007'] },
-      { id:'e_006', no:6, name:'10L Single-Use Bioreactor', tag:'10-106', area:'Suite 200', cal:'Valid · 2026-07', vendor:'Sartorius', modelNo:'BIOSTAT STR 10L', manufacturer:'Sartorius Stedim Biotech', class1:'10.MSAT', class2:'BIOREACTOR', linkedParams:['p_001','p_003','p_004','p_005','p_006','p_007'] },
+      { id:'e_006', no:6, name:'10L Single-Use Bioreactor', tag:'10-106', area:'Suite 200', cal:'Valid · 2026-07', vendor:'Sartorius', modelNo:'BIOSTAT STR 10L', manufacturer:'Sartorius Stedim Biotech', class1:'10.MSAT', class2:'BIOREACTOR', linkedParams:['p_001','p_003','p_004','p_005','p_006','p_007'], capacityL:10, matl:'Single-use (STR)' },
       { id:'e_007', no:7, name:'pH Probe', tag:'PH-107', area:'Suite 200', cal:'Valid · 2027-08', vendor:'Hamilton', modelNo:'EasyFerm Plus', manufacturer:'Hamilton Company', class1:'03.INSTRUMENT', class2:'PH PROBE', linkedParams:['p_005'] },
       { id:'e_008', no:8, name:'Disc Stack Centrifuge', tag:'DI-108', area:'Suite 300', cal:'Valid · 2026-09', vendor:'Alfa Laval', modelNo:'BTPX 205', manufacturer:'Alfa Laval AB', class1:'10.MSAT', class2:'CENTRIFUGE', linkedParams:['p_007','p_008'] },
-      { id:'e_009', no:9, name:'100L Single-Use Bioreactor', tag:'10-109', area:'Suite 200', cal:'Valid · 2027-10', vendor:'Sartorius', modelNo:'BIOSTAT STR 100L', manufacturer:'Sartorius Stedim Biotech', class1:'10.MSAT', class2:'BIOREACTOR', linkedParams:['p_001','p_003','p_004','p_005','p_006','p_007'] },
-      { id:'e_010', no:10, name:'200L Stainless Bioreactor', tag:'20-110', area:'Suite 200', cal:'Valid · 2026-11', vendor:'Sartorius', modelNo:'BIOSTAT CultiBag 200L', manufacturer:'Sartorius Stedim Biotech', class1:'10.MSAT', class2:'BIOREACTOR', linkedParams:['p_001','p_003','p_004','p_005','p_006','p_007'] },
+      { id:'e_009', no:9, name:'100L Single-Use Bioreactor', tag:'10-109', area:'Suite 200', cal:'Valid · 2027-10', vendor:'Sartorius', modelNo:'BIOSTAT STR 100L', manufacturer:'Sartorius Stedim Biotech', class1:'10.MSAT', class2:'BIOREACTOR', linkedParams:['p_001','p_003','p_004','p_005','p_006','p_007'], capacityL:100, matl:'Single-use (STR)' },
+      { id:'e_010', no:10, name:'200L Stainless Bioreactor', tag:'20-110', area:'Suite 200', cal:'Valid · 2026-11', vendor:'Sartorius', modelNo:'BIOSTAT CultiBag 200L', manufacturer:'Sartorius Stedim Biotech', class1:'10.MSAT', class2:'BIOREACTOR', linkedParams:['p_001','p_003','p_004','p_005','p_006','p_007'], capacityL:200 },
       { id:'e_011', no:11, name:'Wave Bioreactor System', tag:'WA-111', area:'Suite 100', cal:'Valid · 2027-12', vendor:'Cytiva', modelNo:'WAVE 25', manufacturer:'Cytiva (GE Healthcare)', class1:'10.MSAT', class2:'BIOREACTOR', linkedParams:['p_001','p_004','p_009'] },
       { id:'e_012', no:12, name:'DO Probe', tag:'DO-112', area:'Suite 200', cal:'Valid · 2026-01', vendor:'Hamilton', modelNo:'VisiFerm DO', manufacturer:'Hamilton Company', class1:'03.INSTRUMENT', class2:'DO PROBE', linkedParams:['p_006'] },
       { id:'e_013', no:13, name:'Tangential Flow Filtration Skid', tag:'TA-113', area:'Suite 300', cal:'Valid · 2027-02', vendor:'Pall', modelNo:'Cadence™ Inline', manufacturer:'Pall Corporation', class1:'10.MSAT', class2:'TFF SYSTEM', linkedParams:['p_007','p_010'] },
@@ -3152,30 +3173,30 @@ const DATA = {
       { id:'e_024', no:24, name:'Biosafety Cabinet Class II', tag:'BI-124', area:'Suite 300', cal:'Valid · 2026-01', vendor:'Thermo Fisher', modelNo:'1300 Series A2', manufacturer:'Thermo Fisher Scientific', class1:'10.MSAT', class2:'BIOLOGICAL SAFETY CABINET', linkedParams:[] },
       { id:'e_025', no:25, name:'CIP Skid', tag:'CI-125', area:'Suite 200', cal:'Valid · 2027-02', vendor:'MECO', modelNo:'CIP-500', manufacturer:'MECO Engineering', class1:'01.MECHANICAL', class2:'PIPE FITTING', linkedParams:[] },
       { id:'e_026', no:26, name:'SIP Skid', tag:'SI-126', area:'Suite 200', cal:'Valid · 2026-03', vendor:'MECO', modelNo:'SIP-300', manufacturer:'MECO Engineering', class1:'01.MECHANICAL', class2:'VALVE', linkedParams:['p_004'] },
-      { id:'e_027', no:27, name:'Buffer Prep Tank 500L', tag:'BU-127', area:'Suite 400', cal:'Valid · 2027-04', vendor:'Sartorius', modelNo:'Flexel 3D 500L', manufacturer:'Sartorius Stedim Biotech', class1:'10.MSAT', class2:'SINGLE-USE SYSTEM', linkedParams:['p_001'] },
-      { id:'e_028', no:28, name:'Media Prep Tank 1000L', tag:'ME-128', area:'Suite 400', cal:'Valid · 2026-05', vendor:'Sartorius', modelNo:'Flexel 3D 1000L', manufacturer:'Sartorius Stedim Biotech', class1:'10.MSAT', class2:'MIXER', linkedParams:['p_001','p_007'] },
-      { id:'e_029', no:29, name:'Single-Use Mixer 200L', tag:'SI-129', area:'Suite 400', cal:'Valid · 2027-06', vendor:'Pall', modelNo:'Allegro STR 200', manufacturer:'Pall Corporation', class1:'10.MSAT', class2:'MIXER', linkedParams:['p_001','p_007'] },
+      { id:'e_027', no:27, name:'Buffer Prep Tank 500L', tag:'BU-127', area:'Suite 400', cal:'Valid · 2027-04', vendor:'Sartorius', modelNo:'Flexel 3D 500L', manufacturer:'Sartorius Stedim Biotech', class1:'10.MSAT', class2:'SINGLE-USE SYSTEM', linkedParams:['p_001'], capacityL:500 },
+      { id:'e_028', no:28, name:'Media Prep Tank 1000L', tag:'ME-128', area:'Suite 400', cal:'Valid · 2026-05', vendor:'Sartorius', modelNo:'Flexel 3D 1000L', manufacturer:'Sartorius Stedim Biotech', class1:'10.MSAT', class2:'MIXER', linkedParams:['p_001','p_007'], capacityL:1000 },
+      { id:'e_029', no:29, name:'Single-Use Mixer 200L', tag:'SI-129', area:'Suite 400', cal:'Valid · 2027-06', vendor:'Pall', modelNo:'Allegro STR 200', manufacturer:'Pall Corporation', class1:'10.MSAT', class2:'MIXER', linkedParams:['p_001','p_007'], capacityL:200, matl:'Single-use bag' },
       { id:'e_030', no:30, name:'Sterile Filter Capsule 0.2um', tag:'ST-130', area:'Suite 300', cal:'Valid · 2026-07', vendor:'Millipore', modelNo:'Millipak 200', manufacturer:'MilliporeSigma', class1:'10.MSAT', class2:'STERILE FILTER', linkedParams:['p_007','p_010'] },
-      { id:'eq_media_vessel', no:31, name:'600L Media Prep Vessel', tag:'MV-301', area:'Suite 500', cal:'', vendor:'Sartorius', modelNo:'Flexel 600L', manufacturer:'Sartorius', class1:'10.MSAT', class2:'MIXER', linkedParams:[] },
+      { id:'eq_media_vessel', no:31, name:'600L Media Prep Vessel', tag:'MV-301', area:'Suite 500', cal:'', vendor:'Sartorius', modelNo:'Flexel 600L', manufacturer:'Sartorius', class1:'10.MSAT', class2:'MIXER', linkedParams:[], capacityL:600, matl:'Single-use bag (Flexel)' },
       { id:'eq_manifold_4', no:32, name:'1000mL Six-Bottle Manifold (Aseptiquik S) × 4EA', tag:'MF-302', area:'Suite 500', cal:'', vendor:'Pall', modelNo:'Aseptiquik S', manufacturer:'Pall', class1:'10.MSAT', class2:'SINGLE-USE SYSTEM', linkedParams:[] },
-      { id:'eq_flexboy_20l', no:33, name:'20L Flexboy 2D Bag', tag:'FB-303', area:'Suite 500', cal:'', vendor:'Sartorius', modelNo:'Flexboy 20L', manufacturer:'Sartorius', class1:'10.MSAT', class2:'SINGLE-USE SYSTEM', linkedParams:[] },
-      { id:'eq_flexsafe_200l', no:34, name:'200L Flexsafe 3D Bag', tag:'FS-304', area:'Suite 500', cal:'', vendor:'Sartorius', modelNo:'Flexsafe 200L', manufacturer:'Sartorius', class1:'10.MSAT', class2:'SINGLE-USE SYSTEM', linkedParams:[] },
+      { id:'eq_flexboy_20l', no:33, name:'20L Flexboy 2D Bag', tag:'FB-303', area:'Suite 500', cal:'', vendor:'Sartorius', modelNo:'Flexboy 20L', manufacturer:'Sartorius', class1:'10.MSAT', class2:'SINGLE-USE SYSTEM', linkedParams:[], capacityL:20, matl:'Single-use 2D bag' },
+      { id:'eq_flexsafe_200l', no:34, name:'200L Flexsafe 3D Bag', tag:'FS-304', area:'Suite 500', cal:'', vendor:'Sartorius', modelNo:'Flexsafe 200L', manufacturer:'Sartorius', class1:'10.MSAT', class2:'SINGLE-USE SYSTEM', linkedParams:[], capacityL:200, matl:'Single-use 3D bag' },
       { id:'eq_shake_flask', no:35, name:'Shake Flask (125mL/250mL)', tag:'SF-305', area:'Suite 500', cal:'', vendor:'Corning', modelNo:'', manufacturer:'Corning', class1:'10.MSAT', class2:'SINGLE-USE SYSTEM', linkedParams:[] },
       { id:'eq_t_flask', no:36, name:'T-75/T-175 Flask', tag:'TF-306', area:'Suite 500', cal:'', vendor:'Corning', modelNo:'', manufacturer:'Corning', class1:'10.MSAT', class2:'SINGLE-USE SYSTEM', linkedParams:[] },
       { id:'eq_cell_stack', no:37, name:'Cell Stack (1/2/5 layer)', tag:'CS-307', area:'Suite 500', cal:'', vendor:'Corning', modelNo:'CellSTACK', manufacturer:'Corning', class1:'10.MSAT', class2:'SINGLE-USE SYSTEM', linkedParams:[] },
       { id:'eq_incubator', no:38, name:'CO2 Incubator', tag:'IC-308', area:'Suite 500', cal:'', vendor:'Thermo Fisher', modelNo:'Heracell VIOS', manufacturer:'Thermo Fisher', class1:'10.MSAT', class2:'INCUBATOR', linkedParams:[] },
       { id:'eq_centrifuge', no:39, name:'Centrifuge', tag:'CF-309', area:'Suite 500', cal:'', vendor:'Beckman Coulter', modelNo:'Avanti J-26', manufacturer:'Beckman Coulter', class1:'10.MSAT', class2:'CENTRIFUGE', linkedParams:[] },
       { id:'eq_vi_cell', no:40, name:'Vi-CELL Counter', tag:'VC-310', area:'Suite 500', cal:'', vendor:'Beckman Coulter', modelNo:'Vi-CELL BLU', manufacturer:'Beckman Coulter', class1:'10.MSAT', class2:'AUTOMATIC CELL COUNTER', linkedParams:[] },
-      { id:'eq_wave_bioreactor', no:41, name:'Wave Bioreactor (Cellbag 50L)', tag:'WB-311', area:'Suite 500', cal:'', vendor:'Cytiva', modelNo:'WAVE 25', manufacturer:'Cytiva', class1:'10.MSAT', class2:'BIOREACTOR', linkedParams:[] },
-      { id:'eq_n1_bioreactor', no:42, name:'200L Single-Use Bioreactor', tag:'NB-312', area:'Suite 500', cal:'', vendor:'Sartorius', modelNo:'BIOSTAT STR 200L', manufacturer:'Sartorius', class1:'10.MSAT', class2:'BIOREACTOR', linkedParams:[] },
-      { id:'eq_prod_bioreactor', no:43, name:'2000L Single-Use Bioreactor', tag:'PB-313', area:'Suite 500', cal:'', vendor:'Sartorius', modelNo:'BIOSTAT STR 2000L', manufacturer:'Sartorius', class1:'10.MSAT', class2:'BIOREACTOR', linkedParams:[] },
+      { id:'eq_wave_bioreactor', no:41, name:'Wave Bioreactor (Cellbag 50L)', tag:'WB-311', area:'Suite 500', cal:'', vendor:'Cytiva', modelNo:'WAVE 25', manufacturer:'Cytiva', class1:'10.MSAT', class2:'BIOREACTOR', linkedParams:[], capacityL:50, matl:'Cellbag (single-use)' },
+      { id:'eq_n1_bioreactor', no:42, name:'200L Single-Use Bioreactor', tag:'NB-312', area:'Suite 500', cal:'', vendor:'Sartorius', modelNo:'BIOSTAT STR 200L', manufacturer:'Sartorius', class1:'10.MSAT', class2:'BIOREACTOR', linkedParams:[], capacityL:200, matl:'Single-use (STR)' },
+      { id:'eq_prod_bioreactor', no:43, name:'2000L Single-Use Bioreactor', tag:'PB-313', area:'Suite 500', cal:'', vendor:'Sartorius', modelNo:'BIOSTAT STR 2000L', manufacturer:'Sartorius', class1:'10.MSAT', class2:'BIOREACTOR', linkedParams:[], capacityL:2000, matl:'Single-use (STR)' },
       { id:'eq_balance', no:44, name:'Electronic Balance', tag:'BL-314', area:'Suite 500', cal:'', vendor:'Mettler Toledo', modelNo:'XPR', manufacturer:'Mettler Toledo', class1:'03.INSTRUMENT', class2:'BALANCE', linkedParams:[] },
-      { id:'eq_pooling_bag', no:45, name:'Pooling Bag', tag:'PO-315', area:'Suite 600', cal:'', vendor:'Sartorius', modelNo:'Flexboy 50L', manufacturer:'Sartorius', class1:'10.MSAT', class2:'SINGLE-USE SYSTEM', linkedParams:[] },
+      { id:'eq_pooling_bag', no:45, name:'Pooling Bag', tag:'PO-315', area:'Suite 600', cal:'', vendor:'Sartorius', modelNo:'Flexboy 50L', manufacturer:'Sartorius', class1:'10.MSAT', class2:'SINGLE-USE SYSTEM', linkedParams:[], capacityL:50, matl:'Single-use 2D bag' },
       { id:'eq_gas_controller', no:46, name:'Gas Controller (N2/CA/O2/CO2)', tag:'GC-316', area:'Suite 500', cal:'', vendor:'Sartorius', modelNo:'', manufacturer:'Sartorius', class1:'03.INSTRUMENT', class2:'GAS CONTROLLER', linkedParams:[] },
-      { id:'eq_proa_column', no:47, name:'ProA Column', tag:'CHX-3131', area:'Suite 600', cal:'', vendor:'Cytiva', modelNo:'MabSelect SuRe', manufacturer:'Cytiva', class1:'10.MSAT', class2:'COLUMN', linkedParams:[] },
+      { id:'eq_proa_column', no:47, name:'ProA Column', tag:'CHX-3131', area:'Suite 600', cal:'', vendor:'Cytiva', modelNo:'MabSelect SuRe', manufacturer:'Cytiva', class1:'10.MSAT', class2:'COLUMN', linkedParams:[], columnIdCm:180 },
       { id:'eq_depth_filter', no:48, name:'Depth Filter Housing', tag:'DF-318', area:'Suite 600', cal:'', vendor:'Millipore', modelNo:'Millistak+ COHC', manufacturer:'MilliporeSigma', class1:'10.MSAT', class2:'DEPTH FILTER', linkedParams:[] },
-      { id:'eq_mmc_column', no:49, name:'MMC Column', tag:'CHX-3231', area:'Suite 600', cal:'', vendor:'Cytiva', modelNo:'Capto MMC ImpRes', manufacturer:'Cytiva', class1:'10.MSAT', class2:'COLUMN', linkedParams:[] },
-      { id:'eq_cex_column', no:50, name:'CEX Column', tag:'CHX-3431', area:'Suite 600', cal:'', vendor:'Cytiva', modelNo:'Capto S ImpAct', manufacturer:'Cytiva', class1:'10.MSAT', class2:'COLUMN', linkedParams:[] },
+      { id:'eq_mmc_column', no:49, name:'MMC Column', tag:'CHX-3231', area:'Suite 600', cal:'', vendor:'Cytiva', modelNo:'Capto MMC ImpRes', manufacturer:'Cytiva', class1:'10.MSAT', class2:'COLUMN', linkedParams:[], columnIdCm:160 },
+      { id:'eq_cex_column', no:50, name:'CEX Column', tag:'CHX-3431', area:'Suite 600', cal:'', vendor:'Cytiva', modelNo:'Capto S ImpAct', manufacturer:'Cytiva', class1:'10.MSAT', class2:'COLUMN', linkedParams:[], columnIdCm:160 },
       { id:'eq_virus_filter', no:51, name:'Virus Filter', tag:'VFX-3531', area:'Suite 600', cal:'', vendor:'Pall', modelNo:'Pegasus Prime', manufacturer:'Pall', class1:'10.MSAT', class2:'VIRAL FILTER', linkedParams:[] },
       { id:'eq_ufdf_cassette', no:52, name:'UF/DF Cassette', tag:'UFDF-3731', area:'Suite 600', cal:'', vendor:'Merck', modelNo:'Pellicon 3', manufacturer:'Merck', class1:'10.MSAT', class2:'TFF SYSTEM', linkedParams:[] },
       { id:'eq_10kl_vessel', no:53, name:'10kL Vessel', tag:'PP-3144', area:'Suite 600', cal:'', vendor:'', modelNo:'', manufacturer:'', class1:'10.MSAT', class2:'VESSEL', linkedParams:[], capacityL:10000 },
@@ -3518,7 +3539,7 @@ const MASTER_FIELD_CONFIG = {
     { key:'tag', label:'Tag ID', type:'text' },
     { key:'class1', label:'Class 1', type:'select', options:['01.MECHANICAL','02.PIPING','03.INSTRUMENT','04.ELECTRIC','05.HVAC','06.SYSTEM & CONTROL','07.COLDFREEZER','08.COTS','09.CALIBRATION','10.MSAT','11.QC'] },
     { key:'class2', label:'Class 2 (하위분류)', type:'eq_class2' },
-    { key:'capacityL', label:'용량 (L) — 용기·탱크', type:'number' },   // v127: Mass Balance 회수 용기 여유
+    { key:'_spec', label:'설비 사양', type:'eq_spec' },   // v134: Class 2별 사양(공칭·작업 부피·i.d.·면적…) — v127 용량(L)은 그 안의 공칭 용량
     { key:'linkedParams', label:'연동 Parameter (복수 선택)', type:'eq_param_multi' },
     { key:'vendor', label:'Vendor', type:'text' },
     { key:'modelNo', label:'Model No.', type:'text' },
@@ -5397,14 +5418,24 @@ function render(){
 /* -------- DASHBOARD -------- */
 /* ============================================================================
    05b_release_notes.js — v111  앱 버전과 "이번 버전에서 바뀐 점"
-   · PCS_APP_VERSION은 build.sh가 빌드 번호로 바꿔 넣는다(v133 자리).
+   · PCS_APP_VERSION은 build.sh가 빌드 번호로 바꿔 넣는다(v134 자리).
    · PCS_RELEASE_NOTES 맨 앞 항목은 항상 이번 빌드 버전이어야 한다(tests/unit/release-notes.test.cjs가 검사).
      버전을 올릴 때 여기 맨 앞에 한 항목을 넣는다. 테스트하는 사람이 무엇을 눌러 보면 되는지(try)를 같이 쓴다.
    · 오른쪽 위 사용자 메뉴 → "버전 vN · 바뀐 점" 으로 열고, 새 버전으로 처음 열면 알림을 한 번 띄운다.
    ========================================================================== */
-var PCS_APP_VERSION = 'v133';
+var PCS_APP_VERSION = 'v134';
 
 const PCS_RELEASE_NOTES = [
+  { version: 'v134', date: '2026-12-22', title: '설비 사양 — Equipment Master 고정 사양, PCS Report 설비 사양 표, Master Excel 템플릿',
+    items: [
+      'Equipment Master에 설비 종류(Class 2)별 고정 사양 항목이 생겼습니다 — 용기·Bioreactor: 공칭·작업 부피·재질, Column: 내경(i.d.)·Bed Height(충전 부피 계산), Filter: 면적·Pore Size, TFF: 면적·MWCO, 펌프·원심분리기: 최대 유량, 모든 종류에 사양 메모. 편집기는 Class 2에 맞는 항목만 보여 줍니다.',
+      '목록과 모든 탐색 창(UO Equipment 리스트, Master에서 가져오기 창, PFD 연동 현황)은 사양을 같은 "사양" 한 칸으로 보여 줍니다(예: 공칭 600 L · Single-use bag).',
+      'PCS Report: Unit Operation의 Equipment 표에 "사양" 칸, 5장 끝에 "설비 사양 요약"(설비 종류별 묶음·종류에 맞는 열·쓰는 UO)이 자동으로 들어갑니다. PFD에는 넣지 않았습니다(사용자 결정).',
+      '사양은 승인 대상입니다: 승인된 UO의 표는 승인 시점 값을 쓰고, 그 뒤 마스터가 바뀌면 "마스터와 다름"과 재검토 필요를 표시합니다. v134 이전에 승인한 UO는 사양을 채워도 재검토가 되지 않습니다.',
+      'Equipment·Material·Parameter Master에 "Excel 템플릿 받기 / Excel 올리기"가 생겼습니다. 바뀌는 값·새 항목·재검토될 승인 UO를 먼저 보여 주고 확인해야 적용합니다. 빈 칸은 그대로 둡니다.',
+      '참고 PCS 설비에 참고 PDF·설비 이름의 사양을 채웠습니다(ProA Column i.d. 180 cm, MMC·CEX 160 cm, 600 L Media Prep Vessel 등). 이미 저장된 데이터는 "새 버전 예시 가져오기"로 빈 칸만 채울 수 있습니다.',
+    ],
+    try: ['Equipment Master → ProA Column 수정 → Bed Height', 'DW-TOZ PCS Report 5장 끝 "설비 사양 요약"', 'Equipment Master "Excel 템플릿 받기" → 채워서 "Excel 올리기"'] },
   { version: 'v133', date: '2026-12-22', title: 'BOM ↔ Mass Balance 연결 — 지어낸 수량 없애기, 추가 투입 줄 → Material, 규칙 일괄 편집',
     items: [
       'BOM 소요량 규칙을 정하지 않은 Material은 이제 "규칙 미설정"으로 표시하고 수량·금액 합계에 넣지 않습니다. 예전에는 "PFD 연동 없음 → 1"로 수량 1을 지어내 BOM Report가 그럴듯하지만 틀린 숫자를 보였습니다. 보고서 머리에 계산하지 못한 Material 수를 적습니다.',
@@ -7182,7 +7213,7 @@ function renderPcsReport(){
           ${srcEditable ? `<div style="margin:4px 0 10px;">${editableTextarea(ns.node.description,'node',ns.node.id,'description',srcEditable)}</div>` : ''}
           ${pmReportNodeInfoHtml(ns.node, srcEditable)}
           <div class="pcs-uo-row"><span class="pcs-uo-label">Work Instruction</span><span class="badge ${WI_STATUS_BADGE[ns.wi ? wiStatusOf(ns.node.id) : '']||'badge-gray'}"><span class="badge-dot"></span>${ns.wiStatus}</span></div>
-          ${ns.eq.length ? `<div class="pcs-uo-label" style="margin-top:8px;">Equipment (${ns.eq.length})</div><table class="pcs-report-table"><thead><tr><th>Name</th><th>Tag ID</th><th>용량 (L)</th><th>Area</th><th>Calibration</th></tr></thead><tbody>${ns.eq.map(e=>`<tr><td>${editableCell(e.name,'equipment',e.id,'name',srcEditable)}</td><td class="mono">${editableCell(e.tag,'equipment',e.id,'tag',srcEditable)}</td><td class="mono">${escapeXml(String(e.capacityL || '-'))}</td><td>${editableCell(e.area,'equipment',e.id,'area',srcEditable)}</td><td>${editableCell(e.cal,'equipment',e.id,'cal',srcEditable)}</td></tr>`).join('')}</tbody></table>` : ''}
+          ${ns.eq.length ? `<div class="pcs-uo-label" style="margin-top:8px;">Equipment (${ns.eq.length})</div><table class="pcs-report-table"><thead><tr><th>Name</th><th>Tag ID</th><th>Class 2</th><th>사양</th><th>Area</th><th>Calibration</th></tr></thead><tbody>${ns.eq.map(e=>`<tr data-report-eq="${escapeXmlAttr(e.id)}"><td>${editableCell(e.name,'equipment',e.id,'name',srcEditable)}</td><td class="mono">${editableCell(e.tag,'equipment',e.id,'tag',srcEditable)}</td><td style="font-size:11px;">${escapeXml(e.class2 || '-')}</td><td class="eq-spec-cell">${eqSpecReportCell(ns.node.id, e)}</td><td>${editableCell(e.area,'equipment',e.id,'area',srcEditable)}</td><td>${editableCell(e.cal,'equipment',e.id,'cal',srcEditable)}</td></tr>`).join('')}</tbody></table>` : ''}
           ${ns.mat.length ? `<div class="pcs-uo-label" style="margin-top:8px;">Material (${ns.mat.length})</div><table class="pcs-report-table"><thead><tr><th>Name</th><th>Cat No.</th><th>Specification</th><th>BOM Class</th><th>Storage</th></tr></thead><tbody>${ns.mat.map(m=>`<tr><td>${editableCell(m.name,'material',m.id,'name',srcEditable)}</td><td class="mono">${editableCell(m.cat,'material',m.id,'cat',srcEditable)}</td><td>${editableCell(m.spec,'material',m.id,'spec',srcEditable)}</td><td>${editableCell(m.bomClass,'material',m.id,'bomClass',srcEditable)}</td><td>${editableCell(m.storage,'material',m.id,'storage',srcEditable)}</td></tr>`).join('')}</tbody></table>` : ''}
           ${ns.param.length ? `<div class="pcs-uo-label" style="margin-top:8px;">Parameter (${ns.param.length})</div><table class="pcs-report-table"><thead><tr><th>Parameter</th><th>Unit</th><th>Set Point</th><th>Low</th><th>High</th></tr></thead><tbody>${ns.param.map(p=>`<tr><td>${editableCell(p.name,'parameter',p.id,'name',srcEditable)}</td><td class="mono">${editableCell(p.unit,'parameter',p.id,'unit',srcEditable)}</td><td class="mono" data-report-sp="${escapeXmlAttr(p.id)}">${escapeXml(String(pcsReportSetPointText(ns.node.id, p)))}</td><td class="mono">${editableCell(pcsReportNum(p.low),'parameter',p.id,'low',srcEditable)}</td><td class="mono">${editableCell(pcsReportNum(p.high),'parameter',p.id,'high',srcEditable)}</td></tr>`).join('')}</tbody></table>` : ''}
           ${ns.wi && ns.wi.defaultSignatureFlow && ns.wi.defaultSignatureFlow.length ? `
@@ -7191,6 +7222,7 @@ function renderPcsReport(){
             </span></div>` : ''}
         </div>
       `).join('')}
+      ${eqSpecReportHtml(nodeSections)}
 
       <h3 class="pcs-report-h3">6. CRITICAL PROCESS PARAMETERS</h3>
       <div class="pcs-table-caption">Table 1 — Process Control Parameters (전체 Unit Operation 종합)</div>
@@ -11527,7 +11559,7 @@ function renderListBody(node, listType){
   };
   const colsMap = {
     material: [['Name','name'],['Cat Number','cat','mono'],['Specification','spec'],['Storage','storage','badge']],
-    equipment: [['Name','name'],['Tag ID','tag','mono'],['용량 (L)','capacityL','mono'],['Area','area'],['Calibration','cal','badge-green']],
+    equipment: EQ_BROWSE_COLS,   // v134: 09b_eq_spec.js — 가져오기 창과 같은 열(사양은 한 칸 요약)
     parameter: [['Parameter','name'],['중요도','criticality','crit'],['Unit','unit','mono'],['기본 Set Point','target','mono'],['Low Limit','low','mono'],['High Limit','high','mono']],
     training: [['SOP No.','no','mono'],['Title','title'],['Version','version','mono']],
     sampling: [['No.','no','mono'],['Sample Type','sampleType'],['Test','test'],['Qty','qty','mono'],['Container','container']],
@@ -11554,7 +11586,7 @@ function renderListBody(node, listType){
   const bodyRows = importedItems.map(item=>{
     const cells = cols.map(c=>{
       const [, key, kind] = c;
-      const val = item[key];
+      const val = masterCellValue(listType, item, key);   // v134: "_spec" = 사양 요약
       const safeVal = (val!=null && val!=='') ? val : '-';
       if(kind==='mono') return `<td class="cell-mono">${escapeXml(safeVal)}</td>`;
       if(kind==='crit') return `<td>${critBadge(val)}</td>`;
@@ -11650,7 +11682,7 @@ function renderMasterImportModal(keepFocus){
   // 리스트 타입별 컬럼 정의
   const colsMap = {
     material: [['Name','name'],['Cat Number','cat'],['Specification','spec'],['BOM Class','bomClass'],['Storage','storage']],
-    equipment: [['Name','name'],['Tag ID','tag'],['용량 (L)','capacityL'],['Area','area'],['Calibration','cal']],
+    equipment: EQ_BROWSE_COLS,   // v134: UO 리스트와 같은 열
     parameter: [['Parameter','name'],['중요도','criticality'],['Unit','unit'],['기본 Set Point','target'],['Low','low'],['High','high']],
     training: [['SOP No.','no'],['Title','title'],['Version','version']],
     sampling: [['No.','no'],['Sample Type','sampleType'],['Test','test'],['Qty','qty'],['Container','container']],
@@ -11660,9 +11692,9 @@ function renderMasterImportModal(keepFocus){
   const tableRows = items.map(it=>{
     const checked = m.checked.has(it.id);
     const cells = cols.map(c=>{
-      let val = it[c[1]];
+      let val = masterCellValue(m.listType, it, c[1]);
       if(Array.isArray(val)) val = val.join(', ');
-      return `<td style="font-size:12px;">${val!=null && val!=='' ? val : '-'}</td>`;
+      return `<td style="font-size:12px;">${escapeXml(val!=null && val!=='' ? val : '-')}</td>`;   // v134: 마스터 값은 사용자 입력 — 이스케이프(전에는 그대로 넣었다)
     }).join('');
     return `<tr class="import-table-row ${checked?'checked':''}" data-on-click="toggleImportModalCheck" data-a-click="${pcsArgs([String(it.id)])}" style="cursor:pointer;"><td style="width:36px;"><div class="checkbox-box ${checked?'checked':''}">${checked?icon('check'):''}</div></td>${cells}</tr>`;
   }).join('');
@@ -11783,12 +11815,19 @@ function saveMasterEditor(){
   if(missing.length){ uiAlert(`다음 항목은 필수입니다: ${missing.map(f=>f.label).join(', ')}`, { title:'입력 확인' }); return; }
   // 숫자형 필드는 저장 시점에 변환
   fields.forEach(f=>{ if(f.type==='number' && draft[f.key]!==undefined && draft[f.key]!==''){ draft[f.key] = +draft[f.key]; } });
+  // v134: 설비 사양 — 숫자 항목은 숫자, 빈 칸은 지움
+  let specClear = [];
+  if(listKey==='equipment'){
+    const ns = eqSpecNormalize(draft);
+    if(ns.errors.length){ uiAlert(`설비 사양 값이 숫자가 아닙니다: ${ns.errors.map(k=>EQ_SPEC_FIELDS[k].label).join(', ')}`, { title:'입력 확인' }); return; }
+    Object.entries(ns.values).forEach(([k, v])=>{ if(v === undefined){ delete draft[k]; specClear.push(k); } else draft[k] = v; });
+  }
   // 내부용 프로퍼티(_로 시작) 제거 후 저장
   const cleanDraft = {}; Object.entries(draft).forEach(([k,v])=>{ if(!k.startsWith('_')) cleanDraft[k]=v; });
   const arr = getMasterArray(listKey);
   if(itemId){
     const idx = arr.findIndex(it=>it.id===itemId);
-    if(idx>=0) arr[idx] = { ...arr[idx], ...cleanDraft };
+    if(idx>=0){ arr[idx] = { ...arr[idx], ...cleanDraft }; specClear.forEach(k=>{ delete arr[idx][k]; }); }
   } else {
     const newItem = { id: generateNextMasterId(listKey), no: generateNextMasterNo(listKey), ...cleanDraft };
     arr.push(newItem);
@@ -11923,6 +11962,7 @@ function renderMasterEditorPanel(){
       const opts = c2Options.map(o=>`<option value="${o}" ${val===o?'selected':''}>${o}</option>`).join('');
       return `<div class="pm-note-label">${escapeXml(f.label)}</div><select class="pfd-detail-select" style="margin-bottom:12px;" data-on-change="setMasterEditorField_704b8b" data-a-change="${pcsArgs([String(f.key)])}"><option value="">Class 1 선택 후 지정…</option>${opts}</select>`;
     }
+    if(f.type==='eq_spec') return eqSpecEditorHtml(ed.draft);   // v134: 09b_eq_spec.js — Class 2별 사양 항목
     if(f.type==='eq_param_multi'){
       // Parameter Master에서 복수 선택
       const params = DATA.masterLists.parameter || [];
@@ -11973,7 +12013,7 @@ function renderMasterListFull(){
 
   const titleColsMap = {
     material: [['No.','no','mono'],['Name','name'],['Cat Number','cat','mono'],['Material Code','code','mono'],['Specification','spec'],['BOM Class','bomClass','bom-class'],['BOM Type','bomType','bom-type'],['Unit','unit','mono'],['Unit Cost (KRW)','unitCost','cost'],['Vendor','vendor'],['Storage','storage','badge']],
-    equipment: [['No.','no','mono'],['Name','name'],['Tag ID','tag','mono'],['Class 1','class1'],['Class 2','class2'],['Vendor','vendor'],['Model No.','modelNo','mono'],['Manufacturer','manufacturer'],['용량 (L)','capacityL','mono'],['Area','area'],['Parameter','linkedParams'],['Calibration','cal','badge-green']],
+    equipment: [['No.','no','mono'],['Name','name'],['Tag ID','tag','mono'],['Class 1','class1'],['Class 2','class2'],['Vendor','vendor'],['Model No.','modelNo','mono'],['Manufacturer','manufacturer'],['사양','_spec','spec'],['Area','area'],['Parameter','linkedParams'],['Calibration','cal','badge-green']],
     parameter: [['No.','no','mono'],['Parameter','name'],['중요도','criticality','crit'],['Unit','unit','mono'],['기본 Set Point','target','mono'],['Low Limit','low','mono'],['High Limit','high','mono']],
     training: [['SOP No.','no','mono'],['Title','title'],['Version','version','mono']],
     sampling: [['No.','no','mono'],['Sample Type','sampleType'],['Test','test'],['Qty','qty','mono'],['Container','container'],['Frequency','frequency'],['Storage','storage'],['Unit Operation','unitOperationId']],
@@ -11983,7 +12023,7 @@ function renderMasterListFull(){
   const trackUsage = (listKey==='material' || listKey==='equipment' || listKey==='parameter');
 
   const allItems = getMasterArray(listKey) || [];
-  const items = query ? allItems.filter(item=>cols.some(c=>String(item[c[1]]??'').toLowerCase().includes(query))) : allItems;
+  const items = query ? allItems.filter(item=>cols.some(c=>String(masterCellValue(listKey, item, c[1])??'').toLowerCase().includes(query))) : allItems;
 
   // 어떤 노드들이 이 항목을 가져다 썼는지 집계 (참고용 — Training/Sampling은 노드 서브셋 개념이 없어 집계하지 않음)
   const usageCount = {};
@@ -11996,10 +12036,11 @@ function renderMasterListFull(){
   const rows = items.map(item=>{
     const cells = cols.map(c=>{
       const [, key, kind] = c;
-      const val = item[key];
+      const val = masterCellValue(listKey, item, key);   // v134
       // v104: 마스터 값은 사용자 입력이다 → 모든 칸 이스케이프(열 키가 변수라 escape_audit가 못 잡던 곳)
       const show = v => escapeXml(v!=null && v!=='' ? v : '-');
       if(kind==='mono') return `<td class="cell-mono">${show(val)}</td>`;
+      if(kind==='spec') return `<td class="cell-spec" title="${escapeXmlAttr(val||'')}" data-eq-spec-cell="${escapeXmlAttr(item.id)}">${show(val)}</td>`;   // v134
       if(kind==='cost') return `<td class="cell-mono">${typeof val==='number' ? val.toLocaleString('ko-KR') : escapeXml(val||'-')}</td>`;
       if(kind==='bom-class') return `<td><span class="badge ${BOM_CLASS_BADGE[val]||'badge-gray'}"><span class="badge-dot"></span>${escapeXml(val||'-')}</span></td>`;
       if(kind==='bom-type') return `<td><span class="bom-type-tag">${escapeXml(val||'-')}</span></td>`;
@@ -12023,7 +12064,7 @@ function renderMasterListFull(){
   }).join('');
 
   return `<div class="view-head"><div><span class="view-eyebrow">전사 기준정보 · ${allItems.length}개 항목${query?` · "${escapeXml(query)}" 검색결과 ${items.length}개`:''}</span><h1 class="view-title">${label}</h1><p class="view-sub">전사 단일 기준정보입니다. 각 Unit Operation은 이 목록에서 필요한 항목만 가져와 전용 서브셋으로 관리합니다.${listKey==='material' ? ' BOM Class/Type은 LBK BOM Level 정의(MSAT)를 따르며, Export BOM Report 집계의 기준이 됩니다.' : ''}${listKey==='parameter' ? ' <span data-param-master-note>허용 범위(Low/High)는 여기가 유일한 원본이고, Set Point는 기본값입니다 — 공정마다 다른 실제 값은 각 Unit Operation의 PFD 연동에서 정합니다.</span>' : ''}</p></div>
-    <div class="view-actions"><button class="btn btn-primary" data-on-click="openMasterEditor" data-a-click="${pcsArgs([String(listKey), null])}"><span>${icon('plus')}</span>신규 등록</button></div></div>
+    <div class="view-actions">${masterTplButtonsHtml(listKey)}<button class="btn btn-primary" data-on-click="openMasterEditor" data-a-click="${pcsArgs([String(listKey), null])}"><span>${icon('plus')}</span>신규 등록</button></div></div>
     <div class="search-bar" style="max-width:360px; margin-bottom:14px;">${icon('search')}<input id="masterSearchInput" placeholder="검색…" value="${query?escapeXmlAttr(STATE.masterSearch[listKey]):''}" data-on-input="setMasterSearchQuery_92b06e" data-a-input="${pcsArgs([String(listKey)])}"></div>
     <div class="pm-container">
       <div class="data-table-wrap" style="flex:1; min-width:0;"><table class="data-table"><thead><tr>${cols.map(c=>`<th>${c[0]}</th>`).join('')}${trackUsage?'<th>사용 현황</th>':''}<th>Action</th></tr></thead><tbody>${rows || `<tr><td colspan="${cols.length+(trackUsage?2:1)}" style="text-align:center; color:var(--ink-400); padding:24px;">검색 결과가 없습니다.</td></tr>`}</tbody></table></div>
@@ -12273,6 +12314,397 @@ function submitSSRStatusChange(ssrId, newStatus){
   }
   STATE._ssrModal = null;
   render();
+}
+/* ============================================================================
+   09b_eq_spec.js — v134  설비 사양 (Equipment Master 고정 사양 → PCS Report 설비 사양 표)
+   검토 의견(2026-12-22): "우리 설비에 고정적인 부분(예: Wave Bioreactor 몇 L)을 PFD마다 표로 반복해서 적는다 — 자동화하자".
+   사용자 결정: PFD 안에는 넣지 않고 PCS Report에만(다른 사람 의견에 따라 바뀔 수 있음 → 표 모델은 PFD에서도 쓸 수 있게 순수 함수로).
+     · 원본은 Equipment Master 하나. 설비 종류(Class 2)마다 사양 항목 템플릿 — 용기·Bioreactor(공칭·작업 부피·재질), Column(i.d.·Bed Height → 충전 부피 계산),
+       Filter(면적·Pore), TFF(면적·MWCO), 펌프·원심분리기(최대 유량). 모든 종류에 "사양 메모".
+     · 목록·탐색 창은 사양을 한 칸("사양" 요약)으로 보여 준다 — 마스터 열이 늘 때 모든 탐색 창이 같은 열을 보여야 한다는 규칙을 한 열로 지킨다.
+     · 승인 고정(사용자 결정): 승인 스냅샷이 사양 값을 담는다(21_uo_approval UO_CONTROLLED_FIELDS 2판, 스냅샷 ctl:2).
+       승인된 UO의 표는 승인 시점 값, 마스터가 바뀌면 "마스터와 다름". v134 이전 승인본(ctl 없음)은 예전 필드만 비교한다(재검토 폭주 방지).
+   ========================================================================== */
+var EQ_SPEC_FIELDS = {
+  capacityL:    { label: '공칭 용량', unit: 'L', type: 'num' },
+  workMinL:     { label: '최소 작업 부피', unit: 'L', type: 'num' },
+  workMaxL:     { label: '최대 작업 부피', unit: 'L', type: 'num' },
+  matl:         { label: '재질·형식', unit: '', type: 'text' },
+  columnIdCm:   { label: '컬럼 내경 (i.d.)', unit: 'cm', type: 'num' },
+  bedHeightCm:  { label: '최대 Bed Height', unit: 'cm', type: 'num' },
+  filterAreaM2: { label: '필터 면적', unit: 'm²', type: 'num' },
+  poreUm:       { label: 'Pore Size', unit: 'µm', type: 'num' },
+  mwcoKda:      { label: 'MWCO', unit: 'kDa', type: 'num' },
+  flowLh:       { label: '최대 유량', unit: 'L/h', type: 'num' },
+  specNote:     { label: '사양 메모', unit: '', type: 'text' },
+};
+var EQ_SPEC_KEYS = Object.keys(EQ_SPEC_FIELDS);
+/* [id, 이름, Class 2 목록, 사양 항목] — 순서가 PCS Report 묶음 순서 */
+var EQ_SPEC_GROUPS = [
+  ['vessel', '용기·탱크', ['VESSEL', 'MIXER'], ['capacityL', 'workMinL', 'workMaxL', 'matl']],
+  ['bioreactor', 'Bioreactor', ['BIOREACTOR'], ['capacityL', 'workMinL', 'workMaxL', 'matl']],
+  ['su', 'Single-Use 백·용기', ['SINGLE-USE SYSTEM'], ['capacityL', 'matl']],
+  ['column', 'Chromatography Column', ['COLUMN'], ['columnIdCm', 'bedHeightCm']],
+  ['filter', 'Filter', ['DEPTH FILTER', 'VIRAL FILTER', 'STERILE FILTER'], ['filterAreaM2', 'poreUm']],
+  ['tff', 'TFF', ['TFF SYSTEM'], ['filterAreaM2', 'mwcoKda']],
+  ['flow', '펌프·원심분리기·스키드', ['PUMP', 'CENTRIFUGE', 'COLUMN CONTROLLER'], ['flowLh']],
+  ['incubator', 'Incubator', ['INCUBATOR'], ['capacityL']],
+];
+var EQ_SPEC_OTHER = ['other', '기타 설비', [], ['capacityL']];
+
+/* ---------- 순수 ---------- */
+function eqSpecGroupOf(item){
+  const c2 = String((item && item.class2) || '').trim().toUpperCase();
+  return EQ_SPEC_GROUPS.find(g => g[2].includes(c2)) || EQ_SPEC_OTHER;
+}
+/* 이 설비에 쓰는 사양 항목(템플릿 + 메모). 템플릿에 없지만 값이 이미 있는 항목도 보여 준다(Class 2를 바꾼 경우 값이 숨지 않게) */
+function eqSpecFieldsOf(item){
+  const g = eqSpecGroupOf(item);
+  const keys = g[3].slice();
+  EQ_SPEC_KEYS.forEach(k => { if(k !== 'specNote' && !keys.includes(k) && eqSpecHas(item, k)) keys.push(k); });
+  keys.push('specNote');
+  return keys;
+}
+function eqSpecHas(item, k){ const v = item && item[k]; return v !== undefined && v !== null && String(v).trim() !== ''; }
+/* 컬럼 충전 부피(L) = π (i.d./2)² × Bed Height ÷ 1000 */
+function eqColumnVolumeL(idCm, bedCm){
+  const d = Number(idCm), h = Number(bedCm);
+  if(!(d > 0) || !(h > 0)) return null;
+  return Math.round(Math.PI * (d / 2) * (d / 2) * h / 1000 * 10) / 10;
+}
+function eqSpecNum(v){ const n = Number(v); return isFinite(n) ? n.toLocaleString('ko-KR', { maximumFractionDigits: 3 }) : String(v); }
+function eqSpecFmt(key, v){
+  if(!eqSpecHas({ [key]: v }, key)) return '';
+  const f = EQ_SPEC_FIELDS[key] || { unit: '', type: 'text' };
+  return f.type === 'num' ? `${eqSpecNum(v)}${f.unit ? ' ' + f.unit : ''}` : String(v).trim();
+}
+/* 한 줄 요약 — 목록·탐색 창의 "사양" 칸, Report UO 표 */
+function eqSpecSummary(item){
+  if(!item) return '';
+  const has = k => eqSpecHas(item, k);
+  const parts = [];
+  if(has('capacityL')) parts.push(`${eqSpecGroupOf(item)[0] === 'su' ? '' : '공칭 '}${eqSpecFmt('capacityL', item.capacityL)}`);
+  if(has('workMinL') || has('workMaxL')) parts.push(has('workMinL') && has('workMaxL') ? `작업 ${eqSpecNum(item.workMinL)}–${eqSpecNum(item.workMaxL)} L` : has('workMaxL') ? `작업 ≤ ${eqSpecNum(item.workMaxL)} L` : `작업 ≥ ${eqSpecNum(item.workMinL)} L`);
+  if(has('columnIdCm')) parts.push(`i.d. ${eqSpecFmt('columnIdCm', item.columnIdCm)}`);
+  if(has('bedHeightCm')){ const v = eqColumnVolumeL(item.columnIdCm, item.bedHeightCm); parts.push(`Bed ≤ ${eqSpecFmt('bedHeightCm', item.bedHeightCm)}${v != null ? ` (≤ ${eqSpecNum(v)} L)` : ''}`); }
+  if(has('filterAreaM2')) parts.push(`면적 ${eqSpecFmt('filterAreaM2', item.filterAreaM2)}`);
+  if(has('poreUm')) parts.push(eqSpecFmt('poreUm', item.poreUm));
+  if(has('mwcoKda')) parts.push(`MWCO ${eqSpecFmt('mwcoKda', item.mwcoKda)}`);
+  if(has('flowLh')) parts.push(`최대 ${eqSpecFmt('flowLh', item.flowLh)}`);
+  if(has('matl')) parts.push(String(item.matl).trim());
+  if(has('specNote')) parts.push(String(item.specNote).trim());
+  return parts.join(' · ');
+}
+/* 편집기·Excel에서 받은 값 → 저장 모양. 숫자 항목은 숫자, 빈 값은 지움. 반환 { values:{키: 값|undefined}, errors:[키] } */
+function eqSpecNormalize(src){
+  const values = {}, errors = [];
+  EQ_SPEC_KEYS.forEach(k => {
+    if(!(k in (src || {}))) return;
+    const raw = src[k];
+    if(raw === undefined || raw === null || String(raw).trim() === ''){ values[k] = undefined; return; }
+    if(EQ_SPEC_FIELDS[k].type === 'num'){
+      const n = Number(String(raw).replace(/,/g, '').trim());
+      if(!isFinite(n) || n < 0){ errors.push(k); return; }
+      values[k] = n;
+    } else values[k] = String(raw).trim();
+  });
+  return { values, errors };
+}
+/* 설비 사양 표 모델(순수) — PCS Report 요약 표, 나중에 PFD 표에서도 쓴다.
+   entries: [{ item, values(보여 줄 사양 값 — 승인본이면 승인 시점), uos:[이름], drift:[키], frozen }] →
+   [{ id, label, cols:[{ key, label, unit }], rows:[{ item, cells:{ 키: 표시 문자열 }, uos, drift, frozen }] }] (빈 묶음은 뺌, 모든 줄이 빈 열은 뺌) */
+function eqSpecTableModel(entries){
+  const groups = EQ_SPEC_GROUPS.concat([EQ_SPEC_OTHER]).map(g => ({ id: g[0], label: g[1], fields: g[3], rows: [] }));
+  (entries || []).forEach(e => {
+    const g = groups.find(x => x.id === eqSpecGroupOf(e.item)[0]);
+    const v = e.values || e.item;
+    const cells = {};
+    EQ_SPEC_KEYS.forEach(k => { const t = eqSpecFmt(k, v[k]); if(t) cells[k] = t; });
+    if(g.id === 'column'){ const vol = eqColumnVolumeL(v.columnIdCm, v.bedHeightCm); if(vol != null) cells.bedVolumeL = `${eqSpecNum(vol)} L`; }
+    g.rows.push({ item: e.item, cells, uos: e.uos || [], drift: e.drift || [], frozen: !!e.frozen });
+  });
+  return groups.filter(g => g.rows.length).map(g => {
+    const want = g.fields.concat(g.id === 'column' ? ['bedVolumeL'] : []).concat(EQ_SPEC_KEYS.filter(k => k !== 'specNote' && !g.fields.includes(k)));
+    const cols = want.filter(k => g.rows.some(r => r.cells[k])).map(k => k === 'bedVolumeL' ? { key: k, label: '최대 충전 부피', unit: 'L' } : { key: k, label: EQ_SPEC_FIELDS[k].label, unit: EQ_SPEC_FIELDS[k].unit });
+    if(g.rows.some(r => r.cells.specNote)) cols.push({ key: 'specNote', label: EQ_SPEC_FIELDS.specNote.label, unit: '' });
+    return { id: g.id, label: g.label, cols, rows: g.rows };
+  });
+}
+/* 승인 스냅샷 값 ↔ 지금 값 — 다른 사양 항목 */
+function eqSpecDiffKeys(was, now){
+  return EQ_SPEC_KEYS.filter(k => {
+    const a = was && eqSpecHas(was, k) ? String(was[k]) : '', b = now && eqSpecHas(now, k) ? String(now[k]) : '';
+    return a !== b;
+  });
+}
+
+/* ---------- 데이터 ---------- */
+/* 목록·탐색 창 칸 값: "_spec"은 사양 요약 */
+function masterCellValue(listType, item, key){
+  if(key === '_spec') return listType === 'equipment' ? eqSpecSummary(item) : '';
+  return item ? item[key] : undefined;
+}
+/* Equipment 목록·탐색 창 공용 열(가져오기 창·UO 리스트) — 열을 바꾸면 모든 탐색 창이 같이 바뀐다 */
+var EQ_BROWSE_COLS = [['Name', 'name'], ['Tag ID', 'tag', 'mono'], ['Class 2', 'class2'], ['사양', '_spec'], ['Area', 'area'], ['Calibration', 'cal', 'badge-green']];
+/* 승인된 UO가 쓰는 설비의 사양 — 승인 스냅샷(ctl 2)에 있으면 그 값(고정), 아니면 지금 마스터.
+   반환 { values, frozen, drift:[키], legacy(승인됐지만 사양 기록 없는 예전 승인본) } */
+function eqSpecFor(nodeId, item){
+  const now = (typeof pcsBaselineMasterNow === 'function' && pcsBaselineMasterNow('equipment', item.id)) || getMasterItem('equipment', item.id) || item;
+  const snap = nodeId && uoStatusOf(nodeId) === 'Approved' ? getUoSnapshot(nodeId) : null;
+  if(!snap) return { values: item, frozen: false, drift: [], legacy: false };
+  const was = (snap.masters || {})['equipment:' + item.id];
+  if(snap.ctl !== 2 || !was) return { values: now, frozen: false, drift: [], legacy: true };
+  return { values: Object.assign({}, item, was), frozen: true, drift: eqSpecDiffKeys(was, now), legacy: false };
+}
+/* PCS(보고서 순서의 UO)가 쓰는 설비 → eqSpecTableModel 입력. nodes: [{ node, eq:[item] }] */
+function eqSpecEntriesForReport(nodeSections){
+  const by = new Map();
+  (nodeSections || []).forEach(ns => (ns.eq || []).forEach(item => {
+    const e = by.get(item.id);
+    const spec = eqSpecFor(ns.node.id, item);
+    if(!e) by.set(item.id, { item, values: spec.values, uos: [ns.node.name], drift: spec.drift.slice(), frozen: spec.frozen });
+    else { if(!e.uos.includes(ns.node.name)) e.uos.push(ns.node.name); spec.drift.forEach(k => { if(!e.drift.includes(k)) e.drift.push(k); }); }
+  }));
+  return [...by.values()];
+}
+
+/* ---------- 화면 ---------- */
+/* PCS Report UO 표의 "사양" 칸 */
+function eqSpecReportCell(nodeId, item){
+  const s = eqSpecFor(nodeId, item);
+  const text = eqSpecSummary(s.values);
+  return `${text ? escapeXml(text) : '-'}${s.drift.length ? ` <span class="eq-spec-drift" title="${escapeXmlAttr('승인 이후 바뀐 항목: ' + s.drift.map(k => EQ_SPEC_FIELDS[k].label).join(', '))}" data-eq-drift="${escapeXmlAttr(item.id)}">마스터와 다름</span>` : ''}`;
+}
+/* PCS Report "설비 사양 요약" — 묶음별 표(Class 2에 맞는 열) */
+function eqSpecReportHtml(nodeSections){
+  const model = eqSpecTableModel(eqSpecEntriesForReport(nodeSections));
+  if(!model.length) return '';
+  const anyDrift = model.some(g => g.rows.some(r => r.drift.length));
+  return `<div class="eq-spec-report" data-eq-spec-report>
+    <div class="eq-spec-title" role="heading" aria-level="4">설비 사양 요약 <span class="eq-spec-sub">Equipment Specification — Equipment Master의 고정 사양(승인된 Unit Operation은 승인 시점 값)</span></div>
+    ${model.map(g => `<div class="eq-spec-group" data-eq-spec-group="${escapeXmlAttr(g.id)}"><div class="pcs-uo-label">${escapeXml(g.label)} (${g.rows.length})</div>
+      <table class="pcs-report-table eq-spec-table"><thead><tr><th>No.</th><th>Tag ID</th><th>설비</th>${g.cols.map(c => `<th>${escapeXml(c.label)}${c.unit && c.key !== 'bedVolumeL' && EQ_SPEC_FIELDS[c.key] && EQ_SPEC_FIELDS[c.key].type === 'num' ? '' : ''}</th>`).join('')}<th>쓰는 Unit Operation</th></tr></thead>
+      <tbody>${g.rows.map((r, i) => `<tr data-eq-spec-row="${escapeXmlAttr(r.item.id)}"><td class="mono">${i + 1}</td><td class="mono">${escapeXml(r.item.tag || '-')}</td><td>${escapeXml(r.item.name || '')}${r.drift.length ? ` <span class="eq-spec-drift" data-eq-drift="${escapeXmlAttr(r.item.id)}">마스터와 다름</span>` : ''}</td>${g.cols.map(c => `<td class="${c.key === 'matl' || c.key === 'specNote' ? '' : 'mono'} ${r.drift.includes(c.key) ? 'eq-spec-changed' : ''}">${escapeXml(r.cells[c.key] || '-')}</td>`).join('')}<td class="eq-spec-uos">${escapeXml(r.uos.join(', '))}</td></tr>`).join('')}</tbody></table></div>`).join('')}
+    ${anyDrift ? '<p class="eq-spec-note">"마스터와 다름": 승인 이후 Equipment Master 사양이 바뀌었습니다. 표의 값은 승인 시점 값이며, 바뀐 값을 쓰려면 그 Unit Operation을 다시 승인해야 합니다.</p>' : ''}
+  </div>`;
+}
+/* Equipment 편집기의 사양 구역 — Class 2에 맞는 항목만 */
+function eqSpecEditorHtml(draft){
+  const keys = eqSpecFieldsOf(draft);
+  const g = eqSpecGroupOf(draft);
+  const vol = g[0] === 'column' ? eqColumnVolumeL(draft.columnIdCm, draft.bedHeightCm) : null;
+  return `<div class="eq-spec-editor" data-eq-spec-editor="${escapeXmlAttr(g[0])}">
+    <div class="pm-note-label" style="font-weight:600;">설비 사양 — ${escapeXml(g[1])} <span class="eq-spec-sub">${g[0] === 'other' ? 'Class 2를 고르면 그 종류의 사양 항목이 나옵니다' : 'PCS Report "설비 사양 요약"에 그대로 나갑니다'}</span></div>
+    <div class="eq-spec-grid">${keys.map(k => { const f = EQ_SPEC_FIELDS[k]; const v = draft[k]; return `<label class="eq-spec-field ${k === 'specNote' ? 'wide' : ''}"><span>${escapeXml(f.label)}${f.unit ? ` (${escapeXml(f.unit)})` : ''}</span>
+      <input class="pfd-detail-input ${f.type === 'num' ? 'mono' : ''}" ${f.type === 'num' ? 'inputmode="decimal"' : ''} value="${v != null ? escapeXmlAttr(String(v)) : ''}" data-eq-spec-key="${k}" aria-label="${escapeXmlAttr(f.label)}" data-on-change="setMasterEditorField_704b8b" data-a-change="${pcsArgs([k])}"></label>`; }).join('')}</div>
+    ${vol != null ? `<div class="eq-spec-sub" data-eq-colvol>최대 충전 부피 ≈ ${escapeXml(eqSpecNum(vol))} L (π × (i.d./2)² × Bed Height)</div>` : ''}
+  </div>`;
+}
+/* ============================================================================
+   09c_master_excel.js — v134  Master List Excel 템플릿 (Equipment · Material · Parameter)
+   설비 사양처럼 많은 항목을 한 번에 채우려면 한 줄씩 편집기를 여는 것은 비현실적이다(제3자 점검: 사양 62개 중 7개만 채워져 있었다).
+   Mass Balance 템플릿(v130, 17f)과 같은 방식: 받기 → 채우기 → 올리기 → 바뀌는 값 미리보기 → 확인해야 적용.
+     · 머리글 끝 [키]로 열을 찾는다(열 순서를 바꾸거나 지워도 읽음). ID가 있으면 그 항목, 없으면 Tag ID(Equipment)·이름이 같은 항목, 없으면 새 항목.
+     · 빈 칸은 "그대로"(지우지 않음). 숫자 칸은 숫자만. 승인된 UO가 쓰는 관리 대상 값을 바꾸면 그 UO는 재검토 필요(화면 편집과 같다) — 미리보기에 미리 알린다.
+     · 적용은 store(store.addMasterItem·updateMasterItem, 칸마다 감사 기록) + 요약 감사 한 건.
+   ========================================================================== */
+/* [키, 머리글, 종류] — 종류: id·text·num·crit */
+var MASTER_TPL_COLS = {
+  equipment: () => [['id', 'ID (수정 금지 · 새 항목은 비움)', 'id'], ['name', 'Name', 'text'], ['tag', 'Tag ID', 'text'], ['class1', 'Class 1', 'text'], ['class2', 'Class 2', 'text'],
+    ['vendor', 'Vendor', 'text'], ['modelNo', 'Model No.', 'text'], ['manufacturer', 'Manufacturer', 'text'], ['area', 'Area', 'text'], ['cal', 'Calibration', 'text']]
+    .concat(EQ_SPEC_KEYS.map(k => [k, `${EQ_SPEC_FIELDS[k].label}${EQ_SPEC_FIELDS[k].unit ? ' (' + EQ_SPEC_FIELDS[k].unit + ')' : ''}`, EQ_SPEC_FIELDS[k].type === 'num' ? 'num' : 'text'])),
+  material: () => [['id', 'ID (수정 금지 · 새 항목은 비움)', 'id'], ['name', 'Name', 'text'], ['cat', 'Cat Number', 'text'], ['code', 'Material Code', 'text'], ['spec', 'Specification', 'text'],
+    ['bomType', 'BOM Type', 'text'], ['bomClass', 'BOM Class', 'text'], ['unit', 'Unit', 'text'], ['unitCost', 'Unit Cost (KRW)', 'num'], ['storage', 'Storage', 'text'], ['vendor', 'Vendor', 'text']],
+  parameter: () => [['id', 'ID (수정 금지 · 새 항목은 비움)', 'id'], ['name', 'Parameter', 'text'], ['criticality', '중요도 (CPP/KPP/빈 칸)', 'crit'], ['unit', 'Unit', 'text'],
+    ['target', '기본 Set Point', 'num'], ['low', 'Low Limit', 'num'], ['high', 'High Limit', 'num']],
+};
+var MASTER_TPL_LABEL = { equipment: 'Equipment', material: 'Material', parameter: 'Parameter' };
+function masterTplCols(listType){ return MASTER_TPL_COLS[listType] ? MASTER_TPL_COLS[listType]() : null; }
+
+/* ---------- 순수 ---------- */
+/* items → { main, guide } (2차원 배열) */
+function masterTplBuild(listType, items, meta){
+  const cols = masterTplCols(listType);
+  const val = (it, k, kind) => { const v = it[k]; if(v === undefined || v === null || v === '') return ''; if(kind === 'num'){ const n = Number(v); return isFinite(n) ? n : String(v); } return Array.isArray(v) ? v.join(', ') : String(v); };
+  const main = [[`${MASTER_TPL_LABEL[listType]} Master 템플릿`, '', `내려받은 시각 ${(meta && meta.at) || ''}`], [], cols.map(([k, label]) => `${label} [${k}]`)];
+  (items || []).forEach(it => main.push(cols.map(([k, , kind]) => k === 'id' ? it.id : val(it, k, kind))));
+  const guide = [[`${MASTER_TPL_LABEL[listType]} Master Excel 템플릿 사용법`], [],
+    ['1', '한 줄이 한 항목입니다. ID는 고치지 마세요. 새 항목은 ID를 비우고 이름(Name/Parameter)을 적습니다.'],
+    ['2', `ID가 비어 있으면 ${listType === 'equipment' ? 'Tag ID가 같은 항목, 없으면 ' : ''}이름이 같은 항목을 고칩니다. 둘 다 없으면 새 항목입니다.`],
+    ['3', '빈 칸은 "그대로"입니다(지우지 않습니다). 값을 지우려면 화면의 편집기에서 지우세요.'],
+    ['4', '숫자 칸에는 숫자만 적습니다(단위는 머리글에 있습니다).'],
+    ...(listType === 'equipment' ? [['5', '설비 사양 칸은 Class 2에 맞는 것만 채우면 됩니다 — 용기·Bioreactor: 공칭·작업 부피·재질, Column: i.d.·Bed Height, Filter: 면적·Pore, TFF: 면적·MWCO, 펌프·원심분리기: 최대 유량.']] : []),
+    ...(listType === 'parameter' ? [['5', '중요도는 CPP, KPP 또는 빈 칸입니다. 공정별 Set Point는 PFD에서 정하고, 여기는 기본값입니다.']] : []),
+    ['6', '승인된 Unit Operation이 쓰는 값을 바꾸면 그 Unit Operation은 재검토 필요가 됩니다(화면에서 고칠 때와 같습니다). 미리보기에 미리 보여 줍니다.'],
+    ['7', '올리면 바뀌는 값을 먼저 보여 주고, 확인해야 적용됩니다. 적용한 값은 Audit Trail에 남습니다.']];
+  return { main, guide };
+}
+function masterTplNorm(kind, raw){
+  if(raw === '' || raw == null) return { ok: true, empty: true };
+  const s = typeof raw === 'number' ? String(Math.round(raw * 1e6) / 1e6) : String(raw).trim();
+  if(kind === 'num'){ const n = Number(s.replace(/,/g, '')); return isFinite(n) && s !== '' ? { ok: true, value: n } : { ok: false, msg: '숫자가 아닙니다' }; }
+  if(kind === 'crit'){ const u = s.toUpperCase(); if(u === 'CPP' || u === 'KPP') return { ok: true, value: u }; if(/^(-|없음|NONE)$/i.test(s)) return { ok: true, value: '' }; return { ok: false, msg: '중요도는 CPP·KPP 또는 빈 칸' }; }
+  return { ok: true, value: s };
+}
+function masterTplCur(it, k, kind){
+  const v = it[k];
+  if(v === undefined || v === null || v === '') return '';
+  if(kind === 'num'){ const n = Number(v); return isFinite(n) ? n : String(v); }
+  return Array.isArray(v) ? v.join(', ') : String(v);
+}
+/* 올린 표 ↔ 지금 마스터 → 계획(순수). ctx: { items, lockedUsers(id) → [UO 이름] }
+   반환 { changes:[{ id, name, field, label, from, to, row, locked }], adds:[{ row, item }], issues:[{ row, msg }] } */
+function masterTplDiff(listType, ctx, aoa){
+  const out = { changes: [], adds: [], issues: [] };
+  const cols = masterTplCols(listType);
+  const T = typeof mbTplReadTable === 'function' ? mbTplReadTable(aoa, 'id') : null;
+  if(!T){ out.issues.push({ row: 0, msg: `머리글([id])을 찾지 못했습니다 — 이 화면에서 내려받은 ${MASTER_TPL_LABEL[listType]} 템플릿인지 확인하세요.` }); return out; }
+  const items = ctx.items || [];
+  const seen = new Set();
+  const label = k => ((cols.find(c => c[0] === k) || [])[1] || k).replace(/ \(수정 금지.*\)$/, '');
+  T.rows.forEach(({ row, cells }) => {
+    const id = String(cells.id || '').trim();
+    let it = id ? items.find(x => x.id === id) : null;
+    if(id && !it){ out.issues.push({ row, msg: `ID ${id}를 ${MASTER_TPL_LABEL[listType]} Master에서 찾지 못했습니다(지운 항목이거나 다른 목록의 템플릿).` }); return; }
+    const one = (list, what) => { if(list.length > 1){ out.issues.push({ row, msg: `${what}이(가) 같은 항목이 ${list.length}개입니다 — ID 칸을 채워 어느 항목인지 정하세요.` }); return false; } return list[0] || null; };
+    if(!it && listType === 'equipment' && String(cells.tag || '').trim()){ const m = one(items.filter(x => x.tag && x.tag === String(cells.tag).trim()), `Tag ID ${String(cells.tag).trim()}`); if(m === false) return; it = m; }
+    if(!it && String(cells.name || '').trim()){ const m = one(items.filter(x => x.name === String(cells.name).trim()), `이름 "${String(cells.name).trim()}"`); if(m === false) return; it = m; }
+    const vals = {};
+    let bad = false;
+    cols.forEach(([k, , kind]) => {
+      if(k === 'id' || !(k in T.cols)) return;
+      const n = masterTplNorm(kind, cells[k]);
+      if(!n.ok){ out.issues.push({ row, msg: `${String(cells.name || cells.tag || id || '')} · ${label(k)}: "${cells[k]}" — ${n.msg}` }); bad = true; return; }
+      if(!n.empty) vals[k] = n.value;
+    });
+    if(bad) return;
+    if(it){
+      if(seen.has(it.id)){ out.issues.push({ row, msg: `${it.name}이(가) 두 번 나옵니다 — 첫 줄만 씁니다.` }); return; }
+      seen.add(it.id);
+      const locked = ctx.lockedUsers ? ctx.lockedUsers(it.id) : [];
+      Object.entries(vals).forEach(([k, v]) => {
+        const kind = (cols.find(c => c[0] === k) || [])[2];
+        const cur = masterTplCur(it, k, kind);
+        if(cur === v || (kind === 'num' && Number(cur) === v && cur !== '')) return;
+        out.changes.push({ id: it.id, name: it.name || it.tag || it.id, field: k, label: label(k), from: cur, to: v, row, locked });
+      });
+    } else {
+      if(!vals.name){ if(Object.keys(vals).length) out.issues.push({ row, msg: '새 항목인데 이름(Name)이 비어 있습니다 — 건너뜁니다.' }); return; }
+      if(out.adds.some(a => a.item.name === vals.name)){ out.issues.push({ row, msg: `새 항목 "${vals.name}"이(가) 두 번 나옵니다 — 첫 줄만 씁니다.` }); return; }
+      out.adds.push({ row, item: vals });
+    }
+  });
+  return out;
+}
+
+/* ---------- 데이터 ---------- */
+/* 이 마스터 항목을 쓰는 승인(잠긴) UO 이름 — 값을 바꾸면 재검토 필요가 되는 곳 */
+function masterTplLockedUsers(listType, id){
+  const out = [];
+  Object.entries(DATA.nodeLists || {}).forEach(([nodeId, b]) => { if(b && (b[listType] || []).includes(id) && uoNode(nodeId) && uoStatusOf(nodeId) === 'Approved') out.push(uoNode(nodeId).name); });
+  return [...new Set(out)];
+}
+/* 관리 대상(승인 고정) 필드인가 — 이런 칸을 바꾸면 승인된 UO가 재검토 필요 */
+function masterTplControlled(listType, field){ return (UO_CONTROLLED_FIELDS[listType] || []).includes(field); }
+
+/* ---------- store ---------- */
+/* [store] 계획 적용 — 칸마다 store.updateMasterItem(감사 기록), 새 항목은 store.addMasterItem + 요약 한 건. 반환 { changed, added, stale:[UO] } */
+function masterApplyTemplate(listType, plan, fileName){
+  let changed = 0, added = 0;
+  plan.changes.forEach(c => { const it = getMasterItem(listType, c.id); if(!it) return; store.updateMasterItem(listType, c.id, c.field, c.to); changed++; });
+  plan.adds.forEach(a => {
+    const item = Object.assign({ id: generateNextMasterId(listType), no: generateNextMasterNo(listType) }, listType === 'equipment' ? { linkedParams: [] } : {}, a.item);
+    store.addMasterItem(listType, item);
+    added++;
+  });
+  if(changed || added){
+    logAudit('Master Data', 'Excel 템플릿 적용', `${MASTER_TPL_LABEL[listType]} · ${fileName || '템플릿'} · 값 ${changed}칸 · 새 항목 ${added}개`, null, String(changed + added));
+    validateData(DATA);
+  }
+  const ids = new Set(plan.changes.map(c => c.id));
+  const stale = DATA.nodes.filter(n => uoMasterDrift(n.id).some(d => d.listType === listType && ids.has(d.id)));
+  return { changed, added, stale };
+}
+
+/* ---------- 화면 ---------- */
+let _masterTpl = null;   // { listType, plan, fileName }
+function masterTplFileName(listType){ return `${MASTER_TPL_LABEL[listType]}Master_template.xlsx`; }
+async function masterDownloadTemplate(listType){
+  if(!masterTplCols(listType)) return;
+  const XLSX = await mbEnsureXlsx();
+  if(!XLSX){ uiAlert('Excel 라이브러리(SheetJS)를 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도하세요.', { title: 'Excel 템플릿' }); return; }
+  const t = masterTplBuild(listType, getMasterArray(listType) || [], { at: new Date().toLocaleString('ko-KR') });
+  const wb = XLSX.utils.book_new();
+  const ws = XLSX.utils.aoa_to_sheet(t.main);
+  ws['!cols'] = masterTplCols(listType).map(([k]) => ({ wch: k === 'id' ? 18 : k === 'name' ? 34 : k === 'specNote' || k === 'spec' ? 28 : 14 }));
+  XLSX.utils.book_append_sheet(wb, ws, MASTER_TPL_LABEL[listType]);
+  const g = XLSX.utils.aoa_to_sheet(t.guide); g['!cols'] = [{ wch: 4 }, { wch: 120 }];
+  XLSX.utils.book_append_sheet(wb, g, '안내');
+  XLSX.writeFile(wb, masterTplFileName(listType));
+  uiToast(`${MASTER_TPL_LABEL[listType]} Master 템플릿을 내려받았습니다 — 채운 뒤 "Excel 올리기"로 올리세요.`, { kind: 'success' });
+}
+function masterPickTemplate(listType){ const el = document.getElementById('masterTplInput_' + listType); if(el){ el.value = ''; el.click(); } }
+function masterTemplateFileChosen(listType, file){
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = async ev => {
+    const XLSX = await mbEnsureXlsx();
+    if(!XLSX){ uiAlert('Excel 라이브러리(SheetJS)를 불러오지 못했습니다.', { title: 'Excel 템플릿' }); return; }
+    try {
+      const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
+      const name = wb.SheetNames.includes(MASTER_TPL_LABEL[listType]) ? MASTER_TPL_LABEL[listType] : wb.SheetNames[0];
+      const aoa = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, raw: true, defval: '' });
+      masterTemplateShowPreview(listType, masterTplDiff(listType, { items: getMasterArray(listType) || [], lockedUsers: id => masterTplLockedUsers(listType, id) }, aoa), file.name);
+    } catch(e){ uiAlert('Excel 파일을 읽지 못했습니다.\n' + e.message, { title: 'Excel 템플릿' }); }
+  };
+  reader.readAsArrayBuffer(file);
+}
+function masterTemplateShowPreview(listType, plan, fileName){
+  _masterTpl = { listType, plan, fileName };
+  let host = document.getElementById('masterTplModal');
+  if(!host){ host = document.createElement('div'); host.id = 'masterTplModal'; document.body.appendChild(host); }
+  host.innerHTML = masterTemplatePreviewHtml(listType, plan, fileName);
+  const ok = host.querySelector('[data-mtpl-apply]') || host.querySelector('[data-mtpl-close]');
+  if(ok) ok.focus();
+}
+function masterTemplatePreviewHtml(listType, plan, fileName){
+  const n = plan.changes.length + plan.adds.length;
+  const fmt = v => v === '' || v == null ? '(빈 칸)' : typeof v === 'number' ? v.toLocaleString('ko-KR', { maximumFractionDigits: 6 }) : String(v);
+  const restale = plan.changes.filter(c => c.locked.length && masterTplControlled(listType, c.field));
+  const uoNames = [...new Set(restale.flatMap(c => c.locked))];
+  const sec = (title, cnt, body, cls) => cnt ? `<section class="mb-tpl-sec ${cls || ''}"><h4>${title} <span>${cnt}</span></h4>${body}</section>` : '';
+  return `<div class="mb-tpl-backdrop" data-on-mousedown="masterTplBackdrop_h"><div class="mb-tpl-modal" role="dialog" aria-modal="true" aria-labelledby="masterTplTitle" data-mtpl-preview data-on-keydown="masterTplKeydown_h">
+    <header><div><div class="mb-tpl-eyebrow">${escapeXml(MASTER_TPL_LABEL[listType])} Master · Excel 올리기</div><h3 id="masterTplTitle">바뀌는 값 미리보기</h3><div class="mb-tpl-file">${escapeXml(fileName || '')}</div></div>
+      <button class="mb-icon-btn" aria-label="닫기" data-mtpl-close data-on-click="masterTemplateClose">✕</button></header>
+    <div class="mb-tpl-kpis"><div class="kpi ${n ? 'on' : ''}"><b data-mtpl-count>${n}</b><span>적용할 변경</span></div><div class="kpi ${uoNames.length ? 'warn' : ''}"><b>${uoNames.length}</b><span>재검토될 UO</span></div><div class="kpi ${plan.issues.length ? 'warn' : ''}"><b>${plan.issues.length}</b><span>확인 필요</span></div></div>
+    <div class="mb-tpl-body">
+      ${!n && !plan.issues.length ? '<p class="mb-tpl-empty">지금 값과 다른 칸이 없습니다.</p>' : ''}
+      ${sec('바뀌는 값', plan.changes.length, `<div class="mb-tpl-tblwrap"><table class="data-table mb-tpl-table"><thead><tr><th>줄</th><th>항목</th><th>칸</th><th>지금</th><th>올린 값</th><th>승인된 UO</th></tr></thead><tbody>${plan.changes.map(c => `<tr data-mtpl-change="${escapeXmlAttr(c.id + '|' + c.field)}"><td class="mono">${c.row}</td><td>${escapeXml(c.name)}</td><td>${escapeXml(c.label)}</td><td class="mono mb-tpl-from">${escapeXml(fmt(c.from))}</td><td class="mono mb-tpl-to">${escapeXml(fmt(c.to))}</td><td>${c.locked.length && masterTplControlled(listType, c.field) ? `<span class="eq-spec-drift">재검토: ${escapeXml(c.locked.join(', '))}</span>` : '<span class="mb-uo-sub">–</span>'}</td></tr>`).join('')}</tbody></table></div>`)}
+      ${sec('새 항목', plan.adds.length, `<ul class="mb-tpl-list">${plan.adds.map(a => `<li data-mtpl-add><span class="mono">${a.row}줄</span> <b>${escapeXml(a.item.name)}</b>${a.item.tag ? ` · ${escapeXml(a.item.tag)}` : ''} · 값 ${Object.keys(a.item).length}칸</li>`).join('')}</ul>`)}
+      ${uoNames.length ? `<section class="mb-tpl-sec warn"><h4>재검토 필요가 될 Unit Operation <span>${uoNames.length}</span></h4><p class="mb-tpl-note">승인 고정 항목(${escapeXml(MASTER_TPL_LABEL[listType])} 관리 대상 값)을 바꾸면 그 값을 쓰는 승인된 Unit Operation은 다시 승인해야 합니다: ${escapeXml(uoNames.join(', '))}</p></section>` : ''}
+      ${sec('확인 필요', plan.issues.length, `<ul class="mb-tpl-list">${plan.issues.map(i => `<li data-mtpl-issue><span class="mono">${i.row ? i.row + '줄' : ''}</span> ${escapeXml(i.msg)}</li>`).join('')}</ul>`, 'warn')}
+    </div>
+    <footer><span class="mb-tpl-note">빈 칸은 그대로 둡니다 · 적용한 값은 Audit Trail에 남습니다</span>
+      <button class="btn" data-on-click="masterTemplateClose">취소</button>
+      <button class="btn btn-primary" data-mtpl-apply ${n ? '' : 'disabled'} data-on-click="masterTemplateApplyUi" data-a-click="${pcsArgs([listType])}">${n}개 적용</button></footer>
+  </div></div>`;
+}
+function masterTemplateClose(){ _masterTpl = null; const h = document.getElementById('masterTplModal'); if(h) h.remove(); }
+function masterTemplateApplyUi(listType){
+  if(!_masterTpl || _masterTpl.listType !== listType) return;
+  const { plan, fileName } = _masterTpl;
+  const r = masterApplyTemplate(listType, plan, fileName);
+  masterTemplateClose();
+  render();
+  uiToast(r.changed || r.added ? `${MASTER_TPL_LABEL[listType]} Master — 값 ${r.changed}칸, 새 항목 ${r.added}개를 적용했습니다.` : '적용된 값이 없습니다.', { kind: r.changed || r.added ? 'success' : 'info' });
+  if(r.stale.length) uoLockNotice(`승인된 Unit Operation ${r.stale.length}개가 재검토 필요 상태가 됐습니다: ${r.stale.slice(0, 5).map(n => n.name).join(', ')}${r.stale.length > 5 ? ' 외' : ''}`);
+}
+/* Master List 머리 단추(Equipment·Material·Parameter) */
+function masterTplButtonsHtml(listKey){
+  if(!masterTplCols(listKey)) return '';
+  return `<button class="btn" data-master-tpl-download data-on-click="masterDownloadTemplate" data-a-click="${pcsArgs([listKey])}" title="지금 목록이 채워진 Excel 템플릿">${icon('download')}<span style="margin-left:4px;">Excel 템플릿 받기</span></button>
+    <button class="btn" data-master-tpl-upload data-on-click="masterPickTemplate" data-a-click="${pcsArgs([listKey])}" title="채운 템플릿을 올리면 바뀌는 값을 먼저 보여 줍니다">${icon('upload')}<span style="margin-left:4px;">Excel 올리기</span></button>
+    <input type="file" id="masterTplInput_${escapeXmlAttr(listKey)}" accept=".xlsx,.xls,.xlsm" hidden data-on-change="masterTplFile_h" data-a-change="${pcsArgs([listKey])}">`;
 }
 function closeSSRModal(){ STATE._ssrModal = null; renderSSRModal(); }
 function toggleSSRTest(title, checked){
@@ -17827,7 +18259,7 @@ function renderPfdLinkageTable(nodeId){
   const eqRows = eqLinks.map(l=>{
     const e = DATA.masterLists.equipment.find(x=>x.id===l.masterItemId); if(!e) return '';
     const dup = multiInstance.has('equipment:'+l.masterItemId);
-    return `<tr><td class="cell-mono">${escapeXml(e.tag||'-')}</td><td>${escapeXml(e.name)}</td><td>${dup?`<span class="pfd-lt-instance">${escapeXml(shapeLabel(l.shapeId))}</span>`:ownerCell(l.shapeId)}</td><td>${escapeXml(e.class1||'-')}</td><td>${escapeXml(e.class2||'-')}</td><td class="cell-mono">${e.capacityL ? escapeXml(String(e.capacityL)) : '-'}</td><td>${escapeXml(e.vendor||'-')}</td><td>${escapeXml(e.modelNo||'-')}</td><td>${(e.linkedParams||[]).map(pid=>{const p=DATA.masterLists.parameter.find(x=>x.id===pid); return p?p.name:'?';}).join(', ')||'-'}</td></tr>`;
+    return `<tr><td class="cell-mono">${escapeXml(e.tag||'-')}</td><td>${escapeXml(e.name)}</td><td>${dup?`<span class="pfd-lt-instance">${escapeXml(shapeLabel(l.shapeId))}</span>`:ownerCell(l.shapeId)}</td><td>${escapeXml(e.class1||'-')}</td><td>${escapeXml(e.class2||'-')}</td><td style="font-size:11.5px;">${escapeXml(eqSpecSummary(e) || '-')}</td><td>${escapeXml(e.vendor||'-')}</td><td>${escapeXml(e.modelNo||'-')}</td><td>${(e.linkedParams||[]).map(pid=>{const p=DATA.masterLists.parameter.find(x=>x.id===pid); return p?p.name:'?';}).join(', ')||'-'}</td></tr>`;
   }).join('');
   const matRows = matLinks.map(l=>{
     const m = DATA.masterLists.material.find(x=>x.id===l.masterItemId); if(!m) return '';
@@ -17857,7 +18289,7 @@ function renderPfdLinkageTable(nodeId){
       <p style="font-size:11px; color:var(--ink-400); margin-bottom:12px;">Set Point는 이 공정(이 UO의 PFD)의 값입니다 — 비워 두면 Parameter Master 기본값을 씁니다. Low/High(허용 범위)는 Parameter Master 전역 스펙이라 고치면 모든 공정에 반영됩니다. 같은 항목을 쓰는 도형이 여럿이면 도형명이 강조 표시됩니다.</p>
       ${eqLinks.length ? `<div style="margin-bottom:16px;">
         <div class="pm-note-label">Equipment (${eqLinks.length})</div>
-        <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Tag ID</th><th>Name</th><th>연결된 도형</th><th>Class 1</th><th>Class 2</th><th>용량 (L)</th><th>Vendor</th><th>Model No.</th><th>Parameter</th></tr></thead><tbody>${eqRows}</tbody></table></div>
+        <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Tag ID</th><th>Name</th><th>연결된 도형</th><th>Class 1</th><th>Class 2</th><th>사양</th><th>Vendor</th><th>Model No.</th><th>Parameter</th></tr></thead><tbody>${eqRows}</tbody></table></div>
       </div>` : ''}
       ${matLinks.length ? `<div style="margin-bottom:16px;">
         <div class="pm-note-label">Material (${matLinks.length})</div>
@@ -17884,14 +18316,14 @@ function renderTransferredItemsTable(nodeId){
   const fromNames = [...new Set(transferredShapes.map(s=>{
     const n = DATA.nodes.find(x=>x.id===s._fromNodeId); return n ? n.name : '이전 공정';
   }))].join(', ');
-  const eqRows = trEq.map(e=>`<tr style="background:#FFFBEE;"><td class="cell-mono">${escapeXml(e.tag||'-')}</td><td>${escapeXml(e.name)}</td><td>${escapeXml(e.class1||'-')}</td><td>${escapeXml(e.class2||'-')}</td><td class="cell-mono">${e.capacityL ? escapeXml(String(e.capacityL)) : '-'}</td><td>${escapeXml(e.vendor||'-')}</td><td>${escapeXml(e.modelNo||'-')}</td></tr>`).join('');
+  const eqRows = trEq.map(e=>`<tr style="background:#FFFBEE;"><td class="cell-mono">${escapeXml(e.tag||'-')}</td><td>${escapeXml(e.name)}</td><td>${escapeXml(e.class1||'-')}</td><td>${escapeXml(e.class2||'-')}</td><td style="font-size:11.5px;">${escapeXml(eqSpecSummary(e) || '-')}</td><td>${escapeXml(e.vendor||'-')}</td><td>${escapeXml(e.modelNo||'-')}</td></tr>`).join('');
   const matRows = trMat.map(m=>`<tr style="background:#FFFBEE;"><td class="cell-mono">${escapeXml(m.code||'-')}</td><td>${escapeXml(m.name)}</td><td><span class="badge ${BOM_CLASS_BADGE[m.bomClass]||'badge-gray'}"><span class="badge-dot"></span>${m.bomClass||'-'}</span></td><td>${m.bomType||'-'}</td><td>${escapeXml(m.unit||'-')}</td></tr>`).join('');
   return `
     <div style="margin-top:8px; padding:14px; border:1.5px solid #F3D98B; border-radius:10px; background:#FFFBEE;">
       <div class="pm-note-label" style="color:#8A5A00;">⬇ 전달받은 항목 — ${escapeXml(fromNames)}에서 전달됨</div>
       ${trEq.length ? `<div style="margin-bottom:12px;">
         <div style="font-size:11.5px; font-weight:700; color:#8A5A00; margin-bottom:6px;">Equipment (${trEq.length})</div>
-        <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Tag ID</th><th>Name</th><th>Class 1</th><th>Class 2</th><th>용량 (L)</th><th>Vendor</th><th>Model No.</th></tr></thead><tbody>${eqRows}</tbody></table></div>
+        <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Tag ID</th><th>Name</th><th>Class 1</th><th>Class 2</th><th>사양</th><th>Vendor</th><th>Model No.</th></tr></thead><tbody>${eqRows}</tbody></table></div>
       </div>` : ''}
       ${trMat.length ? `<div>
         <div style="font-size:11.5px; font-weight:700; color:#8A5A00; margin-bottom:6px;">Material (${trMat.length})</div>
@@ -21788,7 +22220,7 @@ function pfdGroupParametersByEquipment(paramList){
   return { groups, ungrouped };
 }
 function candidateMetaText(listType, it, relatedParamIds){
-  if(listType==='equipment') return [it.class2, it.capacityL ? `${it.capacityL} L` : '', it.vendor, it.tag].filter(Boolean).join(' · ');
+  if(listType==='equipment') return [it.class2, eqSpecSummary(it), it.vendor, it.tag].filter(Boolean).join(' · ');   // v134: 사양 요약
   if(listType==='parameter'){
     const isRelated = relatedParamIds && relatedParamIds.has(it.id);
     const setpoint = (it.target!==undefined && it.target!==null && it.target!=='') ? `기본 ${it.target}` : '';
@@ -23963,7 +24395,7 @@ function mbTplReadTable(aoa, mustKey){
   const hi = A.findIndex(r => (r || []).some(c => new RegExp(`\\[${mustKey}\\]\\s*$`).test(String(c == null ? '' : c))));
   if(hi < 0) return null;
   const cols = {};
-  (A[hi] || []).forEach((c, i) => { const m = /\[([A-Za-z_]+)\]\s*$/.exec(String(c == null ? '' : c)); if(m) cols[m[1]] = i; });
+  (A[hi] || []).forEach((c, i) => { const m = /\[([A-Za-z0-9_]+)\]\s*$/.exec(String(c == null ? '' : c)); if(m) cols[m[1]] = i; });   // v134: 숫자가 든 키(class1·class2)도
   const rows = [];
   for(let r = hi + 1; r < A.length; r++){
     const line = A[r] || [];
@@ -25506,9 +25938,13 @@ const UO_STATUS_BADGE = { 'Draft':'badge-gray', 'In Review':'badge-amber', 'Revi
 
 /* 마스터 항목에서 "승인 대상"으로 보는 필드. 여기 없는 필드(단가, Vendor, Area, Calibration 등)는
    바뀌어도 승인된 UO를 재검토 대상으로 만들지 않고, 보고서에도 항상 현재 값이 나온다. */
+/* v134: 2판 — Equipment 고정 사양(09b EQ_SPEC_KEYS)도 승인 대상(승인 시점 값 고정·바뀌면 재검토). 스냅샷에 ctl:2를 적고,
+   ctl이 없는 예전 스냅샷은 1판 필드만 비교한다(v134 이전 승인본이 사양을 채운다고 한꺼번에 재검토가 되지 않게). */
+const UO_CONTROLLED_VERSION = 2;
+const UO_CONTROLLED_FIELDS_V1_EQUIPMENT = ['name','tag','class1','class2','modelNo','manufacturer','linkedParams'];
 const UO_CONTROLLED_FIELDS = {
   parameter: ['name','unit','target','low','high'],
-  equipment: ['name','tag','class1','class2','modelNo','manufacturer','linkedParams'],
+  equipment: UO_CONTROLLED_FIELDS_V1_EQUIPMENT.concat(typeof EQ_SPEC_KEYS !== 'undefined' ? EQ_SPEC_KEYS : []),
   material:  ['name','cat','code','spec','bomType','bomClass','unit','storage'],
   sampling:  ['sampleType','test','qty','container','frequency','storage'],
   training:  ['no','title','version'],
@@ -25582,11 +26018,13 @@ function uoMasterRefs(content){
   (content.links || []).forEach(l=>{ if(UO_CONTROLLED_FIELDS[l.listType] && l.masterItemId) refs.set(l.listType+':'+l.masterItemId, [l.listType, l.masterItemId]); });
   return [...refs.values()];
 }
-function uoControlledValues(listType, id){
+function uoControlledFields(listType, ctl){ return listType === 'equipment' && ctl !== UO_CONTROLLED_VERSION ? UO_CONTROLLED_FIELDS_V1_EQUIPMENT : UO_CONTROLLED_FIELDS[listType]; }
+/* ctl: 스냅샷 판(생략하면 지금 판) */
+function uoControlledValues(listType, id, ctl){
   const item = getMasterItem(listType, id);
   if(!item) return null;
   const out = {};
-  UO_CONTROLLED_FIELDS[listType].forEach(f=>{ if(item[f] !== undefined) out[f] = JSON.parse(JSON.stringify(item[f])); });
+  uoControlledFields(listType, ctl == null ? UO_CONTROLLED_VERSION : ctl).forEach(f=>{ if(item[f] !== undefined) out[f] = JSON.parse(JSON.stringify(item[f])); });
   return out;
 }
 function uoMasterName(listType, id, fallback){
@@ -25600,7 +26038,7 @@ function takeUoSnapshot(nodeId, version, by, at){
   const masters = {};
   uoMasterRefs(content).forEach(([t, id])=>{ masters[t+':'+id] = uoControlledValues(t, id); });
   if(!DATA.uoSnapshots[nodeId]) DATA.uoSnapshots[nodeId] = [];
-  DATA.uoSnapshots[nodeId].push({ version, approvedBy: by, approvedAt: at, content, masters, hash: uoHash(content) });
+  DATA.uoSnapshots[nodeId].push({ version, approvedBy: by, approvedAt: at, content, masters, hash: uoHash(content), ctl: UO_CONTROLLED_VERSION });
 }
 /* version을 생략하면 최신 승인본 */
 function getUoSnapshot(nodeId, version){
@@ -25627,9 +26065,10 @@ function uoMasterDrift(nodeId){
   const out = [];
   Object.entries(snap.masters).forEach(([key, was])=>{
     const i = key.indexOf(':'); const listType = key.slice(0,i), id = key.slice(i+1);
-    const now = uoControlledValues(listType, id);
+    const ctl = snap.ctl || 1;   // ctl이 없으면 v134 이전 스냅샷(1판 필드)
+    const now = uoControlledValues(listType, id, ctl);
     if(uoHash(was) === uoHash(now)) return;
-    const fields = now ? UO_CONTROLLED_FIELDS[listType]
+    const fields = now ? uoControlledFields(listType, ctl)
       .filter(f=>uoHash((was||{})[f]) !== uoHash(now[f]))
       .map(f=>({ field:f, from:(was||{})[f], to:now[f] })) : [];
     out.push({ listType, id, name: uoMasterName(listType, id, was), deleted: !now, fields });
@@ -25705,10 +26144,14 @@ function tryIssueMinorBaseline(pmId, by){
    기존 렌더 함수들이 DATA를 직접 읽기 때문에, 함수마다 "어느 판을 읽을지" 인자를 뚫는 대신 이 방식을 쓴다. */
 const UO_VIEW_KEYS = [['pfdShapes','shapes'],['pfdEdges','edges'],['pfdNodes','netNodes'],['pfdLinks','links'],['pfdTables','tables'],
   ['pfdTexts','texts'],['pfdZones','zones'],['pfdImages','images'],['pfdPaths','paths'],['pfdDocStyle','docStyle'],['nodeLists','nodeList'],['workInstructions','wi'],['bomRules','bomRules']];
+/* v134: 승인본으로 그리는 동안 바꿔 끼운 마스터 항목의 "지금 값" — 보고서가 "마스터와 다름"을 보이려고 */
+var pcsBaselineOriginals = null;
+function pcsBaselineMasterNow(listType, id){ return pcsBaselineOriginals ? (pcsBaselineOriginals.get(listType + ':' + id) || null) : null; }
 function withPmBaseline(pmId, fn){
   const pm = DATA.processMaps.find(m=>m.id===pmId);
   if(!pm || !pm.baseline) return fn();
   const undo = [];
+  const originals = new Map();
   const put = (obj, key, value)=>{
     const had = Object.prototype.hasOwnProperty.call(obj, key), old = obj[key];
     undo.push(()=>{ if(had) obj[key] = old; else delete obj[key]; });
@@ -25728,7 +26171,7 @@ function withPmBaseline(pmId, fn){
       const arr = getMasterArray(listType);
       if(!arr) return;
       const idx = arr.findIndex(it=>it.id===id);
-      if(idx >= 0) put(arr, idx, { ...arr[idx], ...clone(was) });
+      if(idx >= 0){ if(!originals.has(key)) originals.set(key, arr[idx]); put(arr, idx, { ...arr[idx], ...clone(was) }); }
       else { const ghost = { id, ...clone(was) }; arr.push(ghost); undo.push(()=>arr.splice(arr.indexOf(ghost), 1)); }
     });
   });
@@ -25740,8 +26183,10 @@ function withPmBaseline(pmId, fn){
     Object.entries(pm.baseline.uoVersions).forEach(([nodeId, ver])=>{ const snap = getUoSnapshot(nodeId, ver); if(snap && snap.content.massBalance) fromSnap.push(...clone(snap.content.massBalance)); });
     put(mb, 'streams', mb.streams.filter(s=>!s.nodeId || !ids.has(s.nodeId)).concat(fromSnap));
   }
+  const prevOriginals = pcsBaselineOriginals;
+  pcsBaselineOriginals = originals;
   try { return fn(); }
-  finally { undo.reverse().forEach(u=>u()); }
+  finally { pcsBaselineOriginals = prevOriginals; undo.reverse().forEach(u=>u()); }
 }
 
 /* ---------- UO 상태 전이 ---------- */
@@ -27459,7 +27904,13 @@ function seedExampleMasterArr(data, listType){
 }
 /* 시드 데이터 → 예시가 쓰는 것들 { masters:[{listType, item}], streams:[{stepName, formulas, vessel, model}] } */
 function seedExamplesFrom(seed){
-  const out = { masters: [], streams: [] };
+  const out = { masters: [], streams: [], specFill: [] };
+  // v134: Equipment 고정 사양 — 시드에 있는 사양은 같은 ID 항목의 빈 칸에만 채운다(항목을 새로 들이지는 않는다)
+  seedExampleMasterArr(seed, 'equipment').forEach(e => {
+    const fields = {};
+    (typeof EQ_SPEC_KEYS !== 'undefined' ? EQ_SPEC_KEYS : ['capacityL']).forEach(k => { if(e[k] !== undefined && e[k] !== null && String(e[k]).trim() !== '') fields[k] = e[k]; });
+    if(Object.keys(fields).length) out.specFill.push({ id: e.id, label: e.tag || e.name, fields });
+  });
   const pm = (seed.processMaps || []).find(p => p.id === SEED_EXAMPLE_PM);
   if(!pm) return out;
   const want = new Map();
@@ -27498,13 +27949,17 @@ function seedExampleStatus(data, ex, editable){
   ex.masters.forEach(m => {
     const arr = seedExampleMasterArr(data, m.listType);
     const same = arr.find(x => x.id === m.item.id);
-    if(same){
-      if(m.listType === 'equipment' && Number(m.item.capacityL) > 0 && !(Number(same.capacityL) > 0)) st.masters.fill.push({ id: same.id, capacityL: m.item.capacityL, label: same.tag || same.name });
-      return;
-    }
+    if(same) return;   // v134: 빈 사양 채우기는 아래 specFill로(용량 L도 그 하나)
     // 같은 이름(설비는 같은 Tag)이 다른 ID로 이미 있으면 사용자 항목을 두고 들이지 않는다(이름 중복 방지)
     const clash = arr.find(x => m.listType === 'equipment' ? (m.item.tag && x.tag === m.item.tag) : x.name === m.item.name);
     if(!clash) st.masters.add.push(m);
+  });
+  (ex.specFill || []).forEach(f => {
+    const same = seedExampleMasterArr(data, 'equipment').find(x => x.id === f.id);
+    if(!same) return;
+    const fields = {};
+    Object.entries(f.fields).forEach(([k, v]) => { if(same[k] === undefined || same[k] === null || String(same[k]).trim() === '') fields[k] = v; });
+    if(Object.keys(fields).length) st.masters.fill.push({ id: same.id, label: same.tag || same.name, fields });
   });
   const pm = (data.processMaps || []).find(p => p.id === SEED_EXAMPLE_PM);
   if(pm){
@@ -27545,7 +28000,10 @@ function seedExampleLines(st){
     st.masters.add.forEach(m => { (by[m.listType] = by[m.listType] || []).push(m.item.tag || m.item.name); });
     lines.push('마스터 추가 — ' + Object.entries(by).map(([t, a]) => `${MASTER_LIST_LABEL_KO[t] || t} ${a.length}개(${a.join(', ')})`).join(' · '));
   }
-  if(st.masters.fill.length) lines.push(`Equipment 용량(L) 채우기 — ${st.masters.fill.map(f => `${f.label} ${Number(f.capacityL).toLocaleString()} L`).join(', ')}`);
+  if(st.masters.fill.length){
+    const txt = f => `${f.label} ${typeof eqSpecSummary === 'function' ? eqSpecSummary(Object.assign({ class2: ((getMasterItem('equipment', f.id) || {}).class2) }, f.fields)) : Object.values(f.fields).join(' ')}`;
+    lines.push(`Equipment 사양 빈 칸 채우기 ${st.masters.fill.length}개 — ${st.masters.fill.slice(0, 8).map(txt).join(', ')}${st.masters.fill.length > 8 ? ' 외' : ''}`);
+  }
   if(st.mb.todo.length) lines.push(`${SEED_EXAMPLE_PM_CODE()} Mass Balance 예시(계산식·사이클·회수 용기·추가 투입 BOM 연결) — Step ${st.mb.todo.length}개(${st.mb.todo.join(', ')})`);
   if(st.bom.todo.length) lines.push(`시나리오 PCS BOM 소요량 규칙(원본 PCS와 같게) — UO ${st.bom.todo.length}개(${st.bom.todo.join(', ')})`);
   return lines;
@@ -27573,7 +28031,7 @@ function seedImportExamples(){
     if(copy.no != null){ const max = arr.reduce((m, x) => Math.max(m, Number(x.no) || 0), 0); copy.no = max + 1; }
     store.addMasterItem(listType, copy);
   });
-  st.masters.fill.forEach(f => store.updateMasterItem('equipment', f.id, 'capacityL', f.capacityL));
+  st.masters.fill.forEach(f => Object.entries(f.fields).forEach(([k, v]) => store.updateMasterItem('equipment', f.id, k, v)));
   // 2) 참고 PCS Mass Balance — 시드와 같은 함수(Draft UO의 Step만)
   if(st.mb.todo.length){
     seedMbModelExample(SEED_EXAMPLE_PM); seedMbFormulas(SEED_EXAMPLE_PM); seedMbVessels(SEED_EXAMPLE_PM); seedMbBomLink(SEED_EXAMPLE_PM);
@@ -34152,6 +34610,10 @@ const PCS_CALLABLE = new Set([
   'mbUiAddStreamForUo',
   'bomUiSetRuleField',
   'bomMoveRuleToMbExtraUi',
+  'masterDownloadTemplate',
+  'masterPickTemplate',
+  'masterTemplateClose',
+  'masterTemplateApplyUi',
   'bomReportSet',
   'moveProcessNode',
   'openReleaseNotesFromToast',
@@ -34486,6 +34948,10 @@ const PCS_HANDLERS = {
   mbTplBackdrop_h(event){ if(event.target === this) mbTemplateClose(); },
   mbTplKeydown_h(event){ if(event.key === 'Escape'){ event.preventDefault(); mbTemplateClose(); } },
   mbTplFile_h(event, a){ mbTemplateFileChosen(a[0], this.files && this.files[0]); },
+  // v134 Master List Excel 템플릿
+  masterTplBackdrop_h(event){ if(event.target === this) masterTemplateClose(); },
+  masterTplKeydown_h(event){ if(event.key === 'Escape'){ event.preventDefault(); masterTemplateClose(); } },
+  masterTplFile_h(event, a){ masterTemplateFileChosen(a[0], this.files && this.files[0]); },
   /* v130 계산식 편집기(17g): 치는 동안 후보·결과, 키보드로 고르기, 넣기 단추는 칸의 포커스를 지킨다 */
   mbFxInput_h(){ _mbFx.sel = 0; mbFxRemember(this); mbFxPreview(this); mbFxRender(this); },
   mbFxKeydown_h(event){
