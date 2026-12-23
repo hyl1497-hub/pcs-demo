@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="pcs-api-base" content="">
 <meta name="pcs-firebase" content="{&quot;apiKey&quot;:&quot;AIzaSyASB4CKv15IwJUp8pIVKXFtOYwKlY7y1es&quot;,&quot;databaseURL&quot;:&quot;https://pcs-demo-18101-default-rtdb.asia-southeast1.firebasedatabase.app&quot;}">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-gHqb1qawoYYI7nTr/szC6glmQFrdHxFzy8N2p/opHHk=' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-rogQbbxH711eYs2TdSt3GS/2TawKj//lM3cnEbpRP3M=' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>PCS Platform · Process Control System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -2228,6 +2228,11 @@ textarea.ui-dialog-input{resize:vertical; min-height:72px;}
 .pfd-smp-presets{display:flex; flex-wrap:wrap; gap:5px; margin:4px 0 10px;} .pfd-smp-card{border:1px solid var(--line); border-radius:10px; background:#fff; padding:9px; margin-bottom:9px; display:flex; flex-direction:column; gap:6px;} .pfd-smp-plans{max-height:140px; overflow-y:auto;}
 .pfd-smp-mat{border-top:1px dashed var(--line); padding-top:6px;} .pfd-smp-pager{display:flex; gap:5px; align-items:center; margin-bottom:8px;} .pfd-smp-preview svg{width:100%; height:auto; box-shadow:0 1px 6px rgba(0,0,0,.15);}
 .pfd-smp-chip{border:1px solid #C9B98A; background:#EFECDF; color:#6B5A1E; border-radius:5px; font-size:10px; font-weight:700; width:18px; height:18px; cursor:pointer; margin-left:auto; flex-shrink:0;}
+.pfd-mat-frame{fill:#fff; stroke:#111; stroke-width:.9; pointer-events:none;}
+.pfd-check-body{flex:1; overflow:auto; padding:14px 16px;} .pfd-check-h{font-size:14px; margin:14px 0 8px;}
+.pfd-check-row{display:flex; align-items:center; gap:10px; padding:8px 10px; border-bottom:1px solid var(--line); font-size:13px;} .pfd-check-lv{font-size:11px; font-weight:700; border-radius:6px; padding:2px 7px; background:#EEE; color:#555;} .pfd-check-row.error .pfd-check-lv{background:#FBE4E6; color:#B00020;} .pfd-check-row.warn .pfd-check-lv{background:#FDF0D9; color:#92500A;}
+.pfd-check-page{width:96px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;} .pfd-check-msg{flex:1;} .pfd-check-bu{display:inline-block; background:#000080; color:#fff; font-size:10px; padding:0 4px; margin-left:3px;} .pfd-check-use{border:1px solid var(--line); background:#fff; border-radius:6px; padding:3px 7px; font-size:12px; cursor:pointer; margin:1px;}
+.pfd-prep-in.tbd{border-color:#E0A04A; background:#FFFBF2;}
 .pfd-sf-sub{font-size:17px; font-weight:400; fill:#5A0F1C; font-family:Pretendard, 'Malgun Gothic', Arial, sans-serif;}
 .pfd-sf-dsp{fill:#5A0F1C; font-size:20px;}
 .pfd-multi{font-weight:500; fill:#111; font-family:Pretendard, 'Malgun Gothic', Arial, sans-serif; pointer-events:none;}
@@ -3629,6 +3634,7 @@ const MASTER_FIELD_CONFIG = {
   material: [
     { key:'name', label:'Name', type:'text', required:true },
     { key:'size', label:'규격 (예: 0.2 µm 10") — PFD 라벨에 이름과 함께', type:'text' },
+    { key:'abbr', label:'약호 (버퍼·용액 — 예: B05)', type:'text' },
     { key:'cat', label:'Cat Number', type:'text' },
     { key:'code', label:'Material Code', type:'text' },
     { key:'spec', label:'Specification', type:'text' },
@@ -5546,14 +5552,23 @@ function render(){
 /* -------- DASHBOARD -------- */
 /* ============================================================================
    05b_release_notes.js — v111  앱 버전과 "이번 버전에서 바뀐 점"
-   · PCS_APP_VERSION은 build.sh가 빌드 번호로 바꿔 넣는다(v141 자리).
+   · PCS_APP_VERSION은 build.sh가 빌드 번호로 바꿔 넣는다(v142 자리).
    · PCS_RELEASE_NOTES 맨 앞 항목은 항상 이번 빌드 버전이어야 한다(tests/unit/release-notes.test.cjs가 검사).
      버전을 올릴 때 여기 맨 앞에 한 항목을 넣는다. 테스트하는 사람이 무엇을 눌러 보면 되는지(try)를 같이 쓴다.
    · 오른쪽 위 사용자 메뉴 → "버전 vN · 바뀐 점" 으로 열고, 새 버전으로 처음 열면 알림을 한 번 띄운다.
    ========================================================================== */
-var PCS_APP_VERSION = 'v141';
+var PCS_APP_VERSION = 'v142';
 
 const PCS_RELEASE_NOTES = [
+  { version: 'v142', date: '2026-12-23', title: "PFD 전체 점검·자재 합계·BOM 연계",
+    items: [
+      "PFD 위쪽 \"점검·자재\": 모든 장을 훑어 Material Code 미정, 같은 품번·이름의 어긋남, 조제량 표 오류, 용량 초과, 담은 개수와 쓰는 개수의 차이, \"확인 필요\" 표시를 한 목록으로 보여 주고 그 장으로 바로 갑니다.",
+      "\"자재 전체\" 탭: 자재별 장별 수량과 합계(Main/B/U)를 보고 Material Code를 그 자리에서 적으면 모든 장에 반영됩니다. Excel로 받을 수 있습니다.",
+      "\"용액 합계\" 탭: 여러 UO가 나눠 쓰는 버퍼의 배치당 합계와 쓰는 탱크를 보여 줍니다. 탱크 용량보다 많으면 몇 번 나눠 조제해야 하는지 알려 줍니다.",
+      "버퍼(부피 단위 자재)를 탱크에 붙이면 \"16,000 L / BH-9101 / (B05) / 12 kL\"처럼 적히고, 라벨에 테두리를 줄 수 있습니다. Material Master에 약호 칸이 생겼습니다.",
+      "BOM: 조제 한 번을 여러 배치가 나눠 쓰는 장(Batch/Prep)은 배치당 소요량을 나누고, 여러 배치 합계는 조제 횟수를 올림해서 계산합니다. BOM Excel에 Cat. No.와 Material Code가 나옵니다.",
+    ],
+    try: ["PFD 편집 → 위쪽 \"점검·자재\"", "점검·자재 → 자재 전체 → Material Code 적기"] },
   { version: 'v141', date: '2026-12-23', title: "PFD SAMPLING 장과 모든 장 PDF",
     items: [
       "자재 탭 → 자동 표 → \"SAMPLING 장\": 시점(예: Day 5-15)과 시험 항목, Retain을 고르면 MASTER/SUPPLEMENTAL 표와 \"Sampling용 필요 자재\"를 만들고, 길면 (1/4)처럼 쪽을 나눕니다. 제목은 슬라이드 코드(C05 SAMPLING)에서 자동입니다.",
@@ -11269,7 +11284,7 @@ function renderBomReport(){
               <table class="pcs-report-table bom-table">
                 <thead><tr><th>Material (Level 3)</th><th>BOM Type</th><th>배치당 Qty</th><th>Unit</th><th>근거</th><th>Unit Cost (KRW)</th><th>Amount ${batches}배치 (KRW)</th><th>Vendor</th></tr></thead>
                 <tbody>${g.items.map(r=>`<tr data-bom-row="${escapeXmlAttr(r.material.id)}">
-                  <td>${escapeXml(r.material.name)}</td>
+                  <td>${escapeXml([r.material.name, r.material.size].filter(Boolean).join(' '))}</td>
                   <td><span class="bom-type-tag">${escapeXml(r.material.bomType||'-')}</span></td>
                   <td class="mono" data-bom-qty>${r.unset ? '<span class="bom-unset-tag">규칙 미설정</span>' : fmt(r.perBatch)}</td>
                   <td class="mono">${escapeXml(r.unit||'-')}</td>
@@ -13247,7 +13262,7 @@ var MASTER_TPL_COLS = {
   equipment: () => [['id', 'ID (수정 금지 · 새 항목은 비움)', 'id'], ['name', 'Name', 'text'], ['tag', 'Tag ID', 'text'], ['class1', 'Class 1', 'text'], ['class2', 'Class 2', 'text'],
     ['vendor', 'Vendor', 'text'], ['modelNo', 'Model No.', 'text'], ['manufacturer', 'Manufacturer', 'text'], ['area', 'Area', 'text'], ['cal', 'Calibration', 'text']]
     .concat(EQ_SPEC_KEYS.map(k => [k, `${EQ_SPEC_FIELDS[k].label}${EQ_SPEC_FIELDS[k].unit ? ' (' + EQ_SPEC_FIELDS[k].unit + ')' : ''}`, EQ_SPEC_FIELDS[k].type === 'num' ? 'num' : 'text'])),
-  material: () => [['id', 'ID (수정 금지 · 새 항목은 비움)', 'id'], ['name', 'Name', 'text'], ['size', '규격', 'text'], ['cat', 'Cat Number', 'text'], ['code', 'Material Code', 'text'], ['spec', 'Specification', 'text'],
+  material: () => [['id', 'ID (수정 금지 · 새 항목은 비움)', 'id'], ['name', 'Name', 'text'], ['size', '규격', 'text'], ['abbr', '약호', 'text'], ['cat', 'Cat Number', 'text'], ['code', 'Material Code', 'text'], ['spec', 'Specification', 'text'],
     ['bomType', 'BOM Type', 'text'], ['bomClass', 'BOM Class', 'text'], ['unit', 'Unit', 'text'], ['unitCost', 'Unit Cost (KRW)', 'num'], ['storage', 'Storage', 'text'], ['vendor', 'Vendor', 'text']],
   parameter: () => [['id', 'ID (수정 금지 · 새 항목은 비움)', 'id'], ['name', 'Parameter', 'text'], ['criticality', '중요도 (CPP/KPP/빈 칸)', 'crit'], ['unit', 'Unit', 'text'],
     ['target', '기본 Set Point', 'num'], ['low', 'Low Limit', 'num'], ['high', 'High Limit', 'num']],
@@ -15449,6 +15464,7 @@ function renderPfdBoard(){
           <button class="pfd-editor-iconbtn" id="pfdBoardUndoBtn" data-on-click="pfdBoardUndo" title="실행취소 (Ctrl+Z)">${icon('undo')||'↶'}</button>
           <button class="pfd-editor-iconbtn" id="pfdBoardRedoBtn" data-on-click="pfdBoardRedo" title="다시실행 (Ctrl+Shift+Z)">${icon('redo')||'↷'}</button>
           <div class="pfd-bottombar-sep" style="height:22px;"></div>
+          <button class="pfd-editor-iconbtn" id="pfdCheckBtn" style="width:auto; padding:0 10px; font-size:11px; font-weight:700; gap:4px;" ${pcsOn('click','pfdOpenCheck',[String(pmId)])} title="모든 장의 어긋난 값·TBD·자재 합계">${icon('list')} 점검·자재</button>
           <button class="pfd-editor-iconbtn" id="pfdExportBtn" style="width:auto; padding:0 10px; font-size:11px; font-weight:700; gap:4px;" data-on-click="togglePfdExportMenu_d0c990" title="PNG·SVG·PDF 내보내기, 이미지로 복사">${icon('download')} <span>내보내기</span></button>
           <button class="pfd-editor-iconbtn ${pfdRulersOn?'active':''}" id="pfdRulerBtn" data-on-click="pfdToggleRulers" title="눈금자·안내선 (눈금자에서 끌어내기)">${icon('ruler')}</button>
           <button class="pfd-editor-iconbtn" data-on-click="pfdBoardZoomFit" title="전체 맞춤 (Shift+1)">${icon('maximize')||'⛶'}</button>
@@ -20607,6 +20623,7 @@ function pfdTextStyleCss(obj, fontSize, fontWeight, color){
    → 연동하면 마스터 이름이 기본값으로 뜨고, 사용자가 속성 패널에서 고치면 그 값이 계속 유지된다. */
 function pfdShapeDisplayLabel(nodeId, s){
   if(s.labelOverride!=null && String(s.labelOverride).trim()!=='') return s.labelOverride;
+  if(s.eqLabel || s.matLabel){ const sol = pfdSolutionOf(nodeId, s); if(sol){ const e = getPfdLinksForShape(nodeId, s.id).find(l=>l.listType==='equipment'), it = e && getMasterItem('equipment', e.masterItemId); return pfdSolutionLabel(sol, it ? it.tag : '', it ? Number(it.capacityL) || 0 : 0); } }   // v142: 용액 탱크
   if(s.labelFromMaster){
     const links = getPfdLinksForShape(nodeId, s.id);
     const primary = links.find(l=>l.listType==='equipment') || links[0];
@@ -23895,6 +23912,8 @@ function bomRequirement(o){
   const n = o.pfdCount || 0;
   // v133: 규칙을 정하지 않았고 PFD에 도형도 없으면 1을 지어내지 않는다 — "규칙 미설정"(계산 안 함)
   if(r.explicit === false && !n) return Object.assign(out(null, '규칙 미설정', '소요량 기준을 정하세요 — 정하기 전에는 BOM 수량·금액에 넣지 않습니다'), { unset: true });
+  const pb = n && o.prepBatches > 1 ? o.prepBatches : 1;   // v142: 조제 한 번을 여러 배치가 나눠 쓰는 장(Batch/Prep)
+  if(pb > 1) return Object.assign(out(n * factor * (1 + ov / 100) / pb, `조제 1회분 ${n} ÷ Batch/Prep ${pb}${factor !== 1 ? ` × ${factor}` : ''}${more}`), { perPrep: bomRound(n * factor * (1 + ov / 100)), prepBatches: pb });
   return out((n || 1) * factor * (1 + ov / 100), `${n ? `PFD 도형 ${n}개${r.explicit === false ? ' (기본 기준)' : ''}` : 'PFD 연동 없음 → 1'}${factor !== 1 ? ` × ${factor}` : ''}${more}`, n ? '' : 'PFD에 이 Material 도형이 없어 1로 계산했습니다');
 }
 /* 준비량 요약: bomClass → Material별 합(같은 단위끼리), 쓰는 UO 목록 */
@@ -23984,12 +24003,13 @@ function mbStreamsOfUo(nodeId){
 }
 function bomRulesOf(nodeId){ return (DATA.bomRules && DATA.bomRules[nodeId]) || []; }
 function bomPfdCount(nodeId, materialId){ return ((DATA.pfdLinks && DATA.pfdLinks[nodeId]) || []).some(l => l.listType === 'material' && l.masterItemId === materialId) ? pfdCountMaterialInstances(nodeId, materialId) : 0; }
+function bomPrepBatches(nodeId){ const p = pfdPrepOf(nodeId); return p ? pfdPrepCalc(p).batches : 1; }
 /* v133: UO 하나·Material 하나의 배치당 소요량(BOM Report와 같은 계산) */
 function bomRequirementFor(nodeId, materialId, site){
   const node = uoNode(nodeId), m = getMasterItem('material', materialId);
   if(!node || !m) return null;
   const mb = ensureMb(node.pmId);
-  return bomRequirement({ material: m, rule: bomRuleOf(bomRulesOf(nodeId), materialId), streams: mbStreamsOfUo(nodeId), pfdCount: bomPfdCount(nodeId, materialId), site, scaleFactor: mb.scaleFactor, uoName: node.name });
+  return bomRequirement({ material: m, rule: bomRuleOf(bomRulesOf(nodeId), materialId), streams: mbStreamsOfUo(nodeId), pfdCount: bomPfdCount(nodeId, materialId), prepBatches: bomPrepBatches(nodeId), site, scaleFactor: mb.scaleFactor, uoName: node.name });
 }
 /* v133 순수: Mass Balance Step 하나를 기준으로 계산되는 BOM 규칙(MB Step 투입·회수량) — Mass Balance 수지 밖의 양.
    rules: 그 UO의 규칙, mats: UO Material 리스트(마스터 항목), streams: UO의 Step(순서대로) → [{ material, rule }] */
@@ -24009,8 +24029,8 @@ function bomRequirementRowsForPm(pmId, site, batches){
     const streams = mbStreamsOfUo(node.id);
     mats.forEach(m => {
       const rule = bomRuleOf(bomRulesOf(node.id), m.id);
-      const req = bomRequirement({ material: m, rule, streams, pfdCount: bomPfdCount(node.id, m.id), site, scaleFactor: mb.scaleFactor, uoName: node.name });
-      const total = req.perBatch == null ? null : bomRound(req.perBatch * nb);
+      const req = bomRequirement({ material: m, rule, streams, pfdCount: bomPfdCount(node.id, m.id), prepBatches: bomPrepBatches(node.id), site, scaleFactor: mb.scaleFactor, uoName: node.name });
+      const total = req.perBatch == null ? null : req.perPrep != null ? bomRound(req.perPrep * Math.ceil(nb / req.prepBatches)) : bomRound(req.perBatch * nb);   // v142: 조제 횟수는 올림
       const cost = typeof m.unitCost === 'number' && total != null ? Math.round(total * m.unitCost) : null;
       rows.push(Object.assign({ node, number: r.number, material: m, rule, total, cost }, req));
     });
@@ -25801,10 +25821,10 @@ function bomExcelSheets(meta, rows, prep){
   const head = [`BOM — ${meta.code || ''} ${meta.name || ''}`.trim(), '', `${meta.site === 'receiving' ? 'Receiving' : 'Sending'} Site · ${meta.batches}배치`, '', `내려받은 시각 ${meta.at || ''}`];
   const unset = rows.filter(r => r.perBatch == null).length;
   const bom = [head, unset ? [`계산하지 못한 줄 ${unset}개(규칙 미설정·값 없음)는 수량·금액 합계에 들어 있지 않습니다.`] : [],
-    ['No.', 'Unit Operation', 'BOM Class', 'Material', 'BOM Type', '소요량 기준', '배치당', 'Unit', `${meta.batches}배치`, '상태', '근거', '경고', 'Unit Cost (KRW)', `Amount ${meta.batches}배치 (KRW)`, 'Vendor']];
-  rows.forEach(r => bom.push([r.number || '', r.node.name, r.material.bomClass || '', r.material.name, r.material.bomType || '',
+    ['No.', 'Unit Operation', 'BOM Class', 'Material', 'BOM Type', '소요량 기준', '배치당', 'Unit', `${meta.batches}배치`, '상태', '근거', '경고', 'Cat. No.', 'Material Code', 'Unit Cost (KRW)', `Amount ${meta.batches}배치 (KRW)`, 'Vendor']];
+  rows.forEach(r => bom.push([r.number || '', r.node.name, r.material.bomClass || '', [r.material.name, r.material.size].filter(Boolean).join(' '), r.material.bomType || '',
     r.unset ? '' : (BOM_BASIS[r.rule.basis] || {}).label || r.rule.basis, r.perBatch == null ? '' : r.perBatch, r.unit || '', r.total == null ? '' : r.total,
-    st(r), r.unset ? '' : r.source, r.warn || '', typeof r.material.unitCost === 'number' ? r.material.unitCost : '', r.cost == null ? '' : r.cost, r.material.vendor || '']));
+    st(r), r.unset ? '' : r.source, r.warn || '', r.material.cat || '', r.material.code || 'TBD', typeof r.material.unitCost === 'number' ? r.material.unitCost : '', r.cost == null ? '' : r.cost, r.material.vendor || '']));
   const byKey = new Map();
   rows.forEach(r => {
     if(r.total == null) return;
@@ -34126,7 +34146,7 @@ function pfdMatLabelLines(item, link, fields){
   if(has('cat')) L.push(pfdIsTbd(item.cat) ? { t:'Cat. No.: TBD', size:8, tbd:true } : { t: val(item.cat), size:8 });
   if(has('spec') && val(item.spec)) L.push({ t: val(item.spec), size:8, wrap:true });
   if(has('code')) L.push({ t: `Material Code: ${pfdIsTbd(item.code) ? 'TBD' : val(item.code)}`, size:8, tbd: pfdIsTbd(item.code) });
-  if(has('qty')) L.push({ t: `${link.qty || 1} ${val(item.unit) || 'EA'}`, size:8, b: has('use') });
+  if(has('qty') && !(MB_UNIT_DIM[item.unit] && MB_UNIT_DIM[item.unit][0] === 'V' && !link.showQty)) L.push({ t: `${link.qty || 1} ${val(item.unit) || 'EA'}`, size:8, b: has('use') });
   if(L.length && link.role === 'backup') L[0].bu = true;
   return L;
 }
@@ -34164,6 +34184,9 @@ function pfdEquipLabelText(item, extra){
   return [cap, name, item.tag || '', extra || ''].filter(x=>String(x).trim()).join('\n');
 }
 
+/* 용액 탱크·백: 양 / Tag / (약호) / 용량 — DSP PFD의 "16000 L · BH-3101 · (B01) · 12kL" */
+function pfdSolutionLabel(sol, tag, capL){ return [`${pfdFmtQty(sol.qty)} ${sol.unit}`, tag || '', sol.abbr ? `(${sol.abbr})` : '', capL > 0 ? (capL >= 1000 ? `${pfdFmtQty(capL / 1000)} kL` : `${pfdFmtQty(capL)} L`) : ''].filter(Boolean).join('\n'); }
+
 /* ---------- 조회 ---------- */
 function pfdMatLabelCfg(pmId){
   const c = (DATA.pfdBoards && DATA.pfdBoards[pmId] && DATA.pfdBoards[pmId].matLabel) || null;
@@ -34182,6 +34205,7 @@ function pfdMatLabelSvg(nodeId, s){
   const M = pfdMatLabelModel(nodeId, s);
   if(!M) return '';
   const { box, lay, align } = M, ax = align === 'left' ? box.x : align === 'right' ? box.x + box.w : box.x + box.w/2, anchor = { left:'start', right:'end', center:'middle' }[align];
+  const frame = s.matLabel.box ? `<rect class="pfd-mat-frame" x="${box.x - 5}" y="${box.y - 3}" width="${box.w + 6}" height="${box.h + 6}"/>` : '';   // v142: 테두리(버퍼 이름표)
   const marks = M.blocks.filter(b=>b.link.check).map(b=>`<rect class="pfd-mat-check" data-mat-check x="${box.x}" y="${box.y + b.y0}" width="${box.w}" height="${b.y1 - b.y0}"/>`).join('');
   const lines = lay.lines.map(l=>{
     const tw = pfdApproxTextWidth(l.t, l.size);
@@ -34190,7 +34214,7 @@ function pfdMatLabelSvg(nodeId, s){
       + `<text class="pfd-mat-line${l.b ? ' b' : ''}${l.tbd && M.tbd ? ' tbd' : ''}" x="${tx}" y="${box.y + l.y}" font-size="${l.size}" text-anchor="${anchor}">${escapeXml(l.t)}</text>`;
   }).join('');
   const unrot = s.rotation ? ` transform="rotate(${-s.rotation} ${s.w/2} ${s.h/2})"` : '';   // 도형을 돌려도 글자는 바로
-  return `<g class="pfd-mat-label" data-mat-label="${s.id}"${unrot}><rect class="pfd-mat-hit" x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}"/>${marks}${lines}</g>`;
+  return `<g class="pfd-mat-label" data-mat-label="${s.id}"${unrot}><rect class="pfd-mat-hit" x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}"/>${frame}${marks}${lines}</g>`;
 }
 /* 내용 범위에 라벨을 넣는다 */
 function pfdMatLabelExtent(nodeId, s){ const M = s.matLabel && pfdMatLabelModel(nodeId, s); return M ? { x0: s.x + M.box.x, y0: s.y + M.box.y, x1: s.x + M.box.x + M.box.w, y1: s.y + M.box.y + M.box.h } : null; }
@@ -34224,6 +34248,7 @@ function pfdSetMatLabel(nodeId, shapeId, patch){
     if(patch.pos){ delete m.dx; delete m.dy; }
     ['dx','dy','w'].forEach(k=>{ if(m[k] != null){ const n = Math.round(Number(m[k])); if(isFinite(n) && (n || k === 'w')) m[k] = k === 'w' ? Math.max(50, Math.min(400, n)) : n; else delete m[k]; } });
     if(!m.align) delete m.align;
+    if(!m.box) delete m.box;
     s.matLabel = m;
   }
   return JSON.stringify(s.matLabel || null) !== before;
@@ -34435,7 +34460,7 @@ function renderPfdMatLabelSection(nodeId, shape){
     </div>`; }).join('')}
     <label class="pfd-insp-check"><input type="checkbox" data-mat-label-on ${m ? 'checked' : ''} ${pcsOn('change','pfdMatLabelOn_h', a)}><span>도면에 라벨 표시</span></label>
     ${m ? `<div class="pfd-edge-opts">${[['bottom','아래'],['top','위'],['left','왼쪽'],['right','오른쪽']].map(([v,l])=>`<div class="pfd-edge-opt ${(m.pos || 'bottom') === v ? 'active' : ''}" data-mat-pos="${v}" ${pcsOn('click','pfdMatPos_h', a.concat([v]))}>${l}</div>`).join('')}</div>
-    <div class="pfd-insp-fmt-row"><span class="pfd-insp-hint">폭</span><input type="number" min="50" max="400" step="5" value="${m.w || 128}" data-mat-w aria-label="라벨 폭" style="width:64px;" ${pcsOn('change','pfdMatW_h', a)}><span class="pfd-insp-hint">끌어서 옮길 수 있습니다</span></div>` : ''}
+    <div class="pfd-insp-fmt-row"><span class="pfd-insp-hint">폭</span><input type="number" min="50" max="400" step="5" value="${m.w || 128}" data-mat-w aria-label="라벨 폭" style="width:64px;" ${pcsOn('change','pfdMatW_h', a)}><label class="pfd-insp-check"><input type="checkbox" data-mat-box ${m.box ? 'checked' : ''} ${pcsOn('change','pfdMatBox_h', a)}><span>테두리</span></label><span class="pfd-insp-hint">끌어서 이동</span></div>` : ''}
     <details class="pfd-mat-cfg"><summary>라벨 양식(이 PCS 전체)</summary>
       <div class="pfd-insp-fmt-row">${Object.entries(PFD_MAT_PRESETS).map(([k, p])=>`<button class="btn btn-sm" data-mat-preset="${k}" ${pcsOn('click','pfdMatPreset_h',[String(pmId), k])}>${escapeXml(p.label)}</button>`).join('')}</div>
       ${PFD_MAT_FIELDS.map(([k,l])=>`<label class="pfd-insp-check"><input type="checkbox" data-mat-field="${k}" ${cfg.fields.includes(k) ? 'checked' : ''} ${pcsOn('change','pfdMatField_h',[String(pmId), k])}><span>${l}</span></label>`).join('')}
@@ -35086,6 +35111,145 @@ function pfdBoardBuildReference(nodeId){
   renderPfdBoardCanvas(); refreshPfdBoardChrome();
 }
 seedReferencePfdDrawings();
+/* ============================================================================
+   40b_pfd_check.js — v142  PFD 전체 점검 · 자재 전체 · 용액 합계
+   장마다 따로 적던 값이 서로 어긋나는 것(docs/PFD_PAINPOINTS.md P2~P6·P8·P9)을 PCS 전체에서 한 번에 찾는다.
+     · pfdDeckModel(pmId): 장·자재·조제량·내용물·설비를 순수 점검이 읽는 모양으로 모은다
+     · pfdDeckCheck(model): 순수 — [{ level:'error'|'warn'|'info', code, msg, nodeId, shapeId }]
+     · 창 하나에 탭 셋: 점검 / 자재 전체(장별 수량, Material Code 바로 입력, Excel) / 용액 합계(조제 장과 쓰는 장)
+   ========================================================================== */
+
+/* ---------- 순수 ---------- */
+/* 용액 하나가 필요한 조제 횟수 — 양이 용량을 넘으면 나눠 조제 */
+function pfdFillsNeeded(vol, cap){ return vol > 0 && cap > 0 ? Math.ceil(vol / cap - 1e-9) : null; }
+function pfdDeckCheck(M){
+  const out = [], add = (level, code, msg, p, shapeId)=>out.push({ level, code, msg, nodeId: p ? p.nodeId : null, page: p ? p.label : '', shapeId: shapeId || null });
+  const mats = M.materials || {};
+  // 1) Material Code 미정 — 자재마다 한 줄
+  Object.values(mats).filter(m=>m.tbd).forEach(m=>add('warn', 'tbd', `Material Code 미정: ${m.label} — ${m.pages.length}개 장에서 씀`, null));
+  // 2) 같은 품번인데 자재 항목이 둘 이상 / 같은 이름·규격인데 품번이 다름
+  const byCat = {}, byName = {};
+  Object.values(mats).forEach(m=>{ if(m.cat) (byCat[m.cat.toLowerCase()] = byCat[m.cat.toLowerCase()] || []).push(m); const k = `${m.vendor}|${m.label}`.toLowerCase(); (byName[k] = byName[k] || []).push(m); });
+  Object.values(byCat).filter(a=>a.length > 1).forEach(a=>add('error', 'dup-cat', `Cat. No. ${a[0].cat}가 자재 ${a.length}개에 있습니다: ${a.map(m=>m.label).join(' / ')}`, null));
+  Object.values(byName).filter(a=>a.length > 1).forEach(a=>add('warn', 'dup-name', `이름·규격이 같은 자재의 품번이 다릅니다: ${a[0].label} — ${a.map(m=>m.cat || 'TBD').join(' / ')}`, null));
+  // 3) 장마다
+  const codes = {};
+  (M.pages || []).forEach(p=>{
+    if(p.code){ if(codes[p.code]) add('error', 'dup-code', `장 코드 ${p.code}가 두 장에 있습니다(${codes[p.code]}, ${p.title})`, p); else codes[p.code] = p.title; }
+    (p.checks || []).forEach(c=>add('warn', 'flag', `확인 필요: ${c.label}`, p, c.shapeId));
+    if(p.prep) p.prep.issues.forEach(x=>add('warn', 'prep', `조제량 표 — ${x}`, p));
+    (p.contents || []).forEach(c=>{
+      if(c.missing) add('error', 'content-missing', `${c.shape}의 내용물 ${c.code}${c.col ? ` for ${c.col}` : ''}를 찾을 수 없습니다`, p, c.shapeId);
+      if(c.value > 0 && c.cap > 0 && c.value > c.cap) add('error', 'over', `${c.shape}: ${pfdFmtQty(c.value)} ${c.unit}가 공칭 용량 ${pfdFmtQty(c.cap)} L를 넘습니다`, p, c.shapeId);
+    });
+    (p.solutions || []).forEach(s=>{ const n = pfdFillsNeeded(s.qty, s.cap); if(n > 1) add('warn', 'split', `${s.tank}: ${s.label} ${pfdFmtQty(s.qty)} L > ${pfdFmtQty(s.cap)} L — ${n}회 나눠 조제가 필요합니다`, p, s.shapeId); });
+    if(p.unlinked) add('info', 'unlinked', `자재를 붙이지 않은 부품 ${p.unlinked}개 — BOM에 잡히지 않습니다`, p, p.unlinkedId);
+    if(p.loose) add('info', 'loose', `이어지지 않은 부품 ${p.loose}개`, p, p.looseId);
+  });
+  // 4) 조제 장에서 담은 개수 ↔ 쓰는 장에서 쓰는 개수 × Batch/Prep
+  (M.pages || []).filter(p=>p.prep && p.code).forEach(p=>p.prep.cols.forEach(c=>{
+    if(!(c.count > 0)) return;
+    const uses = (M.pages || []).filter(q=>q.nodeId !== p.nodeId).flatMap(q=>(q.contents || []).filter(x=>!x.missing && x.code === p.code && !x.what && (x.col || '') === (p.prep.cols.length > 1 ? c.name : '')).map(x=>({ q, n:x.count })));
+    if(!uses.length) return;
+    const n = uses.reduce((a, u)=>a + u.n, 0) * p.prep.batches;
+    if(n !== c.count) add('warn', 'count', `${p.code}${c.name ? ` for ${c.name}` : ''}: ${c.count}개 담았는데 쓰는 장은 ${uses.map(u=>u.q.code || u.q.title).join(', ')}에서 배치당 ${n / p.prep.batches}개 × Batch/Prep ${p.prep.batches} = ${n}개입니다`, p);
+  }));
+  const rank = { error:0, warn:1, info:2 };
+  return out.map((x, i)=>[x, i]).sort((a, b)=>rank[a[0].level] - rank[b[0].level] || a[1] - b[1]).map(x=>x[0]);
+}
+
+/* ---------- 모으기 ---------- */
+const PFD_PART_CATS = ['transfer','filter','bag'];
+function pfdDeckModel(pmId){
+  const materials = {}, pages = getProcessNodes(pmId).map(n=>{
+    const title = n.slideTitle || n.name || '', code = pfdPageCode(title), p = { nodeId:n.id, title, code, label: code || n.name, checks:[], contents:[], solutions:[] };
+    const shapes = (DATA.pfdShapes[n.id] || []).filter(s=>!s.hidden), links = DATA.pfdLinks[n.id] || [], sById = new Map(shapes.map(s=>[s.id, s])), prep = pfdPrepOf(n.id);
+    if(prep) p.prep = pfdPrepCalc(prep);
+    pfdPageMaterials(n.id).forEach(({ link, item })=>{
+      const m = materials[item.id] = materials[item.id] || { id:item.id, item, label:[item.name, item.size].filter(Boolean).join(' '), vendor:item.vendor || '', cat: pfdIsTbd(item.cat) ? '' : String(item.cat).trim(), tbd: item.bomType === 'Consumables' && pfdIsTbd(item.code), pages:[], qty:{}, backup:{} };
+      if(!m.pages.includes(p.label)) m.pages.push(p.label);
+      const bag = link.role === 'backup' ? m.backup : m.qty; bag[n.id] = (bag[n.id] || 0) + (Number(link.qty) || 1);
+      if(link.check) p.checks.push({ label:m.label, shapeId: sById.has(link.shapeId) ? link.shapeId : null });
+    });
+    const capOf = sid=>{ const l = links.find(x=>x.shapeId === sid && x.listType === 'equipment'), it = l && getMasterItem('equipment', l.masterItemId); return it ? Number(it.capacityL) || 0 : 0; };
+    shapes.forEach(s=>{
+      if(s.prepRef){ const c = pfdContentOf(n.id, s); p.contents.push({ shapeId:s.id, shape: pfdShapeDisplayLabel(n.id, s).split('\n').slice(0, 3).join(' '), code:s.prepRef.code, col:s.prepRef.col || '', what:s.prepRef.what || '', missing: !!(c.missing || (s.prepRef.col && !c.page.calc.cols.some(x=>x.name === s.prepRef.col))), value: c.value || 0, unit: c.page ? c.page.calc.unit : 'kg', cap: capOf(s.id), count: s.multi > 1 ? s.multi : 1 }); }
+      const sol = pfdSolutionOf(n.id, s); if(sol) p.solutions.push(Object.assign({ shapeId:s.id }, sol));
+    });
+    const linked = new Set(links.map(l=>l.shapeId)), wired = new Set((DATA.pfdEdges[n.id] || []).flatMap(e=>[e.from, e.to])), parts = shapes.filter(s=>{ const t = getShapeTemplate(s.templateId); return t && PFD_PART_CATS.includes(t.category) && !s.attachTo; });
+    const un = parts.filter(s=>!linked.has(s.id)), lo = wired.size ? parts.filter(s=>!wired.has(s.id)) : [];
+    p.unlinked = un.length; p.unlinkedId = un.length ? un[0].id : null; p.loose = lo.length; p.looseId = lo.length ? lo[0].id : null;
+    return p;
+  });
+  return { pages, materials };
+}
+/* 탱크·백에 담은 용액(부피 단위 자재) → { label, qty, cap, tank, id } */
+function pfdSolutionOf(nodeId, s){
+  const ls = (DATA.pfdLinks[nodeId] || []).filter(l=>l.shapeId === s.id), ml = ls.map(l=>({ l, it: l.listType === 'material' && getMasterItem('material', l.masterItemId) })).find(x=>x.it && MB_UNIT_DIM[x.it.unit] && MB_UNIT_DIM[x.it.unit][0] === 'V');
+  if(!ml) return null;
+  const el = ls.find(l=>l.listType === 'equipment'), eq = el && getMasterItem('equipment', el.masterItemId);
+  return { id: ml.it.id, label: [ml.it.abbr, ml.it.name].filter(Boolean).join(' '), abbr: ml.it.abbr || '', qty: Number(ml.l.qty) || 0, unit: ml.it.unit, cap: eq ? Number(eq.capacityL) || 0 : 0, tank: eq ? eq.tag || eq.name : (getShapeTemplate(s.templateId) || {}).label || '용기' };
+}
+/* 용액별 합계: [{ id, label, total, unit, uses:[{ nodeId, page, qty, tank }] }] */
+function pfdSolutionTotals(M){
+  const by = new Map();
+  M.pages.forEach(p=>p.solutions.forEach(s=>{ const e = by.get(s.id) || { id:s.id, label:s.label, unit:s.unit, total:0, uses:[] }; e.total += s.qty; e.uses.push({ nodeId:p.nodeId, page:p.label, qty:s.qty, tank:s.tank, cap:s.cap }); by.set(s.id, e); }));
+  return [...by.values()].sort((a, b)=>a.label.localeCompare(b.label));
+}
+/* 자재 전체 표(순수에 가깝게) — 2차원 배열: Excel·화면 공용 */
+function pfdMaterialMatrix(M){
+  const pages = M.pages.filter(p=>Object.values(M.materials).some(m=>m.qty[p.nodeId] || m.backup[p.nodeId]));
+  const rows = Object.values(M.materials).sort((a, b)=>String(a.item.bomClass || '').localeCompare(String(b.item.bomClass || '')) || a.label.localeCompare(b.label)).map(m=>{
+    const q = pages.map(p=>m.qty[p.nodeId] || 0), b = pages.map(p=>m.backup[p.nodeId] || 0);
+    return { m, q, b, total: q.reduce((x, y)=>x + y, 0), bTotal: b.reduce((x, y)=>x + y, 0) };
+  });
+  return { pages, rows };
+}
+function pfdMaterialSheet(M, title){
+  const T = pfdMaterialMatrix(M);
+  return [[title], [], ['BOM Class','자재','규격','Vendor','Cat. No.','Material Code','Unit'].concat(T.pages.map(p=>p.label), ['합계','B/U 합계'])]
+    .concat(T.rows.map(r=>[r.m.item.bomClass || '', r.m.item.name, r.m.item.size || '', r.m.item.vendor || '', r.m.item.cat || 'TBD', pfdIsTbd(r.m.item.code) ? 'TBD' : r.m.item.code, r.m.item.unit || 'EA'].concat(r.q.map((v, i)=>v || r.b[i] ? (r.b[i] ? `${v || ''}${v ? ' + ' : ''}B/U ${r.b[i]}` : v) : ''), [r.total || '', r.bTotal || ''])));
+}
+
+/* ---------- 창 ---------- */
+let pfdCheckUi = null;   // { pmId, tab }
+function pfdOpenCheck(pmId, tab){ pfdCheckUi = { pmId: pmId || pfdBoardState.pmId, tab: tab || 'check' }; renderPfdCheck(); }
+function pfdCloseCheck(){ pfdCheckUi = null; const l = document.getElementById('pfdCheckLayer'); if(l) l.remove(); renderPfdBoardCanvas(); refreshPfdBoardChrome(); }
+function renderPfdCheck(){
+  if(!pfdCheckUi) return;
+  let layer = document.getElementById('pfdCheckLayer');
+  if(!layer){ layer = document.createElement('div'); layer.id = 'pfdCheckLayer'; layer.className = 'modal-overlay pfd-smp-overlay'; document.body.appendChild(layer); }
+  const M = pfdDeckModel(pfdCheckUi.pmId), tab = pfdCheckUi.tab, scroll = (layer.querySelector('.pfd-check-body') || {}).scrollTop || 0;
+  const items = pfdDeckCheck(M), nErr = items.filter(i=>i.level !== 'info').length;
+  let body = '';
+  if(tab === 'check') body = items.length ? `<div class="pfd-check-list">${items.map(i=>`<div class="pfd-check-row ${i.level}" data-check="${escapeXmlAttr(i.code)}"><span class="pfd-check-lv">${{ error:'오류', warn:'확인', info:'참고' }[i.level]}</span><span class="pfd-check-page">${escapeXml(i.page)}</span><span class="pfd-check-msg">${escapeXml(i.msg)}</span>${i.nodeId ? `<button class="btn btn-sm" ${pcsOn('click','pfdCheckGo_h',[i.nodeId, i.shapeId])}>그 장으로</button>` : i.code === 'tbd' ? `<button class="btn btn-sm" ${pcsOn('click','pfdCheckTab_h',['mats'])}>코드 적기</button>` : ''}</div>`).join('')}</div>` : '<div class="pfd-lib-empty">어긋난 곳이 없습니다.</div>';
+  else if(tab === 'mats'){
+    const T = pfdMaterialMatrix(M);
+    body = T.rows.length ? `<table class="data-table pfd-check-mats"><thead><tr><th>자재</th><th>Vendor</th><th>Cat. No.</th><th>Material Code</th>${T.pages.map(p=>`<th title="${escapeXmlAttr(p.title)}">${escapeXml(p.label.length > 12 ? p.label.slice(0, 11) + '…' : p.label)}</th>`).join('')}<th>합계</th></tr></thead><tbody>${T.rows.map(r=>`<tr data-mat-row="${r.m.id}"><td><b>${escapeXml(r.m.label)}</b><div class="mb-uo-sub">${escapeXml(r.m.item.bomClass || '')}</div></td><td>${escapeXml(r.m.item.vendor || '-')}</td><td class="mono">${escapeXml(r.m.item.cat || 'TBD')}</td><td><input class="pfd-prep-in ${pfdIsTbd(r.m.item.code) ? 'tbd' : ''}" style="width:104px;" placeholder="TBD" value="${escapeXmlAttr(pfdIsTbd(r.m.item.code) ? '' : r.m.item.code)}" data-code-in="${r.m.id}" aria-label="${escapeXmlAttr(r.m.label)} Material Code" ${pcsOn('change','pfdCheckCode_h',[r.m.id])}></td>${r.q.map((v, i)=>`<td class="mono">${v || ''}${r.b[i] ? `<span class="pfd-check-bu">B/U ${r.b[i]}</span>` : ''}</td>`).join('')}<td class="mono"><b>${r.total || ''}</b>${r.bTotal ? `<span class="pfd-check-bu">B/U ${r.bTotal}</span>` : ''} ${escapeXml(r.m.item.unit || 'EA')}</td></tr>`).join('')}</tbody></table>` : '<div class="pfd-lib-empty">도면에 붙인 자재가 없습니다.</div>';
+  } else {
+    const S = pfdSolutionTotals(M), preps = pfdPrepPages(pfdCheckUi.pmId);
+    body = `<h3 class="pfd-check-h">여러 장에서 나눠 쓰는 용액</h3>${S.length ? `<table class="data-table"><thead><tr><th>용액</th><th>쓰는 곳</th><th>합계(배치당)</th></tr></thead><tbody>${S.map(s=>`<tr data-sol="${s.id}"><td><b>${escapeXml(s.label)}</b></td><td>${s.uses.map(u=>`<button class="pfd-check-use" ${pcsOn('click','pfdCheckGo_h',[u.nodeId, null])}>${escapeXml(u.page)} · ${escapeXml(u.tank)} ${pfdFmtQty(u.qty)}</button>`).join(' ')}</td><td class="mono"><b>${pfdFmtQty(s.total)} ${escapeXml(s.unit)}</b></td></tr>`).join('')}</tbody></table>` : '<p class="pfd-insp-hint">부피 단위(L) 자재를 탱크·백에 붙이면 여기에 합계가 나옵니다.</p>'}
+      <h3 class="pfd-check-h">조제 장</h3>${preps.length ? `<table class="data-table"><thead><tr><th>장</th><th>사용처별 담는 양</th><th>Batch/Prep</th><th>조제 전체</th></tr></thead><tbody>${preps.map(p=>`<tr><td><b>${escapeXml(p.title)}</b></td><td>${p.calc.cols.map(c=>escapeXml(`${c.name ? c.name + ': ' : ''}${c.filled != null ? pfdFmtQty(c.filled) + ' × ' + (c.count || '?') : pfdFmtQty(c.required) || '-'} ${p.calc.unit}`)).join('<br>')}</td><td class="mono">${p.calc.batches}</td><td class="mono"><b>${pfdFmtQty(p.calc.total)} ${escapeXml(p.calc.unit)}</b></td></tr>`).join('')}</tbody></table>` : '<p class="pfd-insp-hint">조제량 표를 넣은 장이 없습니다.</p>'}`;
+  }
+  layer.innerHTML = `<div class="pfd-smp-win" role="dialog" aria-modal="true" aria-label="PFD 점검">
+    <div class="pfd-smp-head"><b>PFD 점검·자재</b>${[['check',`점검 ${nErr}`],['mats',`자재 전체 ${Object.keys(M.materials).length}`],['sol','용액 합계']].map(([k, l])=>`<button class="btn btn-sm ${tab === k ? 'btn-primary' : ''}" data-check-tab="${k}" ${pcsOn('click','pfdCheckTab_h',[k])}>${escapeXml(l)}</button>`).join('')}<span style="flex:1"></span>${tab === 'mats' ? `<button class="btn btn-sm" data-mats-excel ${pcsOn('click','pfdMaterialExcel',[pfdCheckUi.pmId])}>${icon('download')} Excel</button>` : ''}<button class="btn btn-sm" ${pcsOn('click','pfdCheckBom_h',[pfdCheckUi.pmId])}>BOM Report</button><button class="btn btn-sm btn-primary" data-check-close data-on-click="pfdCloseCheck">닫기</button></div>
+    <div class="pfd-check-body">${body}</div></div>`;
+  const b = layer.querySelector('.pfd-check-body'); if(b) b.scrollTop = scroll;
+}
+async function pfdMaterialExcel(pmId){
+  const XLSX = await mbEnsureXlsx();
+  if(!XLSX){ uiAlert('Excel 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인하세요.', { title:'자재 Excel' }); return; }
+  const pm = DATA.processMaps.find(m=>m.id === pmId) || {}, wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(pfdMaterialSheet(pfdDeckModel(pmId), `PFD 자재 — ${pm.code || ''} ${pm.name || ''}`)), 'PFD 자재');
+  XLSX.writeFile(wb, `PFD_자재_${(pm.code || pmId).replace(/[^\w가-힣.-]+/g, '_')}.xlsx`);
+  logAudit('PFD', '자재 Excel 내보내기', pmId);
+}
+function pfdCheckGo(nodeId, shapeId){
+  pfdCheckUi = null; const l = document.getElementById('pfdCheckLayer'); if(l) l.remove();
+  if(pfdBoardState.focusNodeId) goTo('pfd', { nodeId, nodeName:(uoNode(nodeId) || {}).name }, { replace:true }); else pfdBoardFocusSlide(nodeId);
+  if(shapeId){ pfdSelectedNodeId = nodeId; pfdSelectedShapeId = shapeId; if(pfdMultiSelected) pfdMultiSelected.clear(); }
+  renderPfdBoardCanvas(); refreshPfdBoardChrome();
+}
 /* ============================================================================
    40_pfd_validation.js — v99  Mass Balance 흐름 검증 · 분기 비율 검증 · Mass Balance store
      · mbValidateStreams(streams, pfx) — 순수: 단계별 투입·회수·손실, 단계 사이 물질 보존
@@ -36623,7 +36787,7 @@ function pcsSanitizeHtml(html){
    tests/unit/csp.test.cjs가 소스에 인라인 핸들러가 남아 있지 않은지, 쓰인 이름이 모두 등록돼 있는지 검사한다.
    ========================================================================== */
 const PCS_CALLABLE = new Set([
-  'pfdEditSlideSubtitle', 'pfdMatPanelKind', 'pfdMatLinkToSelected', 'pfdMatNewUi', 'pfdMatEditUi', 'pfdAutoTableAddUi', 'pfdOpenSampling', 'pfdCloseSampling', 'pfdPrintDeck',
+  'pfdEditSlideSubtitle', 'pfdMatPanelKind', 'pfdMatLinkToSelected', 'pfdMatNewUi', 'pfdMatEditUi', 'pfdAutoTableAddUi', 'pfdOpenSampling', 'pfdCloseSampling', 'pfdPrintDeck', 'pfdOpenCheck', 'pfdCloseCheck', 'pfdMaterialExcel',
   'dashboardOpenItem',
   'globalSearchOpen',
   'globalSearchSetQuery',
@@ -37054,6 +37218,7 @@ const PCS_HANDLERS = {
   pfdMatLabelOn_h(event, a){ pfdSetMatLabel(a[0], a[1], this.checked ? {} : null); renderPfdBoardCanvas(); refreshPfdBoardRightPanel(); },
   pfdMatPos_h(event, a){ pfdSetMatLabel(a[0], a[1], { pos: a[2] }); renderPfdBoardCanvas(); refreshPfdBoardRightPanel(); },
   pfdMatW_h(event, a){ pfdSetMatLabel(a[0], a[1], { w: this.value }); renderPfdBoardCanvas(); refreshPfdBoardRightPanel(); },
+  pfdMatBox_h(event, a){ pfdSetMatLabel(a[0], a[1], { box: this.checked }); renderPfdBoardCanvas(); refreshPfdBoardRightPanel(); },
   pfdMatPreset_h(event, a){ const p = PFD_MAT_PRESETS[a[1]]; pfdBoardDesignCommit('자재 라벨 양식', p.label, ()=>pfdSetMatLabelCfg(a[0], { fields: p.fields.slice(), align: p.align })); refreshPfdBoardRightPanel(); },
   pfdMatField_h(event, a){ const cur = pfdMatLabelCfg(a[0]).fields, on = this.checked; pfdBoardDesignCommit('자재 라벨 양식', a[1], ()=>pfdSetMatLabelCfg(a[0], { fields: on ? cur.concat([a[1]]) : cur.filter(k=>k !== a[1]) })); refreshPfdBoardRightPanel(); },
   pfdMatTbd_h(event, a){ const on = this.checked; pfdBoardDesignCommit('자재 라벨 양식', 'TBD 표시', ()=>pfdSetMatLabelCfg(a[0], { tbd: on })); },
@@ -37071,6 +37236,11 @@ const PCS_HANDLERS = {
   pfdSmpRetain_h(event, a){ pfdSmpField(a[0], `tests.${a[1]}.retain`, this.checked); },
   pfdSmpPlan_h(event, a){ const on = this.checked; pfdSmpEdit(g=>{ const x = g[a[0]]; x.planIds = (x.planIds || []).filter(i=>i !== a[1]).concat(on ? [a[1]] : []); }); },
   pfdSmpOp_h(event, a){ pfdSmpOp(a[0], a[1], a[2]); },
+  /* v142 PFD 점검 */
+  pfdCheckTab_h(event, a){ pfdCheckUi.tab = a[0]; renderPfdCheck(); },
+  pfdCheckGo_h(event, a){ pfdCheckGo(a[0], a[1]); },
+  pfdCheckCode_h(event, a){ if(pfdKeepFocusBusy) return; pfdMatUpdate(a[0], { code: this.value }); pfdRerenderKeepFocus('data-code-in', renderPfdCheck); },
+  pfdCheckBom_h(event, a){ pfdCloseCheck(); openBomReport(a[0]); },
   masterMulti_h(event, a){ toggleMasterEditorMulti(a[0], a[1], this.checked); },
   /* v138 PFD: 채움 높이·같은 것 개수·16:9 틀 */
   pfdBoardSetFill(event, a){ pfdSetFillPct(a[0], a[1], this.value); renderPfdBoardCanvas(); refreshPfdBoardRightPanel(); },
