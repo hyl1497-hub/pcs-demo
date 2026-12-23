@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="pcs-api-base" content="">
 <meta name="pcs-firebase" content="{&quot;apiKey&quot;:&quot;AIzaSyASB4CKv15IwJUp8pIVKXFtOYwKlY7y1es&quot;,&quot;databaseURL&quot;:&quot;https://pcs-demo-18101-default-rtdb.asia-southeast1.firebasedatabase.app&quot;}">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-TNYf4GpXMtZMfD/v5nwdAVEcHIQBy1eLEddvrNT0hIg=' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-b1ajacJ++u+qq+L4ZBF1Ixr0ItjGLn3jmWYhqZhK3A8=' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>PCS Platform · Process Control System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -2197,6 +2197,9 @@ textarea.ui-dialog-input{resize:vertical; min-height:72px;}
 .pfd-sf-title{font-size:24px; font-weight:800; fill:#111; font-family:Pretendard, 'Malgun Gothic', Arial, sans-serif;}
 .pfd-sf-logo{font-size:16px; font-weight:800; fill:#D7001A; letter-spacing:.5px; font-family:Pretendard, Arial, sans-serif;}
 .pfd-sf-foot{font-size:9px; fill:#8A8A8A; font-family:Pretendard, Arial, sans-serif;}
+.pfd-sf-sub{font-size:17px; font-weight:400; fill:#5A0F1C; font-family:Pretendard, 'Malgun Gothic', Arial, sans-serif;}
+.pfd-sf-dsp{fill:#5A0F1C; font-size:20px;}
+.pfd-multi{font-weight:500; fill:#111; font-family:Pretendard, 'Malgun Gothic', Arial, sans-serif; pointer-events:none;}
 .pfd-sf-page{font-size:11px; fill:#8A8A8A; font-family:Pretendard, Arial, sans-serif;}
 .pfd-label-halo{paint-order:stroke; stroke:#FFFFFF; stroke-width:3.2px; stroke-linejoin:round;}
 /* v98: 표 모서리 크기 핸들 */
@@ -5492,14 +5495,23 @@ function render(){
 /* -------- DASHBOARD -------- */
 /* ============================================================================
    05b_release_notes.js — v111  앱 버전과 "이번 버전에서 바뀐 점"
-   · PCS_APP_VERSION은 build.sh가 빌드 번호로 바꿔 넣는다(v137 자리).
+   · PCS_APP_VERSION은 build.sh가 빌드 번호로 바꿔 넣는다(v138 자리).
    · PCS_RELEASE_NOTES 맨 앞 항목은 항상 이번 빌드 버전이어야 한다(tests/unit/release-notes.test.cjs가 검사).
      버전을 올릴 때 여기 맨 앞에 한 항목을 넣는다. 테스트하는 사람이 무엇을 눌러 보면 되는지(try)를 같이 쓴다.
    · 오른쪽 위 사용자 메뉴 → "버전 vN · 바뀐 점" 으로 열고, 새 버전으로 처음 열면 알림을 한 번 띄운다.
    ========================================================================== */
-var PCS_APP_VERSION = 'v137';
+var PCS_APP_VERSION = 'v138';
 
 const PCS_RELEASE_NOTES = [
+  { version: 'v138', date: '2026-12-23', title: 'PFD 그림 수준 — 실전 심볼 50종, 튜빙·SUS 배관, 채움 높이, 16:9 발표 틀',
+    items: [
+      '새 심볼 50종: MP/MH Vessel, 버퍼 홀드·풀·이동식 용기, 재킷 바이오리액터, 2D/3D 백, 카트리지·캡슐·스테인리스 하우징 필터, 크로마토 스키드·컬럼, 뎁스·VF·UFDF, 매니폴드, 커넥터·리듀서·클램프·SIP 밸브, 트랜스퍼 패널 등. 각 분류의 맨 앞에 나옵니다.',
+      '선 종류에 "튜빙"(굵은 베이지 관), "SUS 배관"(굵은 회색 관), "공정 흐름(빨강)"을 더했습니다. 색을 준 선은 화살촉도 같은 색입니다.',
+      '속성 패널에서 용기·백의 채움 높이(%)와 같은 것 개수(X 3)를 정합니다.',
+      '슬라이드 메뉴(빈 곳 우클릭)에 16:9 발표 틀 두 가지와 부제가 있습니다. 도면 틀·배경 변경도 이제 실행취소됩니다.',
+      'PCS Report의 "설비 사양 요약"·"용도별 부피" 표는 기본에서 뺐습니다. 우리 설비 정보는 PFD 도면 안의 표로 옮깁니다(v140).',
+    ],
+    try: ['PFD 편집 → 도형 → 용기·탱크', '연결선 선택 → 선 종류 → 튜빙'] },
   { version: 'v137', date: '2026-12-22', title: 'PCS Report "용도별 부피" 표 — Mass Balance·BOM에서 자동',
     items: [
       'PCS Report UO 섹션에 "용도별 부피" 표: Step 투입·회수(회수 용기와 충진율), 추가 투입(연결된 BOM Material), 곁가지 산출, BOM 규칙으로만 계산되는 버퍼(준비 여유 포함)를 Sending/Receiving으로. 참고 PFD 한켠의 "Use | Volume" 표를 손으로 적지 않아도 됩니다.',
@@ -7327,7 +7339,7 @@ function renderPcsReport(){
           ${srcEditable ? `<div style="margin:4px 0 10px;">${editableTextarea(ns.node.description,'node',ns.node.id,'description',srcEditable)}</div>` : ''}
           ${pmReportNodeInfoHtml(ns.node, srcEditable)}
           <div class="pcs-uo-row"><span class="pcs-uo-label">Work Instruction</span><span class="badge ${WI_STATUS_BADGE[ns.wi ? wiStatusOf(ns.node.id) : '']||'badge-gray'}"><span class="badge-dot"></span>${ns.wiStatus}</span></div>
-          ${(() => { const M = pcsReportTableModels(ns); return (ns.eq.length ? rptTableHtml(pm, M.equip, `Equipment (${ns.eq.length})`) : '') + (ns.mat.length ? rptTableHtml(pm, M.mat, `Material (${ns.mat.length})`) : '') + (ns.param.length ? rptTableHtml(pm, M.param, `Parameter (${ns.param.length})`) : '') + (() => { const U = pcsReportUseModel(ns); return U.rows.length ? rptTableHtml(pm, U, '용도별 부피 — Mass Balance·BOM에서 자동') : ''; })(); })()}
+          ${(() => { const M = pcsReportTableModels(ns); return (ns.eq.length ? rptTableHtml(pm, M.equip, `Equipment (${ns.eq.length})`) : '') + (ns.mat.length ? rptTableHtml(pm, M.mat, `Material (${ns.mat.length})`) : '') + (ns.param.length ? rptTableHtml(pm, M.param, `Parameter (${ns.param.length})`) : '') + (() => { const U = pcsReportUseModel(ns); return U.rows.length && rptEditsOf(pm).autoSpec ? rptTableHtml(pm, U, '용도별 부피 — Mass Balance·BOM에서 자동') : ''; })(); })()}
           ${ns.wi && ns.wi.defaultSignatureFlow && ns.wi.defaultSignatureFlow.length ? `
             <div class="pcs-uo-row" style="margin-top:8px;"><span class="pcs-uo-label">서명 흐름</span><span style="font-size:11.5px; color:var(--ink-700);">
               ${ns.wi.defaultSignatureFlow.map(f=>`${(SIGNATURE_ROLES.find(r=>r.id===f.signRole)||{}).label||f.signRole}(${f.permLevel})`).join(' → ')}
@@ -7335,7 +7347,7 @@ function renderPcsReport(){
           ${rptNotesHtml(pm, 'uo:' + ns.node.id)}
         </div>
       `).join('')}
-      ${eqSpecReportHtml(nodeSections)}
+      ${rptEditsOf(pm).autoSpec ? eqSpecReportHtml(nodeSections) : ''}
       ${rptAfterSection(pm, 5)}
 
       <h3 class="pcs-report-h3">6. CRITICAL PROCESS PARAMETERS</h3>
@@ -10717,6 +10729,15 @@ function clientSpecSet(productId, itemType, itemId, field, text){
   validateData(DATA); return true;
 }
 /* [store] 주석 — anchor: 'sec:1'~'sec:8', 'uo:<nodeId>', 'end' */
+/* v138 [store]: 설비 사양 요약·용도별 부피 표를 보고서에 실을지(기본: 싣지 않음 — PFD 도면 안의 표로 옮김) */
+function rptSetAutoSpec(pmId, on){
+  const pm = rptGuard(pmId); if(!pm) return false;
+  const e = rptEnsure(pm);
+  if(!!e.autoSpec === !!on) return false;
+  if(on) e.autoSpec = true; else delete e.autoSpec;
+  logAudit('Report', '설비 사양·용도별 부피 표', `${pm.code} · ${on ? '싣기' : '빼기'}`, null, null, { pmId });
+  validateData(DATA); return true;
+}
 function rptAddNote(pmId, anchor, text){
   const pm = rptGuard(pmId); if(!pm) return null;
   const t = String(text || '').trim();
@@ -10849,6 +10870,7 @@ function renderReportToolbar(pmId, editable){
       <button class="btn btn-sm" data-client-tpl-upload data-on-click="clientTplPick" data-a-click="${pcsArgs([pmId])}">${icon('upload')} 올리기</button>
       <input type="file" id="clientTplInput_${escapeXmlAttr(pmId)}" accept=".xlsx,.xls,.xlsm" hidden data-on-change="clientTplFile_h" data-a-change="${pcsArgs([pmId])}">
       <div class="report-toolbar-sep"></div>
+      <label class="rpt-bar-hint" title="PFD 도면에 넣는 것이 기본입니다. 보고서에도 필요할 때만 켜세요"><input type="checkbox" data-rpt-autospec ${rptEditsOf(pm).autoSpec ? 'checked' : ''} data-on-change="rptAutoSpec_h" data-a-change="${pcsArgs([pmId])}"> 설비 사양·용도별 부피 표 싣기</label>
       <button class="btn btn-sm" data-rpt-add-section data-on-click="rptSectionAddUi" data-a-click="${pcsArgs([pmId])}">§+ 새 섹션</button>
       <div class="report-toolbar-sep"></div>
       <span class="rpt-bar-hint">서식(새 섹션 본문):</span>
@@ -15899,6 +15921,7 @@ function renderPfdBoardInspector(nodeId, shapeId){
 
       ${renderPfdShapeKindSection(shape)}
       ${renderPfdLiquidSection(nodeId, shape, tpl)}
+      ${renderPfdLevelSection(nodeId, shape, tpl)}
       ${tpl && tpl.symbol ? '' : `<div class="pfd-insp-sec">
         <div class="pfd-insp-sec-label">배경색</div>
         <div class="pfd-insp-color-row">
@@ -16699,8 +16722,10 @@ function renderPfdEdgeWrap(nodeId, e, isActive, ctx){
     const d = (geo.poly && ctx.jumpsOn && ctx.drawnSegs.length) ? pfdPolyJumpPath(geo.pts, ctx.drawnSegs) : geo.d;
     if(geo.poly) for(let k=1;k<geo.pts.length;k++) ctx.drawnSegs.push([geo.pts[k-1], geo.pts[k]]);
     const arrow = e.arrow||'end';
-    const me = (arrow==='end'||arrow==='both')?'url(#pfdArrowB)':'';
-    const ms = (arrow==='start'||arrow==='both')?'url(#pfdArrowStartB)':'';
+    const _lookC = pfdEdgeLook(e, pfdTheme()).color;   // v138: 색을 준 선은 화살촉도 같은 색으로
+    const _mk = _lookC && /^#[0-9a-fA-F]{3,8}$/.test(_lookC) && arrow !== 'none' ? pfdEdgeMarkerDefs(e.id, _lookC) : null;
+    const me = (arrow==='end'||arrow==='both')?`url(#${_mk ? _mk.end : 'pfdArrowB'})`:'';
+    const ms = (arrow==='start'||arrow==='both')?`url(#${_mk ? _mk.start : 'pfdArrowStartB'})`:'';
     const mid = pfdPointAtFraction(geo.pts, 0.5);
     /* v68-2: 연결선 연동 뱃지 — 죽은 개별 캔버스에만 있던 표시를 보드 엔진으로 이식.
        공용 순수 함수(pfdEdgeBadgeSvg)를 쓰므로 두 렌더러가 갈라지지 않는다.
@@ -16731,13 +16756,14 @@ function renderPfdEdgeWrap(nodeId, e, isActive, ctx){
     const _ew = look.width;
     const _estyleParts = [];
     if(isFinite(_ew) && _ew > 0 && _ew !== 1.6) _estyleParts.push(`stroke-width:${_ew}`);
-    if(e.color && /^#[0-9a-fA-F]{3,8}$/.test(e.color)) _estyleParts.push(`stroke:${e.color}`);
+    if(look.color && /^#[0-9a-fA-F]{3,8}$/.test(look.color)) _estyleParts.push(`stroke:${look.color}`);
     else if(pfdTheme().id !== 'lotte') _estyleParts.push(`stroke:${pfdTheme().edge}`);   // v93: 테마 선색
+    if(look.pipe) _estyleParts.push('stroke-linecap:round;stroke-linejoin:round');
     if(look.hatch) _estyleParts.push('stroke-opacity:0');   // 이송 라인은 빗금 띠가 대신 그린다
     const _estyle = _estyleParts.length ? ` style="${_estyleParts.join(';')}"` : '';
     const _ecolor = e.color && /^#[0-9a-fA-F]{3,8}$/.test(e.color) ? ` style="stroke:${e.color}"` : '';
     const _ehit = _ew ? Math.max(14, _ew+12) : 14;
-    return `<g class="pfd-edge-wrap" data-edge-wrap="${e.id}"><g class="pfd-edge-g${dragDim}" data-edge-id="${e.id}">
+    return `<g class="pfd-edge-wrap" data-edge-wrap="${e.id}">${_mk ? _mk.defs : ''}<g class="pfd-edge-g${dragDim}" data-edge-id="${e.id}">
       ${isSel ? `<path class="pfd-edge-selhalo" d="${d}" fill="none"${_ecolor}/>` : ''}
       ${look.hatch ? pfdHatchEdgeSvg(d, _ew, e.color) : ''}
       <path class="pfd-edge${isSel?' pfd-edge-selected':''}" data-edge-id="${e.id}" d="${d}" fill="none" marker-end="${me}" marker-start="${ms}"${dash}${_estyle}/>
@@ -18262,6 +18288,8 @@ function renderPfdBoardMenu(){
         ${pfdHasReference(pfdBoardMenu.nodeId) && pfdSlideIsEmpty(pfdBoardMenu.nodeId) ? `<div class="pfd-board-menu-item" data-menu="build-reference" data-on-click="pfdBoardBuildReference" data-a-click="${pcsArgs([String(pfdBoardMenu.nodeId)])}">참고 PFD 도면 그리기 (Hyunseokimab)</div>` : ''}
         ${(DATA.uoSnapshots[pfdBoardMenu.nodeId] || []).length ? `<div class="pfd-board-menu-item" data-menu="diff" data-on-click="pfdToggleDiffFromMenu" data-a-click="${pcsArgs([String(pfdBoardMenu.nodeId)])}">${pfdDiffBase && pfdDiffBase.nodeId === pfdBoardMenu.nodeId ? '✓ ' : ''}직전 승인본과 비교 표시</div>` : ''}
         <div class="pfd-board-menu-item" data-menu="frame-slide" data-on-click="pfdSetSlideFrame_0966cc" data-a-click="${pcsArgs([String(pfdBoardMenu.nodeId), String(pfdBoardMenu.nodeId)])}">${pfdFrameStyle(pfdBoardMenu.nodeId) === 'slide' ? '✓ ' : ''}발표 자료형 틀 (제목·로고·쪽 번호, A4 가로)</div>
+        ${[['usp','16:9 발표 틀 — 제목·로고'],['dsp','16:9 발표 틀 — 색 띠·부제·대외비 문구']].map(([k,l])=>`<div class="pfd-board-menu-item" data-menu="frame-wide-${k}" ${pcsOn('click','pfdWideFrame_h',[String(pfdBoardMenu.nodeId), k])}>${pfdFrameWide(pfdBoardMenu.nodeId) === k ? '✓ ' : ''}${l}</div>`).join('')}
+        <div class="pfd-board-menu-item" data-menu="subtitle" ${pcsOn('click','pfdEditSlideSubtitle',[String(pfdBoardMenu.nodeId)])}>슬라이드 부제 편집</div>
         <div class="pfd-board-menu-item" data-menu="line-jumps" data-on-click="pfdSetLineJumps_cf9d37" data-a-click="${pcsArgs([String(pfdBoardMenu.nodeId), String(pfdBoardMenu.nodeId)])}">${pfdLineJumpsOn(pfdBoardMenu.nodeId) ? '✓ ' : ''}교차점 점프 표시</div>
         <div class="pfd-board-menu-item" data-menu="pfd-export" data-on-click="pfdDocDownload" data-a-click="${pcsArgs([String(pfdBoardMenu.nodeId)])}">도면 파일로 내보내기 (.json)</div>
         <div class="pfd-board-menu-item" data-menu="pfd-import" data-on-click="pfdDocPickFile" data-a-click="${pcsArgs([String(pfdBoardMenu.nodeId)])}">도면 파일 가져오기 (덮어쓰기)</div>` : ''}
@@ -20605,6 +20633,7 @@ function renderPfdShapeSvg(nodeId, s, isSelected){
       ${fx.defs}<g class="pfd-shape-bodywrap" ${fx.attrs}>${fx.flip ? `<g transform="${fx.flip}">${bodySvg}</g>` : bodySvg}</g>
       ${titleSvg}
       ${valuesSvg}
+      ${pfdMultiMarkSvg(s)}
       ${badgeSvg}
       ${tagBadgeSvg}
       ${transferBadgesSvg}
@@ -22523,6 +22552,7 @@ function pfdContentBounds(nodeId){
   });
   // v93: 도면 틀을 켜면 아래쪽에 타이틀 블록·범례 자리를 비워 두고, 너비도 그것이 들어갈 만큼
   if(typeof pfdFrameOn === 'function' && pfdFrameOn(nodeId)){
+    if(pfdFrameWide(nodeId)) return pfdWideFrameBounds(maxX - 40, maxY - 40);   // v138: 16:9
     if(pfdFrameStyle(nodeId) === 'slide') return pfdSlideFrameBounds(maxX, maxY);   // v96: 발표 자료형 — A4 가로 비율
     maxY += PFD_FRAME_RESERVE; maxX = Math.max(maxX, 760);
   }
@@ -22590,7 +22620,7 @@ function pfdBoardSnapshot(){
     zones: DATA.pfdZones, images: DATA.pfdImages, tables: DATA.pfdTables, links: DATA.pfdLinks,
     /* v81: 분기점·인라인 부품(pfdNodes), 펜 경로(pfdPaths), 문서 서식(pfdDocStyle)이 빠져 있어
        연결선 분할을 되돌리면 연결선만 돌아오고 노드가 남았다. 편집으로 바뀌는 PFD 데이터는 전부 담는다. */
-    nodes: DATA.pfdNodes || {}, paths: DATA.pfdPaths || {}, docStyle: DATA.pfdDocStyle || {},
+    nodes: DATA.pfdNodes || {}, paths: DATA.pfdPaths || {}, docStyle: DATA.pfdDocStyle || {}, canvasStyle: DATA.pfdCanvasStyle || {},   // v138: 도면 틀·배경·점프 표시도 되돌린다
   });
 }
 function pfdBoardPushUndo(){
@@ -22603,6 +22633,7 @@ function pfdBoardRestore(snap){
   DATA.pfdShapes = st.shapes; DATA.pfdEdges = st.edges; DATA.pfdTexts = st.texts;
   DATA.pfdZones = st.zones; DATA.pfdImages = st.images; DATA.pfdTables = st.tables; DATA.pfdLinks = st.links;
   if(st.nodes) DATA.pfdNodes = st.nodes;
+  if(st.canvasStyle) DATA.pfdCanvasStyle = st.canvasStyle;
   if(st.paths) DATA.pfdPaths = st.paths;
   if(st.docStyle) DATA.pfdDocStyle = st.docStyle;
 }
@@ -27011,7 +27042,7 @@ const UO_CONTENT_MUTATORS = {
   addPfdEdge:uoArg(0), removePfdEdge:uoArg(0), setPfdEdgeArrow:uoArg(0), togglePfdEdgeDashed:uoArg(0), setPfdEdgeStrokeWidth:uoArg(0),
   setPfdEdgeRouteMode:uoArg(0), setPfdEdgeAnchor:uoArg(0), addPfdEdgeWaypoint:uoArg(0), removePfdEdgeWaypoint:uoArg(0),
   pfdReconnectEdge:uoArg(0), clearPfdEdgeWaypoints:uoArg(0), setPfdEdgeColor:uoArg(0), pfdChangeShapeTemplate:uoArg(0),
-  pfdDocImport:uoArg(0), pfdFlipShapes:uoArg(0), pfdAlignToSlide:uoArg(0), pfdSetShapeFx:uoArg(0), pfdSetShapeFlag:uoArg(0), pfdSetShapeRotation:uoArg(0), setPfdEdgeNote:uoArg(0), setPfdEdgeNoteRotate:uoArg(0), setPfdEdgeOrthPts:uoArg(0), pfdSetLineJumps:uoArg(0), pfdAddTableFromRows:uoArg(0), pfdAddPastedImage:uoArg(0), pfdTableSetStyle:uoArg(0), pfdTableSetCells:uoArg(0), pfdTableSetLineBg:uoArg(0), pfdTableSetColAlign:uoArg(0), pfdTableMerge:uoArg(0), pfdTableSplit:uoArg(0), setPfdTextRich:uoArg(0), pfdSetSlideFrame:uoArg(0), pfdSetOffpage:uoArg(0), pfdSetUserGuide:uoArg(0), pfdAddCalloutTable:uoArg(0), pfdFreezeCalloutTable:uoArg(0), pfdBooleanShapes:uoArg(0), pfdUpdateInstanceFromMaster:uoArg(0), setPfdEdgeKind:uoArg(0), setPfdEdgeNoteBand:uoArg(0), pfdAttachShapes:uoArg(0), pfdDetachShapes:uoArg(0), pfdAutoAttach:uoArg(0), pfdBuildReferenceDrawing:uoArg(0), pfdStageChain:uoArg(0),
+  pfdDocImport:uoArg(0), pfdFlipShapes:uoArg(0), pfdAlignToSlide:uoArg(0), pfdSetShapeFx:uoArg(0), pfdSetShapeFlag:uoArg(0), pfdSetShapeRotation:uoArg(0), setPfdEdgeNote:uoArg(0), setPfdEdgeNoteRotate:uoArg(0), setPfdEdgeOrthPts:uoArg(0), pfdSetLineJumps:uoArg(0), pfdAddTableFromRows:uoArg(0), pfdAddPastedImage:uoArg(0), pfdTableSetStyle:uoArg(0), pfdTableSetCells:uoArg(0), pfdTableSetLineBg:uoArg(0), pfdTableSetColAlign:uoArg(0), pfdTableMerge:uoArg(0), pfdTableSplit:uoArg(0), setPfdTextRich:uoArg(0), pfdSetSlideFrame:uoArg(0), pfdSetWideFrame:uoArg(0), pfdSetSlideSubtitle:uoArg(0), pfdSetFillPct:uoArg(0), pfdSetMulti:uoArg(0), pfdSetOffpage:uoArg(0), pfdSetUserGuide:uoArg(0), pfdAddCalloutTable:uoArg(0), pfdFreezeCalloutTable:uoArg(0), pfdBooleanShapes:uoArg(0), pfdUpdateInstanceFromMaster:uoArg(0), setPfdEdgeKind:uoArg(0), setPfdEdgeNoteBand:uoArg(0), pfdAttachShapes:uoArg(0), pfdDetachShapes:uoArg(0), pfdAutoAttach:uoArg(0), pfdBuildReferenceDrawing:uoArg(0), pfdStageChain:uoArg(0),
   pfdBoardMoveWaypoint:uoArg(0), pfdBoardInsertWaypoint:uoArg(0), pfdBoardDeleteWaypoint:uoArg(0),
   addPfdNetNode:uoArg(0), deletePfdNetNode:uoArg(0), movePfdNetNode:uoArg(0), splitPfdEdgeAt:uoArg(0), setPfdEdgeSplitRatio:uoArg(0),
   pfdBoardAddJunction:uoArg(0), pfdBoardAddInline:uoActiveSlide, pfdNetInspSet:uoArg(0), pfdOpenEdgeColorPicker:uoArg(1),
@@ -27107,6 +27138,7 @@ const PFD_EDIT_LABEL = {
   mbSetStreamField:'Mass Balance 값 변경', mbLinkEdge:'Mass Balance Step ↔ PFD 화살표 연동', mbUnlinkEdge:'Mass Balance 화살표 연동 해제', mbRemoveStream:'Mass Balance Step 삭제', mbConfirmRemoveStream:'Mass Balance Step 삭제',
   mbSelectCell:'Mass Balance Excel 셀 연동', mbClearCell:'Mass Balance Excel 셀 연동 해제', mbAddExtra:'추가 투입·산출 줄 추가', mbSetExtraField:'추가 투입·산출 값 변경', mbRemoveExtra:'추가 투입·산출 줄 삭제', mbFillReceiving:'Receiving 채우기',
   mbSetFormula:'Mass Balance 계산식 변경', mbCreateStream:'Mass Balance Step 추가', mbAddStreamForUo:'Mass Balance Step 추가', mbUiAddStreamForUo:'Mass Balance Step 추가', removePfdTransfer:'전달 해제',
+  pfdSetWideFrame:'16:9 발표 틀 변경', pfdSetSlideSubtitle:'슬라이드 부제 변경', pfdSetFillPct:'채움 높이 변경', pfdSetMulti:'같은 것 개수 변경',
   bomSetRuleField:'BOM 소요량 규칙 변경', bomUiSetRuleField:'BOM 소요량 규칙 변경', bomMoveRuleToMbExtra:'BOM 규칙 → Mass Balance 추가 투입',
   pmSetNodeDescription:'UO 설명 변경', pmAddNodeLink:'UO 링크 추가', pmRemoveNodeLink:'UO 링크 삭제',
 };
@@ -29461,6 +29493,7 @@ let pfdSymbolIdSeq = 0;
 function pfdSymbolMarkup(tpl, s){
   if(!tpl.svgMarkup) return '';
   let m = tpl.svgMarkup;
+  if(s && typeof s.fillPct === 'number' && PFD_SYMBOL_LEVEL[tpl.id]) m = PFD_SYMBOL_LEVEL[tpl.id].draw(s.fillPct);   // v138: 채움 높이
   if(m.indexOf('__LIQ') >= 0){
     const L = pfdLiquidColors(tpl, s);
     m = m.replace(/__LIQ2__/g, L.c2).replace(/__LIQ__/g, L.c);
@@ -29582,6 +29615,299 @@ function renderPfdMultiKindSection(nodeId){
   return renderPfdShapeKindSection(fake).replace('<span class="pfd-shape-kind-name">', `<span class="pfd-shape-kind-name" data-multi="${sel.length}">${same ? '' : `${sel.length}개 · 여러 종류 `}`);
 }
 /* ============================================================================
+   25c_pfd_symbols2.js — v138  실전 PFD 심볼(2026-12 USP·DSP PFD의 그림체)
+     · USP: 굵은 검은 외곽 + 평평한 액면 + 하부 교반기 용기, 재킷 바이오리액터, 2D/3D 백, 카트리지 필터, 튜빙 부속
+     · DSP: 버퍼 홀드·풀·이동식 용기, 스테인리스 하우징, 크로마토 스키드·컬럼, 뎁스·VF·UFDF, 트랜스퍼 패널
+     · 채움 높이(fillPct)가 있는 심볼은 PFD_SYMBOL_LEVEL에 그리기 함수를 둔다 — 도형마다 0~100%
+     · 수량 표시(multi: "X 3")는 도형 속성이다. 모든 심볼에 쓸 수 있다
+   그림은 모두 새로 그린 것이다(제조사 그림을 옮기지 않았다).
+   ========================================================================== */
+Object.assign(PFD_LIQUIDS, {
+  media:   { label:'배지·용액(주황)', c:'#FFC777', c2:'#FFE3B8' },
+  buffer:  { label:'버퍼(하늘)',      c:'#B1D2FF', c2:'#DCEBFF' },
+  caustic: { label:'Caustic(붉은색)', c:'#FFA3A3', c2:'#FFD3D3' },
+  pool:    { label:'풀(청록)',        c:'#B8E9EA', c2:'#DDF5F5' },
+  hccf:    { label:'HCCF(진분홍)',    c:'#FF9AB0', c2:'#FFD0DA' },
+});
+const S2 = { k:'#111', st:'#808080', steel:'#C9CDD1', dark:'#4A5A66' };
+/* 순수: 채움 % → 용기 몸체(y0~y1) 안의 액면 y */
+function pfdLevelY(pct, y0, y1){ const p = Math.max(0, Math.min(100, Number(pct))); return Math.round((y1 - (y1 - y0) * p / 100) * 10) / 10; }
+const s2grad = (id, stops, vertical)=>`<defs><linearGradient id="${id}" x1="0" y1="0" x2="${vertical?0:1}" y2="${vertical?1:0}">${stops.map(([o,c])=>`<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient></defs>`;
+const s2clip = (id, d)=>`<defs><clipPath id="${id}"><path d="${d}"/></clipPath></defs>`;
+/* 몸체 안에 잘라 넣은 액체(평평한 액면) */
+const s2liq = (id, d, x, w, y0, y1, pct)=>pct > 0 ? s2clip(id, d) + `<rect x="${x}" y="${pfdLevelY(pct,y0,y1)}" width="${w}" height="${y1 - y0 + 4}" fill="__LIQ__" clip-path="url(#${id})"/>` : '';
+
+/* ---------- USP 용기 ---------- */
+const S2_TANK = 'M16,34 C16,12 34,6 60,6 C86,6 104,12 104,34 L104,118 C104,138 86,146 60,146 C34,146 16,138 16,118 Z';
+/* MP/MH Vessel: 돔 상·하부, 양옆 재킷, 평평한 액면, 하부 교반기 */
+function s2MpVessel(pct){
+  return sP('M16,38 L8,42 L8,120 L16,124', SY.w, S2.k, 2.6) + sP('M104,38 L112,42 L112,76 L104,80', SY.w, S2.k, 2.6) + sP('M104,96 L112,99 L112,120 L104,124', SY.w, S2.k, 2.6)
+    + sP(S2_TANK, SY.w, 'none', 0) + s2liq('mpv', S2_TANK, 16, 88, 6, 146, pct) + sP(S2_TANK, 'none', S2.k, 3.4)
+    + sL(48,128,34,154,3.4,S2.k) + `<g transform="rotate(24 48 126)">${sE(39,126,9,3.6,SY.w,S2.k,2.2)}${sE(57,126,9,3.6,SY.w,S2.k,2.2)}</g>`
+    + `<g transform="rotate(26 31 162)">${sR(24,151,14,22,6,SY.w,S2.k,2.8)}${sL(24,158,38,158,2,S2.k)}${sL(24,166,38,166,2,S2.k)}</g>`;
+}
+/* 버퍼 홀드(BH): 맨웨이가 있는 돔 용기, 교반기 없음 */
+const S2_BH = 'M14,34 C14,16 30,12 50,12 C70,12 86,16 86,34 L86,88 C86,104 70,108 50,108 C30,108 14,104 14,88 Z';
+function s2BhVessel(pct){
+  return `<g transform="rotate(14 66 8)">${sR(56,4,22,6,3,SY.w,S2.k,2.4)}</g>` + sR(6,68,8,20,0,SY.w,S2.k,2.2) + sR(86,68,8,20,0,SY.w,S2.k,2.2)
+    + sP(S2_BH, SY.w, 'none', 0) + s2liq('bh', S2_BH, 14, 72, 12, 108, pct) + sP(S2_BH, 'none', S2.k, 2.8);
+}
+/* 물결 액면 풀 용기. mobile: 바퀴 다리 */
+function s2Pool(pct, mobile){
+  const d = 'M14,34 C14,18 28,12 50,12 C72,12 86,18 86,34 L86,86 C86,102 72,108 50,108 C28,108 14,102 14,86 Z', y = pfdLevelY(pct, 12, 108);
+  const id = mobile ? 'mv' : 'pl';
+  return (mobile ? sL(28,102,28,120,3.2,SY.o)+sL(72,102,72,120,3.2,SY.o)+sC(28,124,5,SY.w,SY.o,2.6)+sC(72,124,5,SY.w,SY.o,2.6) : '')
+    + `<g transform="rotate(16 68 8)">${sR(58,3,22,8,3,SY.w,SY.o,2.6)}</g>` + sR(5,54,9,26,1,SY.w,SY.o,2.6) + sR(86,54,9,26,1,SY.w,SY.o,2.6)
+    + sP(d, SY.w, 'none', 0)
+    + (pct > 0 ? s2clip(id, d) + `<g clip-path="url(#${id})"><path d="M10,${y} C28,${y-10} 36,${y-6} 50,${y+3} C64,${y+12} 74,${y+8} 90,${y-2} L90,112 L10,112 Z" fill="__LIQ__"/><path d="M10,${y} C28,${y-10} 36,${y-6} 50,${y+3} C64,${y+12} 74,${y+8} 90,${y-2}" fill="none" stroke="${SY.o}" stroke-width="2.4"/></g>` : '')
+    + sP(d, 'none', SY.o, 3.4) + `<g transform="rotate(-24 28 96)">${sR(14,98,13,10,3,SY.w,SY.o,2.4)}${sL(27,100,33,92,3,SY.o)}${sR(26,84,16,7,2.5,SY.w,SY.o,2.2)}</g>`;
+}
+/* 재킷 바이오리액터: 강철 그라데이션, 스파저·2단 임펠러·모터·무균 추가 밸브·샘플 밸브 */
+function s2Bioreactor(){
+  const d = 'M16,50 C16,28 40,20 74,20 C108,20 132,28 132,50 L132,168 C132,190 108,198 74,198 C40,198 16,190 16,168 Z';
+  const imp = y=>sE(56,y,18,4.6,'#8A8A8A',S2.k,1.8)+sE(92,y,18,4.6,'#8A8A8A',S2.k,1.8);
+  const spg = x=>sL(x,42,x,52,2,S2.k)+sC(x,56,4,'none',S2.k,2)+sL(x-6,50,x-3,53,1.8,S2.k)+sL(x+6,50,x+3,53,1.8,S2.k)+sL(x-6,62,x-3,59,1.8,S2.k)+sL(x+6,62,x+3,59,1.8,S2.k);
+  return s2grad('brx', [[0,'#45608A'],[0.42,'#DADADA'],[0.56,'#DADADA'],[1,'#45608A']])
+    + sP('M16,64 L7,67 L7,156 L16,160', '#A7A7A7', S2.k, 2.6) + sP('M132,64 L141,67 L141,116 L132,120', '#A7A7A7', S2.k, 2.6) + sP('M132,138 L141,141 L141,168 L132,172', '#A7A7A7', S2.k, 2.6)
+    + sL(46,24,46,18,3,S2.k) + sR(40,2,12,17,5,'#D9D9D9',S2.k,2.4) + sL(40,11,52,11,3,S2.k)
+    + `<path d="${d}" fill="url(#brx)" stroke="${S2.k}" stroke-width="3.4"/>`
+    + `<path d="M52,42 L130,42" stroke="${S2.k}" stroke-width="2.2"/>` + spg(62) + spg(92)
+    + sL(74,118,74,198,2.6,S2.k) + imp(130) + imp(178)
+    + sR(64,199,20,28,8,SY.w,S2.k,2.6) + sT(74,213.5,'M',12,S2.k,600)
+    + `<g transform="rotate(-24 104 206)">${sR(90,202,8,9,1,SY.w,S2.k,2)}${sL(98,206,104,206,2.4,S2.k)}${sP('M104,200 L116,206 L104,212 Z',SY.w,S2.k,2)}${sP('M124,200 L112,206 L124,212 Z',SY.w,S2.k,2)}</g>`;
+}
+/* 시드·소형 용기에 올라탄 믹서 백(200 L Mixer Bag) */
+function s2MixerBag(pct){
+  const d = 'M12,34 C12,10 32,4 50,4 C68,4 88,10 88,34 L88,84 L12,84 Z';
+  return sP(d, SY.w, 'none', 0) + s2liq('mxb', d, 12, 76, 4, 84, pct) + sP(d, 'none', S2.k, 3.2) + sP('M4,34 L4,92 L96,92 L96,34', 'none', S2.st, 7);
+}
+
+/* ---------- 백 ---------- */
+/* 2D 백: 테두리 두 겹 + 왼쪽 목. 액체는 목 반대쪽부터 찬다 */
+function s2Bag2d(pct){
+  const x = pfdLevelY(pct, 24, 132);
+  return sP('M20,22 L6,34 L6,60 L20,72', SY.w, S2.k, 2) + sP('M20,30 L12,38 L12,56 L20,64', SY.w, S2.k, 1.4)
+    + sR(18,4,122,86,8,SY.w,S2.k,2) + (pct > 0 ? `<rect x="${x}" y="10" width="${Math.max(0, 134 - x)}" height="74" rx="3" fill="__LIQ__"/>` : '') + sR(24,10,110,74,6,'none',S2.k,2.2);
+}
+/* 3D 백: 투시 상자 + 액면 + 상단 포트 2개 */
+function s2Bag3d(pct){
+  const top = 36, bot = 100, y = pfdLevelY(pct, top, bot);
+  return sP('M10,34 L48,6 L134,20 C138,21 140,24 140,28 L138,92 L104,112 L12,84 C9,83 8,80 8,77 Z', SY.w, 'none', 0)
+    + (pct > 0 ? `<path d="M12,${y-10} L48,${y-30} L134,${y-14} L104,${y+6} Z" fill="__LIQ2__" stroke="${S2.k}" stroke-width="1.8" stroke-linejoin="round"/><path d="M12,${y-10} L104,${y+6} L104,109 L14,82 L12,78 Z" fill="__LIQ__"/><path d="M104,${y+6} L134,${y-14} L135,90 L104,109 Z" fill="__LIQ__" stroke="${S2.k}" stroke-width="1.4"/>` : '')
+    + sP('M10,34 L48,6 L134,20 C138,21 140,24 140,28 L138,92 L104,112 L12,84 C9,83 8,80 8,77 L8,38 C8,36 9,35 10,34 Z', 'none', S2.k, 3.2)
+    + sP('M10,34 L98,48 C102,49 104,51 104,55 L104,112', 'none', S2.k, 3) + sL(103,49,138,23,3,S2.k)
+    + [62,80].map(x=>sR(x-3.5,16,7,10,1,SY.w,S2.k,1.8)+sE(x,16,6,2.8,SY.w,S2.k,1.8)+sE(x,27,6,2.8,SY.w,S2.k,1.8)).join('');
+}
+/* 토트형 3D 백(DSP): n단 */
+function s2BagTote(n, pct){
+  let s = '';
+  for(let i = n - 1; i >= 0; i--){
+    const o = i * 46, y = o + pfdLevelY(pct, 22, 56);
+    s += sP(`M8,${o+18} L24,${o+4} L92,${o+10} L92,${o+44} L72,${o+60} L10,${o+50} Z`, '#EEF7FA', '#9FB4BE', 1.8)
+      + (pct > 0 ? `<path d="M10,${y-4} L26,${y-14} L91,${y-10} L72,${y+4} Z" fill="__LIQ2__" stroke="#D77F90" stroke-width="1.2"/><path d="M10,${y-4} L72,${y+4} L72,${o+59} L11,${o+49} Z" fill="__LIQ__"/><path d="M72,${y+4} L91,${y-10} L91,${o+43} L72,${o+59} Z" fill="__LIQ__" opacity="0.82"/>` : '')
+      + `<path d="M8,${o+18} L72,${o+24} L92,${o+10} M72,${o+24} L72,${o+60}" fill="none" stroke="#9FB4BE" stroke-width="1.6"/>`;
+    if(i === 0) s += [42,54].map(x=>sR(x,7,6,8,1,'#EEF7FA','#9FB4BE',1.4)).join('');
+  }
+  return s;
+}
+
+/* ---------- 병·플라스크 ---------- */
+function s2Vial(){ return sR(6,2,20,14,2,SY.w,S2.k,2.4)+[10,14,18,22].map(x=>sL(x,3,x,15,1.4,S2.k)).join('')+sP('M7,18 L25,18 L25,66 L22,66 L22,70 L10,70 L10,66 L7,66 Z',SY.w,S2.k,2.4)+sR(10,30,12,26,1,'__LIQ__',S2.k,1.6); }
+function s2Flask(cap){
+  return sP('M34,22 L66,22 L66,44 L92,104 C95,111 91,116 84,116 L16,116 C9,116 5,111 8,104 L34,44 Z', '#FDFBF7', '#2B2B2B', 3)
+    + sNoStroke('M19,86 C34,78 58,92 82,84 L90,104 C92,110 89,113 84,113 L16,113 C11,113 8,110 10,104 Z','__LIQ__') + sTicks(62,58,76,3)
+    + (cap ? sR(28,8,44,16,3,SY.or,'#2B2B2B',2.6)+[38,50,62].map(x=>sL(x,9,x,23,1.6,'#9A4F10')).join('')+`<path d="M40,8 L40,-12 C40,-26 30,-30 20,-30" fill="none" stroke="#2B2B2B" stroke-width="8" stroke-linecap="round"/><path d="M40,8 L40,-12 C40,-26 30,-30 20,-30" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`+sR(58,-2,8,10,1.5,SY.or,'#2B2B2B',2)
+      : sR(28,2,44,22,4,SY.or,'#2B2B2B',2.8)+[38,50,62].map(x=>sL(x,4,x,22,1.8,'#9A4F10')).join(''));
+}
+/* PC 병(바이오테이너류) n개 겹침 */
+function s2PcBottle(n){
+  let s = '';
+  for(let i = 0; i < n; i++){ const x = i * 24, y = i * 12; s += `<g transform="translate(${x},${y})">${sR(10,2,18,12,3,'#F4A9A5','#4C6A73',2)}${sP('M12,14 L26,14 L26,18 C34,20 36,24 36,30 L36,68 C36,72 34,74 30,74 L8,74 C4,74 2,72 2,68 L2,30 C2,24 4,20 12,18 Z','__LIQ2__','#4C6A73',2.2)}${sNoStroke('M4,36 L34,36 L34,68 C34,71 33,72 30,72 L8,72 C5,72 4,71 4,68 Z','__LIQ__')}${sTicks(8,34,64,6)}</g>`; }
+  return s;
+}
+/* n구 병 매니폴드 */
+function s2Manifold(n){
+  const W = n * 26 + 12; let s = sP(`M4,6 L10,20 L${W-10},20 L${W-4},6`, 'none', S2.k, 2.2) + sL(10,15,W-10,15,2.2,S2.k) + sR(W/2-4,2,8,18,1.5,SY.w,S2.k,2);
+  for(let i = 0; i < n; i++){ const x = 19 + i * 26; s += sL(x,20,x,34,2,S2.k)+sP(`M${x-6},34 L${x+6},34 L${x+4},46 L${x-4},46 Z`,SY.w,S2.k,1.8)+sR(x-6,46,12,9,1.5,SY.g2,S2.k,1.8)+sP(`M${x-6},55 L${x+6},55 L${x+10},63 L${x+10},100 C${x+10},103 ${x+9},104 ${x+6},104 L${x-6},104 C${x-9},104 ${x-10},103 ${x-10},100 L${x-10},63 Z`,SY.w,S2.k,2)+sR(x-8,70,16,31,1.5,'__LIQ__','none',0)+sL(x+2,78,x+7,78,1.4,S2.k)+sL(x+3,85,x+7,85,1.4,S2.k)+sL(x+2,92,x+7,92,1.4,S2.k); }
+  return s;
+}
+
+/* ---------- 필터 ---------- */
+/* 카트리지 필터: 둥근 하우징 + 빗금 카트리지 */
+function s2CartFilter(){ let h = ''; for(let i = 0; i < 12; i++) h += `M8,${12+i*4} L20,${4+i*4} `; return sR(2,2,24,48,12,SY.w,S2.k,2.2) + sR(8,12,12,28,0,SY.w,S2.k,1.4) + s2clip('cfx','M8,12 H20 V40 H8 Z') + `<path d="${h}" clip-path="url(#cfx)" stroke="#444" stroke-width="0.9" fill="none"/>` + sR(8,12,12,28,0,'none',S2.k,1.6); }
+/* 캡슐 필터(DSP): 점무늬 */
+function s2Capsule(){ let d = ''; for(let r = 0; r < 9; r++) for(let c = 0; c < 4; c++){ const x = 11 + c*3.2 + (r%2 ? 1.4 : 0), y = 14 + r*3.2; d += `<circle cx="${x}" cy="${y}" r="${(r*7+c*3)%3 === 0 ? 1.3 : 0.8}" fill="#111"/>`; } return sR(2,2,28,50,13,SY.w,S2.k,2.4) + sR(8,11,16,32,0,SY.w,S2.k,2) + d; }
+/* 스테인리스 카트리지 하우징 + 하부 밸브 */
+function s2SsHousing(){
+  return s2grad('ssh',[[0,'#8E9498'],[0.3,'#F4F6F7'],[0.6,'#B9BEC2'],[1,'#7C8286']]) + sR(21,1,8,6,1.5,'#B9BEC2','#5C6266',1.4)
+    + `<path d="M12,20 C12,10 18,6 25,6 C32,6 38,10 38,20 L38,92 L12,92 Z" fill="url(#ssh)" stroke="#5C6266" stroke-width="1.6"/>` + sR(10,82,30,7,1.5,'url(#ssh)','#5C6266',1.4)
+    + sP('M15,92 L35,92 L31,104 L19,104 Z','#A9AFB3','#5C6266',1.4) + sL(8,100,42,100,4,'#9AA0A4') + sC(6,100,4.5,'#DDE1E3','#5C6266',1.6) + sC(44,100,4.5,'#DDE1E3','#5C6266',1.6) + sL(18,104,14,114,3,'#8E9498') + sL(32,104,36,114,3,'#8E9498');
+}
+/* 뎁스 필터 스키드: 하우징 n기 */
+function s2DepthHousings(n){ let s = ''; for(let i = 0; i < n; i++) s += `<g transform="translate(${i*46},0)">${s2grad('dh'+i,[[0,'#8E9498'],[0.3,'#F4F6F7'],[0.62,'#B9BEC2'],[1,'#70767A']])}<path d="M6,18 C6,8 14,4 22,4 C30,4 38,8 38,18 L38,78 L6,78 Z" fill="url(#dh${i})" stroke="#5C6266" stroke-width="1.6"/>${sL(6,18,38,18,1.2,'#777')}${sR(3,76,38,8,2,'#B9BEC2','#5C6266',1.6)}${sR(1,34,5,14,2,'none','#777',1.4)}${sL(10,84,8,92,2.6,'#8E9498')}${sL(34,84,36,92,2.6,'#8E9498')}</g>`; return s; }
+/* 판형 뎁스 여과기: 3단 판 + 노란 커넥터 */
+function s2DepthPlates(){
+  let s = sL(16,4,16,104,5,S2.dark)+sL(80,4,80,104,5,S2.dark);
+  [6,38,70].forEach((y,i)=>{ s += sR(6,y,86,6,1,S2.dark,'#2C3942',1.4)+sR(22,y+9,54,20,3,'#FBF8EE','#3B4A54',1.8)+[32,41,50,59,68].map(x=>sL(x,y+13,x,y+25,1.3,'#9A9C92')).join('')+sL(-4,y+19,16,y+19,3,S2.dark)+sR(92,y+9,12,20,3,'#F2BE35','#7A5A10',1.6)+sL(104,y+19,110,y+19,3,S2.dark); });
+  return s + sR(4,102,90,6,1,S2.dark,'#2C3942',1.4);
+}
+/* 바이러스 필터 모듈 2개 */
+function s2VfModule(){ const one = x=>sR(x+8,2,8,6,2,'#8C979E','#3B4A54',1.6)+sR(x+2,8,20,8,2,'#7F8E97','#3B4A54',1.8)+sR(x+4,16,16,66,1,'#FBF1DC','#3B4A54',1.8)+sR(x+2,82,20,8,2,'#7F8E97','#3B4A54',1.8)+sR(x+8,90,8,6,2,'#8C979E','#3B4A54',1.6); return one(0)+one(18)+[28,64].map(y=>sL(38,y,46,y,4,'#7F8E97')+sR(46,y-5,4,10,1,'#7F8E97','#3B4A54',1.4)).join(''); }
+/* TFF 카세트 홀더(투시) */
+function s2TffHolder(){
+  const pl = (x,f)=>sP(`M${x},26 L${x+12},20 L${x+12},66 L${x},74 Z`, f, '#2C3942', 2);
+  return sR(2,40,12,16,3,'#5F7480','#2C3942',2) + sP('M12,24 L26,18 L26,70 L12,78 Z','#6F8894','#2C3942',2.4) + pl(28,'#F4EFDE')+pl(41,'#FFFDF4')+pl(54,'#F4EFDE')+pl(67,'#FFFDF4')
+    + sP('M82,16 L98,10 L98,64 L82,74 Z','#6F8894','#2C3942',2.4) + sR(98,34,22,12,4,'#5F7480','#2C3942',2) + sR(118,30,8,20,3,'#6F8894','#2C3942',2) + sL(20,20,90,12,2.6,'#2C3942') + sL(20,80,90,72,2.6,'#2C3942');
+}
+/* UFDF: Retentate 용기 + 홀더 */
+function s2UfdfSet(){ return s2grad('ret',[[0,'#8F8F8F'],[0.5,'#D6D6D3'],[1,'#8F8F8F']]) + `<path d="M62,24 C62,8 80,4 98,4 C116,4 134,8 134,24 L134,60 L112,82 L84,82 L62,60 Z" fill="url(#ret)" stroke="#555" stroke-width="2"/>` + `<path d="M62,24 L134,24 M62,60 L134,60" stroke="#777" stroke-width="1.4"/>` + `<g transform="translate(0,50)">${s2TffHolder()}</g>`; }
+
+/* ---------- DSP 장비 ---------- */
+function s2ChromCabinet(monitor){
+  return sR(4,6,70,48,2,'#D5D8DA','#3A3A3A',2.6)+sL(52,6,52,54,2,'#3A3A3A')+sR(56,8,10,44,1,'#6D7378','#3A3A3A',1.6)+sC(61,18,2,'#C9CDD1','#222',1)
+    + sR(4,54,70,54,0,'#F2F4F5','#3A3A3A',2.6)+sL(16,54,16,108,2,'#3A3A3A')
+    + `<path d="M24,74 C24,64 34,64 40,66 L62,66 L62,58 M24,74 C24,92 40,94 40,82 M46,96 L62,96 L62,72" fill="none" stroke="#3A3A3A" stroke-width="2.6"/>` + sC(26,76,6,SY.w,'#3A3A3A',2) + sR(36,78,10,20,4,'#9DB0BA','#3A3A3A',2) + sR(56,58,11,20,2,'#E3DFC9','#3A3A3A',1.8) + sR(50,90,10,16,2,SY.w,'#3A3A3A',1.8)
+    + sR(2,108,74,7,2,'#8D959A','#3A3A3A',2) + sC(12,121,5,'#8D959A','#222',2.4)+sC(66,121,5,'#8D959A','#222',2.4)
+    + (monitor ? sR(80,22,34,24,2,'#C3CFD4','#3A3A3A',2.2)+sL(97,46,97,54,2.6,'#3A3A3A')+sR(78,54,42,6,2,'#6D7378','#3A3A3A',1.8) : '');
+}
+/* 컬럼: 상부 모터·유리 몸체·3발 프레임 */
+function s2ColumnRig(){
+  return sR(24,2,42,5,1,'#8D959A','#333',2)+sL(30,7,30,22,2.6,'#333')+sL(60,7,60,22,2.6,'#333')+sR(38,10,14,16,1.5,'#3D4348','#222',1.6)+[14,18,22].map(y=>sL(38,y,52,y,1.2,'#8D959A')).join('')+sR(50,14,14,10,3,'#3D4348','#222',1.6)
+    + sR(14,30,62,6,1,'#A9B0B4','#333',2)+sL(18,36,18,92,3.4,'#4A5258')+sL(72,36,72,92,3.4,'#4A5258')
+    + sR(24,38,42,52,4,'#F4FAFC','#333',2.4)+sNoStroke('M26,58 L64,58 L64,86 C64,87 63,88 61,88 L29,88 C27,88 26,87 26,86 Z','__LIQ__')+sL(26,58,64,58,1.6,'#333')
+    + sR(14,92,62,8,1,'#8D959A','#333',2)+sP('M20,100 L6,118 L14,118 L30,102 Z','#6D7378','#222',1.8)+sP('M70,100 L84,118 L76,118 L60,102 Z','#6D7378','#222',1.8)+sR(38,100,14,16,1,'#A9B0B4','#333',1.8)+sR(34,116,22,5,1,'#4A5258','#222',1.6);
+}
+/* 디스크 스택 원심분리기(은색) */
+function s2Centrifuge(){ return s2grad('cen',[[0,'#8E8E8E'],[0.35,'#F5F5F5'],[1,'#9A9A9A']]) + ['M22,4 L92,4 L112,46 L2,46 Z','M2,46 L112,46 L92,66 L22,66 Z','M26,66 L88,66 L88,86 L26,86 Z','M124,20 L156,20 L156,48 L124,48 Z','M124,48 L156,48 L140,66 Z','M112,40 L124,40 L124,48 L112,48 Z'].map(d=>`<path d="${d}" fill="url(#cen)" stroke="#777" stroke-width="1.4"/>`).join(''); }
+/* 흄후드 */
+function s2FumeHood(){ return sP('M44,24 L44,4 L72,4 L72,24',SY.w,S2.k,3)+sP('M16,24 L100,24 L108,40 L8,40 Z',SY.w,S2.k,3)+sR(12,40,92,36,0,SY.w,S2.k,3)+sR(20,46,24,24,0,'none',S2.k,2.2)+sP('M58,50 L64,50 L64,56 L70,68 L52,68 L58,56 Z','none',S2.k,2.2)+sR(80,50,8,18,2,'none',S2.k,2.2)+sL(2,78,114,78,4,S2.k)+sR(8,80,100,28,0,SY.w,S2.k,3)+[41,74].map(x=>sL(x,80,x,108,2.2,S2.k)).join('')+[30,52,86].map(x=>sL(x,90,x,98,2.2,S2.k)).join('')+sL(14,108,14,114,3,S2.k)+sL(102,108,102,114,3,S2.k); }
+
+/* ---------- 튜빙 부속 ---------- */
+const s2Tee = ()=>sP('M2,14 L2,2 L42,2 L42,14 L30,14 L30,32 L14,32 L14,14 Z', SY.w, S2.k, 2.6);
+const s2Cross = ()=>sP('M14,2 L28,2 L28,14 L40,14 L40,28 L28,28 L28,40 L14,40 L14,28 L2,28 L2,14 L14,14 Z', SY.w, S2.k, 2.6);
+const s2Reducer = ()=>sP('M2,8 L24,2 L24,28 L2,22 Z', '#111', '#111', 1.2);
+const s2TcClamp = ()=>sR(6,12,12,18,1,'#B98A6A',S2.k,1.4)+sP('M2,30 L22,30 L20,36 L4,36 Z','#D8BFA9',S2.k,1.4)+sR(3,2,18,12,5,SY.w,S2.k,2);
+const s2Kelly = ()=>sP('M10,28 L4,2 L14,2 L16,24 Z',SY.w,S2.k,2.2)+sP('M20,28 L26,2 L17,2 L15,24 Z',SY.w,S2.k,2.2)+sC(15,32,11,SY.w,S2.k,2.4)+sC(15,33,6,'#C8BBA6',S2.k,2);
+const s2SteamValve = ()=>sR(10,2,16,16,3,'#6E6E6E','#333',1.6)+[14,18,22].map(x=>sL(x,3,x,17,1.2,'#444')).join('')+sR(7,18,22,6,2,'#8B8B8B','#333',1.4)+sR(12,24,12,20,1,'#9A9A9A','#333',1.4)+sL(24,34,42,34,3,'#8B8B8B')+sR(9,44,18,5,1.5,'#6E6E6E','#333',1.4);
+const s2Peri = ()=>sP('M8,42 L36,42 L30,28 L14,28 Z',SY.w,S2.k,2)+sC(22,20,16,SY.w,S2.k,2.2)+[[22,11],[14.5,23],[29.5,23]].map(([x,y])=>sC(x,y,7,SY.w,S2.k,1.8)).join('');
+const s2Port = ingold=>ingold ? `<g transform="rotate(-20 20 12)">${sR(2,6,8,12,1,SY.w,'#555',1.6)}${sL(10,12,18,12,2,'#555')}${sR(18,4,6,16,1,SY.w,'#555',1.6)}${sL(24,9,34,9,1.6,'#555')}${sL(24,15,34,15,1.6,'#555')}</g>` : sP('M12,2 L2,2 L2,22 L12,22','none','#333',2)+sL(14,8,22,8,2,'#333')+sL(14,16,22,16,2,'#333')+sR(22,3,5,18,0,SY.w,'#333',1.8);
+const s2Sterile = ()=>sL(12,2,12,8,2.4,S2.k)+sR(4,8,16,22,6,'#D9D9D9',S2.k,2.4)+sL(4,19,20,19,3.6,S2.k)+sR(8,30,8,6,1,SY.w,S2.k,2)+sL(12,36,12,42,2.4,S2.k);
+
+/* ---------- 실제 크기로 그리는 틀 ---------- */
+Object.assign(PFD_SYMBOL_SIZED, {
+  sym_panel:    { draw:(w,h)=>sR(0.6,0.6,w-1.2,h-1.2,0,'#D9D9D9','#111',1.2), label:(w,h)=>({ x:4, y:1, w:w-8, h:h-2 }) },
+  sym_areatag:  { draw:(w,h)=>sR(0,0,w,h,0,'#B9AB86','none',0), label:(w,h)=>({ x:4, y:1, w:w-8, h:h-2 }) },
+  sym_navybox:  { draw:(w,h)=>sR(1.2,1.2,w-2.4,h-2.4,0,SY.w,'#0B1F5B',2.4), label:(w,h)=>({ x:6, y:4, w:w-12, h:h-8 }) },
+  sym_budbox:   { draw:(w,h)=>sR(4,4,w-8,h-8,0,SY.w,'#EBF1DE',8), label:(w,h)=>({ x:12, y:10, w:w-24, h:h-20 }) },
+  sym_skidframe:{ draw:(w,h)=>sR(1,1,w-2,h-2,14,'none','#111',2.2), label:(w)=>({ x:4, y:-20, w:w-8, h:18 }) },
+  sym_condbox:  { draw:(w,h)=>`<rect x="1" y="1" width="${w-2}" height="${h-2}" fill="#fff" stroke="#0F7F95" stroke-width="1.8" stroke-dasharray="2,2.5"/>`, label:(w,h)=>({ x:3, y:2, w:w-6, h:h-4 }) },
+  sym_divider:  { draw:(w,h)=>`<line x1="${w/2}" y1="0" x2="${w/2}" y2="${h}" stroke="#9A8453" stroke-width="2.4" stroke-dasharray="10,8"/>`, label:(w,h)=>({ x:w+4, y:h-20, w:120, h:18 }) },
+});
+
+/* 채움 높이를 바꿀 수 있는 심볼: id → { draw(pct), dflt } */
+const PFD_SYMBOL_LEVEL = {
+  sym_mpvessel:{ draw:s2MpVessel, dflt:58 }, sym_bhvessel:{ draw:s2BhVessel, dflt:64 }, sym_poolvessel:{ draw:p=>s2Pool(p,false), dflt:48 }, sym_mobilevessel:{ draw:p=>s2Pool(p,true), dflt:48 },
+  sym_mixerbag:{ draw:s2MixerBag, dflt:62 }, sym_flex2d:{ draw:s2Bag2d, dflt:45 }, sym_flex3d:{ draw:s2Bag3d, dflt:62 },
+  sym_totebag:{ draw:p=>s2BagTote(1,p), dflt:62 }, sym_totebag2:{ draw:p=>s2BagTote(2,p), dflt:62 }, sym_totebag3:{ draw:p=>s2BagTote(3,p), dflt:62 },
+};
+const LA2 = { mid:{ x:0.14, y:0.36, w:0.72, h:0.36 }, bag2:{ x:0.16, y:0.16, w:0.74, h:0.68 }, bag3:{ x:0.04, y:0.42, w:0.72, h:0.4 }, brx:{ x:0.12, y:0.28, w:0.77, h:0.24 }, tote:{ x:0.02, y:0.26, w:0.8, h:0.56 } };
+const S2_NOTE = { fontSize:8, bold:false };
+/* [id, 분류, 이름, 검색어, 그리기, viewW, viewH, 기본 W, 기본 H, 라벨 자리, 내용물, 기본 속성] */
+const PFD_SYMBOL_DEFS2 = [
+  ['sym_mpvessel','vessel','MP/MH Vessel(교반)','MP vessel MH media prep hold 배지 조제 용기 교반 agitator',()=>s2MpVessel(58),120,178,108,160,LA2.mid,'media',{ fontSize:12 }],
+  ['sym_bhvessel','vessel','버퍼 홀드 용기(BH)','BH buffer hold vessel 버퍼 caustic 탱크',()=>s2BhVessel(64),100,112,64,72,LA2.mid,'buffer',{ fontSize:8 }],
+  ['sym_poolvessel','vessel','풀 용기(PP)','PP pool vessel HCCF WFI AWFI 풀 탱크',()=>s2Pool(48,false),100,116,66,77,LA.top,'pool',{ fontSize:9 }],
+  ['sym_mobilevessel','vessel','이동식 용기(MV)','MV mobile vessel formulation 이동식 바퀴',()=>s2Pool(48,true),100,130,56,73,LA.top,'pool',{ fontSize:8 }],
+  ['sym_mixerbag','vessel','믹서 백(200 L)','mixer bag magnetic mixer 믹서 백',()=>s2MixerBag(62),100,98,76,74,LA2.mid,'media',{ fontSize:10 }],
+  ['sym_brxjacket','bioreactor','재킷 바이오리액터','BRX bioreactor jacket stainless seed production 바이오리액터 N-1 N-2 N-3',()=>s2Bioreactor(),148,230,150,233,LA2.brx,null,{ fontSize:14, bold:true }],
+  ['sym_centrifuge2','chrom','원심분리기(은색)','CEN disc stack centrifuge 하베스트 원심분리',()=>s2Centrifuge(),160,90,134,75,{ x:0.1,y:0.16,w:0.5,h:0.3 },null,{ fontSize:11 }],
+  ['sym_flex2d','bag','2D 백(테두리)','flexsafe 2D bag flushing bag 2D 백',()=>s2Bag2d(45),146,94,104,67,LA2.bag2,'media',{ fontSize:9 }],
+  ['sym_flex3d','bag','3D 백(투시)','flexsafe 3D bag flexel palletank 3D 백 500 L 200 L',()=>s2Bag3d(62),148,116,136,107,LA2.bag3,'media',{ fontSize:10 }],
+  ['sym_totebag','bag','3D 백(토트형) 1단','tote 3D bag BP buffer 토트 백',()=>s2BagTote(1,62),100,64,54,35,LA2.tote,'hccf',{ fontSize:7.5 }],
+  ['sym_totebag2','bag','3D 백(토트형) 2단','tote 3D bag stack 2 BP buffer 토트 백',()=>s2BagTote(2,62),100,110,54,60,LA2.tote,'hccf',{ fontSize:7.5 }],
+  ['sym_totebag3','bag','3D 백(토트형) 3단','tote 3D bag stack 3 BP buffer 토트 백',()=>s2BagTote(3,62),100,156,54,84,LA2.tote,'hccf',{ fontSize:7.5 }],
+  ['sym_manifold10','bag','10구 병 매니폴드','ten bottle manifold aseptiquik PETG 매니폴드',()=>s2Manifold(10),272,108,206,82,LA.below,'media',S2_NOTE],
+  ['sym_manifold5','bag','5구 병 매니폴드','five bottle manifold 매니폴드',()=>s2Manifold(5),142,108,108,82,LA.below,'media',S2_NOTE],
+  ['sym_pcbottle','bag','PC 병(Biotainer형)','PC bottle biotainer bulk fill 원료 충전',()=>s2PcBottle(1),38,78,26,53,LA.below,'pool',S2_NOTE],
+  ['sym_pcbottle3','bag','PC 병 3개','PC bottle biotainer 3 bulk fill 원료 충전',()=>s2PcBottle(3),90,102,54,61,LA.below,'pool',S2_NOTE],
+  ['sym_flask2','bag','쉐이크 플라스크(주황 뚜껑)','erlenmeyer shake flask 125 mL 250 mL 1 L 5 L 플라스크',()=>s2Flask(false),100,120,50,60,LA.below,'media',S2_NOTE],
+  ['sym_flaskcap','bag','무균 이송 캡 플라스크','erlenmeyer flask aseptic transfer cap 이송 캡',()=>`<g transform="translate(0,36)">${s2Flask(true)}</g>`,100,156,46,72,LA.below,'media',S2_NOTE],
+  ['sym_wcbvial','bag','WCB 바이알','WCB MCB cell bank vial cryo 세포은행',()=>s2Vial(),32,74,17,39,LA.below,'media',S2_NOTE],
+  ['sym_cartfilter','filter','카트리지 필터(빗금)','sartopore sartofluor cartridge vent air filter 카트리지 벤트 필터',()=>s2CartFilter(),28,52,22,41,LA.below,null,S2_NOTE],
+  ['sym_midicap','filter','캡슐 필터(점무늬)','midicap maxicap opticap capsule 캡슐 버퍼 필터',()=>s2Capsule(),32,54,21,35,LA.below,null,S2_NOTE],
+  ['sym_sshousing','filter','스테인리스 필터 하우징','stainless filter housing guard micro pool prefilter 하우징',()=>s2SsHousing(),50,116,26,60,LA.below,null,S2_NOTE],
+  ['sym_depthhousing1','filter','뎁스 하우징 1기','depth filter housing lenticular supradisc 뎁스',()=>s2DepthHousings(1),44,94,40,86,LA.below,null,S2_NOTE],
+  ['sym_depthhousing2','filter','뎁스 하우징 2기','depth filter housing lenticular supradisc 뎁스 2',()=>s2DepthHousings(2),90,94,82,86,LA.below,null,S2_NOTE],
+  ['sym_depthplates','filter','뎁스 여과기(판형)','depth filter plate maxicaps rack 뎁스 판형',()=>`<g transform="translate(6,0)">${s2DepthPlates()}</g>`,118,110,66,62,LA.below,null,S2_NOTE],
+  ['sym_vfmodule','filter','바이러스 필터 모듈','virus filter VF module 20 nm 바이러스 필터',()=>s2VfModule(),52,98,36,68,LA.below,null,S2_NOTE],
+  ['sym_tffholder','filter','TFF 카세트 홀더','TFF cassette holder pellicon UFDF 카세트',()=>s2TffHolder(),128,84,84,55,LA.below,null,S2_NOTE],
+  ['sym_ufdfset','chrom','UFDF(Retentate + 홀더)','UFDF retentate vessel cassette holder',()=>s2UfdfSet(),138,136,92,91,{ x:0.45,y:0.12,w:0.54,h:0.3 },null,{ fontSize:8 }],
+  ['sym_chxskid','chrom','크로마토 스키드(모니터)','CHX chromatography skid monitor 크로마토',()=>s2ChromCabinet(true),122,128,84,88,LA.below,null,S2_NOTE],
+  ['sym_vfxskid','chrom','여과 스키드(VFX)','VFX virus filtration skid 스키드',()=>s2ChromCabinet(false),80,128,55,88,LA.below,null,S2_NOTE],
+  ['sym_columnrig','chrom','컬럼(프레임)','column resin packed frame 컬럼 레진',()=>s2ColumnRig(),90,122,60,81,LA.below,'pool',S2_NOTE],
+  ['sym_fumehood','lab','흄후드','fume hood 흄후드',()=>s2FumeHood(),116,118,84,85,LA.above,null,S2_NOTE],
+  ['sym_fit_tee','transfer','3-Way 커넥터(블록)','3-way connector tee 티 커넥터 블록',()=>s2Tee(),44,34,30,23,LA.below,null,S2_NOTE],
+  ['sym_fit_cross','transfer','십자 커넥터(블록)','cross 7-way 5-way connector 십자 커넥터 블록',()=>s2Cross(),42,42,29,29,LA.below,null,S2_NOTE],
+  ['sym_reducer','transfer','리듀서','reducer assembly 리듀서',()=>s2Reducer(),26,30,14,16,LA.below,null,S2_NOTE],
+  ['sym_tcclamp','transfer','TC 클램프 연결','TC tri-clamp tubing assembly 클램프',()=>s2TcClamp(),24,38,14,22,LA.above,null,S2_NOTE],
+  ['sym_kelly','transfer','튜빙 클램프(집게)','tubing clamp pinch 집게 클램프',()=>s2Kelly(),30,46,20,31,LA.below,null,S2_NOTE],
+  ['sym_steamvalve','transfer','SIP 밸브(다이어프램)','steam SIP diaphragm valve 무균 밸브 액추에이터',()=>s2SteamValve(),44,52,28,33,LA.above,null,S2_NOTE],
+  ['sym_peripump2','transfer','연동 펌프(받침)','peristaltic pump pharmed 연동 펌프',()=>s2Peri(),44,44,24,24,LA.below,null,S2_NOTE],
+  ['sym_sterilevalve','transfer','Sterile addition valve','sterile addition valve 무균 추가 밸브 antifoam',()=>s2Sterile(),24,44,14,26,LA.below,null,S2_NOTE],
+  ['sym_naport','sensor','N/A port','NA port 포트 센서',()=>s2Port(false),30,24,14,11,{ x:-3.4,y:0,w:3.2,h:1 },null,S2_NOTE],
+  ['sym_ingold','sensor','Ingold port','ingold port probe 포트',()=>s2Port(true),40,28,22,15,{ x:1.1,y:0,w:2.6,h:1 },null,S2_NOTE],
+  ['sym_panel','annot','트랜스퍼 패널','transfer panel TP 트랜스퍼 패널 이송 패널',()=>'',240,22,240,22,LA.full,null,{ fontSize:9, bold:true }],
+  ['sym_areatag','annot','구역 이름표','area tag media prep BRX 구역 이름표',()=>'',104,30,104,30,LA.full,null,{ fontSize:12, bold:true, textColor:'#FFFFFF' }],
+  ['sym_divider','annot','구역 경계(세로 점선)','area divider boundary 경계 점선 pre viral post viral',()=>'',10,400,10,400,LA.full,null,S2_NOTE],
+  ['sym_navybox','annot','자재 상자(남색 테두리)','sampling bag box 자재 상자',()=>'',140,72,140,72,LA.full,null,{ fontSize:9 }],
+  ['sym_budbox','annot','B/U 상자(연두 테두리)','backup B/U box 예비 자재 상자',()=>'',300,90,300,90,LA.full,null,{ fontSize:9 }],
+  ['sym_skidframe','annot','스키드 틀(둥근 선)','skid frame 스키드 틀',()=>'',200,150,200,150,LA.full,null,{ fontSize:9, bold:true }],
+  ['sym_condbox','annot','조건 상자(점선)','condition target UF DF 조건 상자',()=>'',68,24,68,24,LA.full,null,{ fontSize:7.5, bold:true, textColor:'#1A35D6' }],
+];
+{
+  const made = PFD_SYMBOL_DEFS2.map(([id, category, label, keywords, draw, viewW, viewH, defaultW, defaultH, labelArea, liquid, defaults])=>({
+    id, category, label, keywords, svgMarkup: draw() || PFD_SYMBOL_SIZED[id].draw(defaultW, defaultH), viewW, viewH, defaultW, defaultH, labelArea, liquid: liquid || null, defaults: defaults || null, symbol: true, primitives: [] }));
+  PFD_SYMBOLS.push(...made);
+  const at = PFD_SHAPE_LIBRARY.findIndex(t=>t.symbol);
+  PFD_SHAPE_LIBRARY.splice(at < 0 ? PFD_SHAPE_LIBRARY.length : at, 0, ...made);   // 새 심볼을 분류의 앞에
+}
+/* 부속·장비는 이름 없이 놓는다(라벨은 자재 연동에서 나온다) */
+PFD_SYMBOL_DEFS2.forEach(([id, category])=>{ if(['transfer','filter','bag','chrom','lab'].includes(category)) PFD_SYMBOL_DEFAULT_LABEL[id] = ''; });
+Object.assign(PFD_SYMBOL_DEFAULT_LABEL, { sym_mpvessel:'300 L\nMP Vessel', sym_bhvessel:'BH', sym_poolvessel:'PP', sym_mobilevessel:'MV', sym_mixerbag:'200 L\nMixer Bag', sym_brxjacket:'600 L\nBioreactor', sym_centrifuge2:'CEN',
+  sym_panel:'Transfer Panel', sym_areatag:'Media Prep', sym_divider:'', sym_navybox:'', sym_budbox:'', sym_skidframe:'', sym_condbox:'UF 1', sym_naport:'N/A port', sym_ingold:'Ingold port' });
+
+/* ---------- 채움 높이·수량 표시 ---------- */
+/* 순수: 도형에 실제로 쓰는 채움 % */
+function pfdFillPctOf(tpl, s){ const L = tpl && PFD_SYMBOL_LEVEL[tpl.id]; if(!L) return null; const v = s && s.fillPct; return typeof v === 'number' && isFinite(v) ? Math.max(0, Math.min(100, v)) : L.dflt; }
+/* [store] */
+function pfdSetFillPct(nodeId, shapeId, v){
+  const s = ensurePfdShapes(nodeId).find(x=>x.id === shapeId);
+  if(!s || !PFD_SYMBOL_LEVEL[s.templateId]) return false;
+  const n = v === '' || v == null ? null : Math.max(0, Math.min(100, Math.round(Number(v))));
+  if(n != null && !isFinite(n)) return false;
+  if((s.fillPct == null ? null : s.fillPct) === n) return false;
+  if(n == null) delete s.fillPct; else s.fillPct = n;
+  return true;
+}
+/* [store] 같은 묶음 수 — 1 이하면 지운다 */
+function pfdSetMulti(nodeId, shapeId, v){
+  const s = ensurePfdShapes(nodeId).find(x=>x.id === shapeId);
+  if(!s) return false;
+  const n = Math.round(Number(v)) || 0, want = n > 1 ? Math.min(n, 999) : null;
+  if((s.multi || null) === want) return false;
+  if(want) s.multi = want; else delete s.multi;
+  return true;
+}
+/* "X 3" — 도형 오른쪽 아래 바깥 */
+function pfdMultiMarkSvg(s){ return s.multi > 1 ? `<text class="pfd-multi" data-multi-mark="${s.multi}" x="${s.w + 6}" y="${s.h - 2}" font-size="${Math.max(11, Math.min(18, Math.round(s.h * 0.2)))}">X ${s.multi}</text>` : ''; }
+function renderPfdLevelSection(nodeId, shape, tpl){
+  const L = tpl && PFD_SYMBOL_LEVEL[tpl.id];
+  return `<div class="pfd-insp-sec" id="pfdLevelSection"><div class="pfd-insp-sec-label">${L ? '채움 높이 · ' : ''}같은 것 개수</div><div class="pfd-insp-fmt-row">
+    ${L ? `<input type="range" min="0" max="100" step="1" value="${pfdFillPctOf(tpl, shape)}" data-fill-pct aria-label="채움 높이(%)" style="flex:2;" ${pcsOn('change', 'pfdBoardSetFill', [String(nodeId), String(shape.id)])}><span class="pfd-insp-hint" data-fill-val>${pfdFillPctOf(tpl, shape)}%</span>` : ''}
+    <label class="pfd-insp-hint" style="display:flex;align-items:center;gap:4px;">X <input type="number" min="1" max="999" value="${shape.multi || 1}" data-multi-n aria-label="같은 것 개수" style="width:56px;" ${pcsOn('change', 'pfdBoardSetMulti', [String(nodeId), String(shape.id)])}></label>
+  </div></div>`;
+}
+/* ============================================================================
    25b_pfd_symbol_bounds.js — 자동 생성(tools/symbol_bounds.cjs). 손으로 고치지 않는다.
    심볼 그림의 실제 외곽(뷰 좌표). 연결선 끝이 그림 외곽에 닿게 한다(38_pfd_drafting.js pfdShapeBodyBox).
    ========================================================================== */
@@ -29679,6 +30005,48 @@ const PFD_SYMBOL_BBOX = {
   sym_gascylinder:{ x:13, y:1, w:26, h:94 },
   sym_dasharrow:{ x:5, y:7, w:58, h:24 },
   sym_bigarrow:{ x:1, y:5, w:70, h:18 },
+  sym_mpvessel:{ x:7, y:5, w:106, h:173 },
+  sym_bhvessel:{ x:5, y:0.7, w:90, h:111.3 },
+  sym_poolvessel:{ x:4, y:0, w:92, h:113.7 },
+  sym_mobilevessel:{ x:4, y:0, w:92, h:130 },
+  sym_mixerbag:{ x:3, y:3, w:94, h:95 },
+  sym_brxjacket:{ x:6, y:1, w:136, h:227 },
+  sym_centrifuge2:{ x:1, y:3, w:156, h:84 },
+  sym_flex2d:{ x:5, y:3, w:136, h:88 },
+  sym_flex3d:{ x:7, y:5, w:134, h:108 },
+  sym_totebag:{ x:7, y:3, w:86, h:58 },
+  sym_totebag2:{ x:7, y:3, w:86, h:104 },
+  sym_totebag3:{ x:7, y:3, w:86, h:150 },
+  sym_manifold10:{ x:3, y:1, w:266, h:104 },
+  sym_manifold5:{ x:3, y:1, w:136, h:104 },
+  sym_pcbottle:{ x:1, y:1, w:36, h:74 },
+  sym_pcbottle3:{ x:1, y:1, w:84, h:98 },
+  sym_flask2:{ x:6, y:1, w:88, h:116 },
+  sym_flaskcap:{ x:6, y:5, w:88, h:148 },
+  sym_wcbvial:{ x:5, y:1, w:22, h:70 },
+  sym_cartfilter:{ x:1, y:1, w:26, h:51 },
+  sym_midicap:{ x:1, y:1, w:30, h:52 },
+  sym_sshousing:{ x:0.5, y:0, w:49, h:115 },
+  sym_depthhousing1:{ x:0, y:3, w:42, h:90 },
+  sym_depthhousing2:{ x:0, y:3, w:88, h:90 },
+  sym_depthplates:{ x:1, y:3, w:116, h:106 },
+  sym_vfmodule:{ x:1, y:1, w:50, h:96 },
+  sym_tffholder:{ x:1, y:9, w:126, h:72 },
+  sym_ufdfset:{ x:1, y:3, w:134, h:128 },
+  sym_chxskid:{ x:1, y:5, w:120, h:122 },
+  sym_vfxskid:{ x:1, y:5, w:76, h:122 },
+  sym_columnrig:{ x:5, y:1, w:80, h:121 },
+  sym_fumehood:{ x:1, y:3, w:114, h:112 },
+  sym_fit_tee:{ x:1, y:1, w:42, h:32 },
+  sym_fit_cross:{ x:1, y:1, w:40, h:40 },
+  sym_reducer:{ x:1, y:1, w:24, h:28 },
+  sym_tcclamp:{ x:1, y:1, w:22, h:36 },
+  sym_kelly:{ x:3, y:1, w:24, h:43 },
+  sym_steamvalve:{ x:6, y:1, w:37, h:49 },
+  sym_peripump2:{ x:5, y:3, w:34, h:40 },
+  sym_sterilevalve:{ x:3, y:1, w:18, h:42 },
+  sym_naport:{ x:1, y:1, w:27, h:22 },
+  sym_ingold:{ x:0, y:0, w:36.9, h:26.7 },
 };
 /* ============================================================================
    26_pfd_edge_control.js — v85  연결선 자유 조절 (PFD-030, PFD-031, PFD-035)
@@ -30175,13 +30543,13 @@ function pfdDocSchema(){
       _componentId:'string', _instanceId:'string', _componentRole:'string', _variantId:'string', _variantOverride:'any',
       flipX:'boolean', flipY:'boolean', fillOpacity:'number', strokeOpacity:'number', effect:'enum:shadow|glow', effectColor:'color',
       gradient:'object', hidden:'boolean', locked:'boolean', offpageTarget:'string', offpageDir:'enum:in|out', _componentVersion:'number',
-      attachTo:'ref', labelPos:'enum:inside|center|top|bottom|left|right', fontStep:'enum:title|equipment|note',
+      attachTo:'ref', labelPos:'enum:inside|center|top|bottom|left|right', fontStep:'enum:title|equipment|note', fillPct:'number', multi:'number',
     }},
     edges: { data:'pfdEdges', label:'연결선', prefix:'edge', open:false, fields:{
       id:'id!', from:'ref!', to:'ref!', arrow:'enum:none|end|start|both', routeMode:'enum:curve|elbow|straight',
       fromAnchor:anchor, toAnchor:anchor, fromT:'number', toT:'number', waypoints:'points',
       strokeWidth:'number', color:'color', dashed:'boolean', splitRatio:'number', label:'string',
-      orthPts:'points', notes:'object', noteRotate:'boolean', lineKind:'enum:main|aux|dashed|transfer', noteBand:'boolean',
+      orthPts:'points', notes:'object', noteRotate:'boolean', lineKind:'enum:main|aux|dashed|transfer|tube|sus|flow', noteBand:'boolean',
     }},
     nodes: { data:'pfdNodes', label:'분기점·인라인 부품', prefix:'jn', open:true, fields:{
       id:'id!', kind:'enum:junction|inline!', x:'number!', y:'number!', templateId:'string', label:'string', size:'number',
@@ -32444,6 +32812,52 @@ function pfdSetSlideFrame(nodeId, on){
 /* 순수: 발표 자료형 틀의 내용 범위 — 너비 1000 이상, A4 가로 비율(√2), 아래 쪽 번호 자리 */
 const PFD_SLIDE_FRAME_TOP = 64;   // 제목 자리(내용은 이 아래에 둔다)
 function pfdSlideFrameBounds(w, h){ const W = Math.max(1000, w); return { w: W, h: Math.max(h + 30, Math.round(W / Math.SQRT2)) }; }
+/* v138: 16:9 발표 틀 — look 'usp'(흰 바탕, 제목+로고) | 'dsp'(왼쪽 색 띠, 부제, 아래 로고·대외비 문구) */
+const PFD_WIDE_W = 1000, PFD_WIDE_H = 562;
+function pfdFrameWide(nodeId){ const st = DATA.pfdCanvasStyle && DATA.pfdCanvasStyle[nodeId]; return st && st.frame === 'slide' && st.ratio === 'wide' ? (st.look === 'dsp' ? 'dsp' : 'usp') : null; }
+function pfdWideFrameBounds(w, h){ const W = Math.max(PFD_WIDE_W, w + 6, (h + 6) * PFD_WIDE_W / PFD_WIDE_H); return { w: Math.round(W), h: Math.round(W * PFD_WIDE_H / PFD_WIDE_W) }; }
+/* [store] look: 'usp' | 'dsp' | null(틀 끔) */
+function pfdSetWideFrame(nodeId, look){
+  const st = ensurePfdCanvasStyle(nodeId), cur = pfdFrameWide(nodeId);
+  if((look || null) === cur) return false;
+  if(look){ st.frame = 'slide'; st.ratio = 'wide'; if(look === 'dsp') st.look = 'dsp'; else delete st.look; }
+  else { delete st.frame; delete st.ratio; delete st.look; }
+  const pmId = (uoNode(nodeId) || {}).pmId, slide = look && pmId && getPfdSlide(pmId, nodeId);
+  if(slide) slide.h = Math.round((slide.w - 32) * PFD_WIDE_H / PFD_WIDE_W + 32);   // 보드의 슬라이드 상자도 16:9로
+  return true;
+}
+/* [store] 부제(예: 레진·운전 방식) */
+function pfdSetSlideSubtitle(nodeId, val){
+  const node = DATA.nodes.find(n=>n.id===nodeId);
+  const v = String(val || '').slice(0, 160);
+  if(!node || (node.slideSubtitle || '') === v) return false;
+  if(v) node.slideSubtitle = v; else delete node.slideSubtitle;
+  logAudit('PFD', '슬라이드 부제 변경', `${node.name} → ${v || '(없음)'}`);
+  validateData(DATA);
+  return true;
+}
+async function pfdEditSlideSubtitle(nodeId){
+  closePfdBoardMenu();
+  const node = DATA.nodes.find(n=>n.id===nodeId) || {};
+  const v = await uiPrompt('제목 아래 한 줄 설명(레진, 운전 방식 등)', node.slideSubtitle || '', { title:'슬라이드 부제' });
+  if(v == null) return;
+  pfdSetSlideSubtitle(nodeId, v.trim()); renderPfdBoardCanvas();
+}
+function renderPfdWideFrame(nodeId, look, b){
+  const node = DATA.nodes.find(n=>n.id===nodeId) || {}, logo = pfdBoardLogo(node.pmId), title = node.slideTitle || node.name || '', sub = node.slideSubtitle || '';
+  const logoAt = (x, y, anchor)=>logo.image ? `<image class="pfd-sf-logo" href="${escapeXmlAttr(logo.image)}" x="${x - 190}" y="${y - 20}" width="190" height="28" preserveAspectRatio="xMaxYMid meet"/>` : logo.text ? `<text class="pfd-sf-logo" x="${x}" y="${y}" text-anchor="${anchor}">${escapeXml(logo.text)}</text>` : '';
+  if(look === 'dsp') return `<g class="pfd-slide-frame" data-slide-frame="${nodeId}" data-frame-look="dsp" pointer-events="none">
+    <defs><linearGradient id="pfdSfBar_${nodeId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E0302A"/><stop offset=".5" stop-color="#D9D4F0"/><stop offset="1" stop-color="#3CC3D3"/></linearGradient></defs>
+    <rect x="0" y="0" width="4" height="${b.h}" fill="url(#pfdSfBar_${nodeId})"/>
+    <text class="pfd-sf-title pfd-sf-dsp" x="31" y="38">${escapeXml(title.slice(0, 90))}</text>${sub ? `<text class="pfd-sf-sub" x="31" y="62">${escapeXml(sub.slice(0, 110))}</text>` : ''}
+    <text class="pfd-sf-foot" x="${b.w - 240}" y="${b.h - 16}" text-anchor="end">Proprietary and Confidential</text>
+    <text class="pfd-sf-page" x="${b.w - 205}" y="${b.h - 16}" text-anchor="end">${escapeXml(pfdSlidePageNo(nodeId))}  |</text>${logoAt(b.w - 20, b.h - 14, 'end')}
+  </g>`;
+  return `<g class="pfd-slide-frame" data-slide-frame="${nodeId}" data-frame-look="usp" pointer-events="none">
+    <text class="pfd-sf-title" x="29" y="46">${escapeXml(title.slice(0, 90))}</text>${sub ? `<text class="pfd-sf-sub" x="29" y="66">${escapeXml(sub.slice(0, 110))}</text>` : ''}${logoAt(b.w - 21, 38, 'end')}
+    <text class="pfd-sf-page" x="${b.w - 74}" y="${b.h - 22}" text-anchor="end">${escapeXml(pfdSlidePageNo(nodeId))}</text>
+  </g>`;
+}
 /* 보드 로고: 이미지가 있으면 이미지, 없으면 글자 */
 function pfdBoardLogo(pmId){ const b = DATA.pfdBoards && DATA.pfdBoards[pmId]; return { text: (b && b.logoText != null) ? b.logoText : 'LOTTE BIOLOGICS', image: (b && b.logoImage) || '' }; }
 /* [store] 로고 — { text?, image? } (빈 글자면 로고 없음, image ''이면 지움) */
@@ -32462,6 +32876,7 @@ function pfdSlidePageNo(nodeId){
 }
 function renderPfdSlideFrame(nodeId){
   const b = pfdContentBounds(nodeId);
+  if(pfdFrameWide(nodeId)) return renderPfdWideFrame(nodeId, pfdFrameWide(nodeId), b);   // v138
   const node = DATA.nodes.find(n=>n.id===nodeId) || {};
   const pm = DATA.processMaps.find(m=>m.id===node.pmId) || {};
   const logo = pfdBoardLogo(node.pmId);
@@ -33128,17 +33543,24 @@ const PFD_LINE_KINDS = [
   { id:'aux',      label:'보조선',    title:'얇은 실선 — 가스·유틸리티·보조 흐름' },
   { id:'dashed',   label:'점선 흐름', title:'점선 — DSP 흐름·작업자 이동' },
   { id:'transfer', label:'이송 라인', title:'빗금 띠 — 이송 라인(TP). 가운데 주석이 상자 라벨로 붙는다' },
+  { id:'tube',     label:'튜빙',      title:'굵은 베이지 관 — Single-use 튜빙(Pharmed·C-Flex)' },
+  { id:'sus',      label:'SUS 배관',  title:'굵은 회색 관 — 고정 스테인리스 배관' },
+  { id:'flow',     label:'공정 흐름(빨강)', title:'빨간 화살표 — DSP 공정액·버퍼 흐름' },
 ];
+/* v138: 관 모양 선의 굵기·색 — 직접 고친 굵기·색이 있으면 그 값이 이긴다 */
+const PFD_PIPE_LOOK = { tube:{ w:11, c:'#C8BBA6' }, sus:{ w:7, c:'#808080' }, flow:{ w:2.2, c:'#DC291C' } };
 /* 순수: 연결선의 실제 표시 속성 { width, dashed, hatch, arrow } */
 function pfdEdgeLook(e, theme){
   const w = (theme && theme.widths) || { main:2.4, aux:1.2 };
   const kind = e.lineKind || null;
-  const kindW = kind === 'main' ? w.main : kind === 'aux' ? w.aux : kind === 'dashed' ? w.main * 0.75 : kind === 'transfer' ? 7 : null;
+  const kindW = kind === 'main' ? w.main : kind === 'aux' ? w.aux : kind === 'dashed' ? w.main * 0.75 : kind === 'transfer' ? 7 : PFD_PIPE_LOOK[kind] ? PFD_PIPE_LOOK[kind].w : null;
   const ew = parseFloat(e.strokeWidth);
   return {
     width: isFinite(ew) && ew > 0 ? ew : kindW,
     dashed: !!e.dashed || kind === 'dashed',
     hatch: kind === 'transfer',
+    pipe: kind === 'tube' || kind === 'sus',
+    color: e.color || (PFD_PIPE_LOOK[kind] ? PFD_PIPE_LOOK[kind].c : null),
     band: kind === 'transfer' || !!e.noteBand,
   };
 }
@@ -33149,7 +33571,7 @@ function setPfdEdgeKind(nodeId, edgeId, kind){
   if(kind && !PFD_LINE_KINDS.some(k=>k.id===kind)) return false;
   if(kind) edge.lineKind = kind; else delete edge.lineKind;
   delete edge.strokeWidth; delete edge.dashed;
-  if(kind === 'transfer') edge.arrow = 'none';
+  if(kind === 'transfer' || kind === 'tube' || kind === 'sus') edge.arrow = 'none';
   else if(edge.arrow === 'none' && kind) edge.arrow = 'end';
   return true;
 }
@@ -33170,6 +33592,12 @@ function renderPfdEdgeKindSection(nodeId, edge){
     </div>
     ${look.hatch ? '' : `<label class="pfd-insp-check" style="margin-top:6px;"><input type="checkbox" data-note-band ${edge.noteBand?'checked':''} data-on-change="pfdBoardEdgeCommand_e4052a" data-a-change="${pcsArgs([String(nodeId), String(edge.id)])}"> 가운데 주석을 상자 라벨로</label>`}
   </div>`;
+}
+/* v138: 선 색과 같은 화살촉 */
+function pfdEdgeMarkerDefs(edgeId, color){
+  const end = `pfdMkE_${edgeId}`, start = `pfdMkS_${edgeId}`;
+  const mk = (id, d, rx)=>`<marker id="${id}" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="${rx}" refY="5" orient="auto"><path d="${d}" fill="${color}"/></marker>`;
+  return { end, start, defs: `<defs>${mk(end, 'M0,0 L11,5 L0,10 Z', 10)}${mk(start, 'M11,0 L0,5 L11,10 Z', 1)}</defs>` };
 }
 /* 이송 라인(빗금 띠) 그리기: 바깥 테두리 + 흰 띠 + 빗금. d는 연결선 경로 */
 function pfdHatchEdgeSvg(d, width, color){
@@ -35243,6 +35671,7 @@ function pcsSanitizeHtml(html){
    tests/unit/csp.test.cjs가 소스에 인라인 핸들러가 남아 있지 않은지, 쓰인 이름이 모두 등록돼 있는지 검사한다.
    ========================================================================== */
 const PCS_CALLABLE = new Set([
+  'pfdEditSlideSubtitle',
   'dashboardOpenItem',
   'globalSearchOpen',
   'globalSearchSetQuery',
@@ -35661,6 +36090,10 @@ const PCS_HANDLERS = {
   pcsCallWithValue(event, a){ return pcsCall(a[0], a.slice(1).concat([this.value])); },
   /* 공용: [함수, 인자…] + 체크 상자 → 함수(인자…, this.checked) */
   pcsCallWithChecked(event, a){ return pcsCall(a[0], a.slice(1).concat([this.checked])); },
+  /* v138 PFD: 채움 높이·같은 것 개수·16:9 틀 */
+  pfdBoardSetFill(event, a){ pfdSetFillPct(a[0], a[1], this.value); renderPfdBoardCanvas(); refreshPfdBoardRightPanel(); },
+  pfdBoardSetMulti(event, a){ pfdSetMulti(a[0], a[1], this.value); renderPfdBoardCanvas(); refreshPfdBoardRightPanel(); },
+  pfdWideFrame_h(event, a){ pfdSetWideFrame(a[0], pfdFrameWide(a[0]) === a[1] ? null : a[1]); closePfdBoardMenu(); renderPfdBoardCanvas(); },
   /* v130 Mass Balance: Excel 템플릿 미리보기 창(바깥 누르기·Esc로 닫기), 템플릿 파일 고르기 */
   mbTplBackdrop_h(event){ if(event.target === this) mbTemplateClose(); },
   mbTplKeydown_h(event){ if(event.key === 'Escape'){ event.preventDefault(); mbTemplateClose(); } },
@@ -35701,6 +36134,7 @@ const PCS_HANDLERS = {
   rptSecTitle_h(event, a){ if(rptSetSection(a[0], a[1], 'title', this.innerText)) render(); else if(!this.innerText.trim()) render(); },
   rptSecBody_h(event, a){ rptSetSection(a[0], a[1], 'html', this.innerHTML); },   // 다시 그리지 않는다(서식 단추로 이어서 고칠 수 있게)
   async rptSecRemove_h(event, a){ if(!(await uiConfirm('이 섹션을 지울까요? 본문과 그 아래 주석도 함께 지워집니다.', { title: '섹션 삭제', okLabel: '삭제', danger: true }))) return; if(rptRemoveSection(a[0], a[1])) render(); },
+  rptAutoSpec_h(event, a){ if(rptSetAutoSpec(a[0], this.checked)) render(); },
   rptClientAll_h(event, a){ const keys = [...document.querySelectorAll('[data-rpt-table]')].map(e => e.getAttribute('data-rpt-table')); if(rptSetClientAll(a[0], keys, !!a[1])) render(); },
   rptKeepFocus_h(event){ event.preventDefault(); },   // 서식 단추를 눌러도 본문 선택이 그대로
   clientTplBackdrop_h(event){ if(event.target === this) clientTplClose(); },
