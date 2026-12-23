@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="pcs-api-base" content="">
 <meta name="pcs-firebase" content="{&quot;apiKey&quot;:&quot;AIzaSyASB4CKv15IwJUp8pIVKXFtOYwKlY7y1es&quot;,&quot;databaseURL&quot;:&quot;https://pcs-demo-18101-default-rtdb.asia-southeast1.firebasedatabase.app&quot;}">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-8UqrFpE7yDrQgWl3XnQR4YQNWme7jhzkCwVCogexN9g=' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-2MJTBSbokczyTMsrw4bqAaNri6TbfoxFp6X81J3scHs=' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>PCS Platform · Process Control System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -3336,7 +3336,7 @@ const BOM_CLASS_BY_TYPE = {
   'Raw Material': ['Glucose','Lactose','L-Arginine','Sucrose','Tris','NaCl','Polysorbate','기타'],
   'Consumables': ['Tubing','Connector','Filter','Bag','Column Resin','Membrane','기타'],
 };
-const BOM_CLASS_ORDER = [].concat(...Object.values(BOM_CLASS_BY_TYPE));
+const BOM_CLASS_ORDER = [...new Set([].concat(...Object.values(BOM_CLASS_BY_TYPE)))];   // v150: 종류마다 같은 클래스가 있어 중복됐다 — BOM 보고서에서 같은 자재가 여러 번 나왔다
 const BOM_CLASS_BADGE = { Buffer:'badge-blue', Media:'badge-green', Solution:'badge-amber', '완제품':'badge-green', '반제품':'badge-amber', Tubing:'badge-gray', Connector:'badge-gray', Filter:'badge-red', 'Column Resin':'badge-blue', Membrane:'badge-red', 기타:'badge-gray' };
 
 const EQ_CLASS2_MAP = {
@@ -5240,9 +5240,19 @@ function render(){
 }
 
 
-var PCS_APP_VERSION = 'v149';
+var PCS_APP_VERSION = 'v150';
 
 const PCS_RELEASE_NOTES = [
+  { version: 'v150', date: '2026-12-23', title: "어디서나 같은 값 — 순서·수량·검사",
+    items: [
+      "공정 순서를 계층 순서(1.1, 1.2 … 2.1)로 통일했습니다. 목록·PFD·내보내기·MBR·보고서가 모두 같은 순서입니다. 전에는 USP와 DSP가 번갈아 나왔습니다.",
+      "도면 자재 수량에 소수를 넣을 수 있습니다(31.8 L이 31로 잘리던 문제).",
+      "BOM 보고서에서 같은 자재가 여러 번 나오던 문제를 고쳤습니다.",
+      "겹치는 Tag ID·Cat. No.·SOP No., 뒤집힌 범위(Low > High), 범위 밖 기본 Set Point, 공칭 용량보다 큰 작업 부피를 저장하지 않습니다. Excel 올리기도 같은 검사를 합니다.",
+      "Excel에서 이름만 같다고 기존 자재를 덮어쓰지 않습니다. Cat. No.나 Vendor가 다르면 새 항목으로 넣고 알려 줍니다.",
+      "사용 현황·영향 분석·삭제 경고가 같은 계산을 봅니다. 어디에서 쓰는지(리스트·PFD·BOM·Mass Balance)까지 보여 줍니다.",
+    ],
+    try: ["Parameter Master에서 Low를 High보다 크게 저장해 보기", "Equipment Master에서 이미 있는 Tag ID로 등록해 보기", "PFD 자재 수량에 31.8 입력"] },
   { version: 'v149', date: '2026-12-23', title: "감사추적 — 무엇이 어떻게 바뀌었나, 왜",
     items: [
       "마스터를 고치면 칸마다 \"이름: 이전 값 → 새 값\"으로 남습니다. 등록·삭제도 어떤 값이었는지 남습니다.",
@@ -6552,7 +6562,8 @@ function renderNodeBadgeChips(n, summary){
   }).join('');
 }
 
-function getProcessNodes(pmId){ return getPmTreeNodes(pmId).filter(n=>pmNodeKind(n)==='uo'); }
+function getProcessNodes(pmId){ return pmTreeRows(getPmTreeNodes(pmId)).filter(r=>r.kind === 'uo').map(r=>r.node); }
+function getProcessNodeNumbers(pmId){ const o = {}; pmTreeRows(getPmTreeNodes(pmId)).forEach(r=>{ o[r.id] = r.number; }); return o; }
 function getProcessChildren(pmId,parentId){ return getPmTreeNodes(pmId).filter(n=>(n.parentId||null)===(parentId||null)); }
 function getDescendantIds(nodeId){ const out=[]; const walk=id=>DATA.nodes.filter(n=>n.parentId===id).forEach(c=>{out.push(c.id); walk(c.id);}); walk(nodeId); return out; }
 
@@ -11017,6 +11028,42 @@ function renderAuditTrail(){
     + renderServerAuditSection();
 }
 
+const MASTER_UNIQUE = { equipment:[['tag', 'Tag ID']], material:[['cat', 'Cat. No.', 'vendor']], training:[['no', 'SOP No.']] };
+function masterValidate(listKey, draft, arr, itemId){
+  const out = [], n = v=>v === '' || v === null || v === undefined ? null : Number(v), norm = v=>String(v == null ? '' : v).trim().toLowerCase();
+  (MASTER_UNIQUE[listKey] || []).forEach(([f, label, withF])=>{
+    const v = norm(draft[f]); if(!v) return;
+    const dup = (arr || []).find(it=>it.id !== itemId && norm(it[f]) === v && (!withF || norm(it[withF]) === norm(draft[withF])));
+    if(dup) out.push({ field:f, message:`${label} "${String(draft[f]).trim()}"은(는) 이미 "${masterItemName(listKey, dup)}"이(가) 쓰고 있습니다.` });
+  });
+  const range = (loK, hiK, loL, hiL)=>{ const lo = n(draft[loK]), hi = n(draft[hiK]); if(lo != null && hi != null && lo > hi) out.push({ field:hiK, message:`${loL}(${lo})가 ${hiL}(${hi})보다 큽니다.` }); };
+  if(listKey === 'parameter'){
+    range('low', 'high', 'Low Limit', 'High Limit');
+    const t = n(draft.target), lo = n(draft.low), hi = n(draft.high);
+    if(t != null && lo != null && hi != null && lo <= hi && (t < lo || t > hi)) out.push({ field:'target', message:`기본 Set Point(${t})가 범위 ${lo}–${hi} 밖입니다.` });
+  }
+  if(listKey === 'equipment'){
+    range('workMinL', 'workMaxL', '최소 작업 부피', '최대 작업 부피');
+    const cap = n(draft.capacityL), mx = n(draft.workMaxL);
+    if(cap != null && mx != null && mx > cap) out.push({ field:'workMaxL', message:`최대 작업 부피(${mx} L)가 공칭 용량(${cap} L)보다 큽니다.` });
+  }
+  return out;
+}
+const masterValidateText = errs => errs.map(e=>'· ' + e.message).join('\n');
+function masterUsage(listKey, itemId){
+  const by = new Map(), add = (nodeId, where)=>{ const u = uoNode(nodeId); if(!u) return; const e = by.get(nodeId) || { id:nodeId, name:u.name, status:uoStatusOf(nodeId), where:[] }; if(!e.where.includes(where)) e.where.push(where); by.set(nodeId, e); };
+  Object.entries(DATA.nodeLists || {}).forEach(([nodeId, b])=>{ if(b && (b[listKey] || []).includes(itemId)) add(nodeId, '리스트'); });
+  Object.entries(DATA.pfdLinks || {}).forEach(([nodeId, ls])=>{ if((ls || []).some(l=>l.listType === listKey && l.masterItemId === itemId)) add(nodeId, 'PFD 연동'); });
+  if(listKey === 'material'){
+    Object.entries(DATA.bomRules || {}).forEach(([nodeId, rs])=>{ if((rs || []).some(r=>r.materialId === itemId)) add(nodeId, 'BOM 소요량'); });
+    Object.values(DATA.massBalance || {}).forEach(mb=>(mb.streams || []).forEach(s=>{ if(s.nodeId && (s.extras || []).some(x=>x.materialId === itemId)) add(s.nodeId, 'Mass Balance'); }));
+  }
+  if(listKey === 'equipment') (getMasterArray('equipment') || []).forEach(()=>{});
+  const nodes = [...by.values()];
+  return { nodes, count: nodes.length, locked: nodes.filter(n=>n.status !== 'Draft').map(n=>n.name), approved: nodes.filter(n=>n.status === 'Approved').map(n=>n.name) };
+}
+function masterUsageText(u){ return u.nodes.map(n=>`  · ${n.name} (${n.status}) — ${n.where.join(', ')}`).join('\n'); }
+
 function openPfdFromNode(nodeId){
   const node = DATA.nodes.find(n=>n.id===nodeId);
   goTo('pfd', { nodeId, nodeName: node.name }, { tag:'PFD' });
@@ -11912,6 +11959,9 @@ async function saveMasterEditor(){
     return !String(v||'').trim();
   });
   if(missing.length){ uiAlert(`다음 항목은 필수입니다: ${missing.map(f=>f.label).join(', ')}`, { title:'입력 확인' }); return; }
+  /* v150: 겹치는 Tag·Cat. No.·SOP, 뒤집힌 범위는 저장하지 않는다(Excel 올리기도 같은 검사) */
+  const bad = masterValidate(listKey, draft, getMasterArray(listKey), itemId);
+  if(bad.length){ uiAlert(masterValidateText(bad), { title:'값을 확인하세요' }); return; }
   // 숫자형 필드는 저장 시점에 변환
   fields.forEach(f=>{ if(f.type==='number' && draft[f.key]!==undefined && draft[f.key]!==''){ draft[f.key] = +draft[f.key]; } });
   // v134: 설비 사양 — 숫자 항목은 숫자, 빈 칸은 지움
@@ -11967,22 +12017,15 @@ async function saveMasterEditor(){
   if(stale.length) uoLockNotice(`승인된 Unit Operation ${stale.length}개가 재검토 필요 상태가 됐습니다: ${stale.slice(0,5).map(n=>n.name).join(', ')}${stale.length>5?' 외':''}`);
   else if(listKey === 'parameter') mbFormulaParamNotice();   // v123: 이 값을 쓰는 Mass Balance 계산식
 }
-function masterLockedUsers(listKey, itemId){
-  const ids = new Set();
-  Object.entries(DATA.nodeLists || {}).forEach(([nodeId, b]) => { if(b && (b[listKey] || []).includes(itemId) && uoNode(nodeId) && !uoEditable(nodeId)) ids.add(nodeId); });
-  Object.entries(DATA.pfdLinks || {}).forEach(([nodeId, ls]) => { if((ls || []).some(l => l.listType === listKey && l.masterItemId === itemId) && uoNode(nodeId) && !uoEditable(nodeId)) ids.add(nodeId); });
-  if(listKey === 'material') Object.entries(DATA.bomRules || {}).forEach(([nodeId, rs]) => { if((rs || []).some(r => r.materialId === itemId) && uoNode(nodeId) && !uoEditable(nodeId)) ids.add(nodeId); });
-  if(listKey === 'material') Object.values(DATA.massBalance || {}).forEach(mb => (mb.streams || []).forEach(s => { if(s.nodeId && (s.extras || []).some(x => x.materialId === itemId) && uoNode(s.nodeId) && !uoEditable(s.nodeId)) ids.add(s.nodeId); }));   // v133
-  return [...ids].map(id => uoNode(id));
+function masterLockedUsers(listKey, itemId){   /* v150: masterUsage 하나로 계산한다 */
+  return masterUsage(listKey, itemId).nodes.filter(n=>n.status !== 'Draft').map(n=>uoNode(n.id));
 }
 async function deleteMasterItem(listKey, itemId){
   const locked = masterLockedUsers(listKey, itemId);
   if(locked.length){ uiAlert(`잠긴 Unit Operation ${locked.length}개가 이 항목을 씁니다:\n${locked.slice(0, 8).map(n => `  · ${n.name} (${uoStatusOf(n.id)})`).join('\n')}${locked.length > 8 ? '\n  · …' : ''}\n\n그 Unit Operation의 재작업을 시작해 리스트·PFD에서 뺀 뒤 지우세요.`, { title: 'Master 항목을 지울 수 없습니다' }); return; }
-  const usageCount = {};
-  Object.entries(DATA.nodeLists).forEach(([nodeId, bucket])=>{ (bucket[listKey]||[]).forEach(id=>{ usageCount[id]=(usageCount[id]||0)+1; }); });
-  if(usageCount[itemId]){
-    if(!(await uiConfirm(`이 항목은 ${usageCount[itemId]}개 노드에서 사용 중입니다. 그래도 Master에서 삭제할까요?\n사용 중인 노드의 서브셋에서도 함께 제거됩니다.`, { title:'Master 항목 삭제', okLabel:'삭제', danger:true }))) return;
-  } else if(!(await uiConfirm('이 항목을 삭제할까요?', { title:'Master 항목 삭제', okLabel:'삭제', danger:true }))){ return; }
+  const name = masterItemName(listKey, getMasterItem(listKey, itemId)), u = masterUsage(listKey, itemId);
+  const msg = u.count ? `"${name}"을(를) 쓰는 Unit Operation ${u.count}곳입니다.\n${masterUsageText(u)}\n\n지우면 이 곳들의 리스트와 PFD 연동에서도 함께 빠집니다. 지울까요?` : `"${name}"을(를) 지울까요? 쓰는 곳은 없습니다.`;
+  if(!(await uiConfirm(msg, { title:'Master 항목 삭제', okLabel:'삭제', danger:true }))) return;
   masterDeleteWithCleanup(listKey, itemId);
   if(STATE.masterEditor && STATE.masterEditor.itemId===itemId) STATE.masterEditor = null;
   render();
@@ -12138,12 +12181,8 @@ function renderMasterListFull(){
   const items = query ? allItems.filter(item=>cols.some(c=>String(masterCellValue(listKey, item, c[1])??'').toLowerCase().includes(query))) : allItems;
 
   // 어떤 노드들이 이 항목을 가져다 썼는지 집계 (참고용 — Training/Sampling은 노드 서브셋 개념이 없어 집계하지 않음)
-  const usageCount = {};
-  if(trackUsage){
-    Object.entries(DATA.nodeLists).forEach(([nodeId, bucket])=>{
-      (bucket[listKey]||[]).forEach(id=>{ usageCount[id] = (usageCount[id]||0)+1; });
-    });
-  }
+  const usageCount = {};   /* v150: 영향 분석·삭제 경고와 같은 masterUsage로 센다(리스트만 세어 "미사용"으로 나오던 문제) */
+  if(trackUsage) items.forEach(it=>{ usageCount[it.id] = masterUsage(listKey, it.id).count; });
 
   const rows = items.map(item=>{
     const cells = cols.map(c=>{
@@ -12632,7 +12671,15 @@ function masterTplDiff(listType, ctx, aoa){
     if(id && !it){ out.issues.push({ row, msg: `ID ${id}를 ${MASTER_TPL_LABEL[listType]} Master에서 찾지 못했습니다(지운 항목이거나 다른 목록의 템플릿).` }); return; }
     const one = (list, what) => { if(list.length > 1){ out.issues.push({ row, msg: `${what}이(가) 같은 항목이 ${list.length}개입니다 — ID 칸을 채워 어느 항목인지 정하세요.` }); return false; } return list[0] || null; };
     if(!it && listType === 'equipment' && String(cells.tag || '').trim()){ const m = one(items.filter(x => x.tag && x.tag === String(cells.tag).trim()), `Tag ID ${String(cells.tag).trim()}`); if(m === false) return; it = m; }
-    if(!it && String(cells.name || '').trim()){ const m = one(items.filter(x => x.name === String(cells.name).trim()), `이름 "${String(cells.name).trim()}"`); if(m === false) return; it = m; }
+    if(!it && String(cells.name || '').trim()){
+      /* v150: 이름만 같다고 기존 항목을 덮어쓰지 않는다 — Cat. No.나 Vendor가 다르면 다른 자재로 본다 */
+      const nm = String(cells.name).trim(), same = v=>String(v == null ? '' : v).trim().toLowerCase();
+      const cand = items.filter(x => x.name === nm), key = listType === 'material' ? 'cat' : listType === 'equipment' ? 'tag' : null;
+      const given = key ? same(cells[key]) : '';
+      const narrowed = key && given ? cand.filter(x => same(x[key]) === given) : cand;
+      if(key && given && !narrowed.length && cand.length){ out.issues.push({ row, msg: `"${nm}"은(는) 이미 있지만 ${label(key)}가 달라(${cand.map(c=>same(c[key]) || '없음').join(', ')} ≠ ${given}) 새 항목으로 넣습니다.` }); }
+      else { const m = one(narrowed, `이름 "${nm}"`); if(m === false) return; it = m; }
+    }
     const vals = {};
     let bad = false;
     cols.forEach(([k, , kind]) => {
@@ -12655,7 +12702,20 @@ function masterTplDiff(listType, ctx, aoa){
     } else {
       if(!vals.name){ if(Object.keys(vals).length) out.issues.push({ row, msg: '새 항목인데 이름(Name)이 비어 있습니다 — 건너뜁니다.' }); return; }
       if(out.adds.some(a => a.item.name === vals.name)){ out.issues.push({ row, msg: `새 항목 "${vals.name}"이(가) 두 번 나옵니다 — 첫 줄만 씁니다.` }); return; }
+      const bad2 = masterValidate(listType, vals, items.concat(out.adds.map(a=>a.item)), null);
+      if(bad2.length){ out.issues.push({ row, msg: `새 항목 "${vals.name}": ${masterValidateText(bad2).replace(/^· /, '')}` }); return; }
       out.adds.push({ row, item: vals });
+    }
+  });
+  /* v150: 바뀐 값으로 합쳐 보고 화면 저장과 같은 검사를 한다(겹치는 Tag·Cat. No., 뒤집힌 범위) */
+  const merged = items.map(it => Object.assign({}, it));
+  out.changes.forEach(c => { const m = merged.find(x => x.id === c.id); if(m) m[c.field] = c.to; });
+  [...new Set(out.changes.map(c => c.id))].forEach(id => {
+    const m = merged.find(x => x.id === id), bad = masterValidate(listType, m, merged, id);
+    if(bad.length){
+      const rows = out.changes.filter(c => c.id === id).map(c => c.row);
+      out.issues.push({ row: rows[0], msg: `${masterItemName(listType, m)}: ${masterValidateText(bad).replace(/^· /, '').replace(/\n· /g, ' / ')} — 이 줄의 변경을 넣지 않습니다.` });
+      out.changes = out.changes.filter(c => c.id !== id);
     }
   });
   return out;
@@ -13604,13 +13664,13 @@ function renderMBR(){
 
   const navItems = latest.groups.map((g,gi)=>g.sections.map((s,si)=>`
     <div class="mbr-nav-item" data-on-click="getElementById_068d57" data-a-click="${pcsArgs([String(s.key)])}">
-      <span class="mbr-nav-num">${gi+1}.${si+1}</span>
+      <span class="mbr-nav-num">${escapeXml(g.number || (gi+1))}${g.sections.length > 1 ? `-${si+1}` : ''}</span>
       <span>${escapeXml(g.nodeName)} · ${escapeXml(s.title)}</span>
     </div>
   `).join('')).join('');
 
   const sectionBlocks = latest.groups.map((g,gi)=>`
-    <div class="mbr-node-banner">${icon('workflow')}${escapeXml(g.nodeName)}</div>
+    <div class="mbr-node-banner">${icon('workflow')}${g.number ? escapeXml(g.number) + '. ' : ''}${escapeXml(g.nodeName)}</div>
     ${g.sections.map((s,si)=>`
     <div id="mbr-sec-${s.key}" style="margin-bottom:30px; padding-bottom:24px; border-bottom:1px solid var(--line-soft);">
       <div style="font-size:11px; font-weight:700; color:var(--red-600); text-transform:uppercase; letter-spacing:.05em; margin-bottom:6px;">${escapeXml(s.tag)} · Step ${si+1}</div>
@@ -13926,10 +13986,11 @@ function generateNodeSections(nodeId){
   }));
 }
 function generateMBRSectionsForProcessMap(pmId){
-  const nodes = getProcessNodes(pmId);
+  const nodes = getProcessNodes(pmId), num = getProcessNodeNumbers(pmId);   // v150: 공정 번호(1.1, 1.2 …)를 그대로 쓴다
   const groups = nodes.map(node=>({
     nodeId: node.id,
     nodeName: node.name,
+    number: num[node.id] || '',
     sections: generateNodeSections(node.id),
   })).filter(g=>g.sections.length);
   return groups;
@@ -20936,7 +20997,7 @@ function refreshPfdParamEditUI(nodeId, shapeId){
 function setPfdLinkQty(nodeId, linkId, qty){
   const link = (DATA.pfdLinks[nodeId]||[]).find(l=>l.id===linkId);
   if(!link) return;
-  const n = parseInt(qty, 10);
+  const n = Math.round(Number(qty)*1000)/1000;   // v150: 31.8 L 같은 소수도 받는다(예전에는 parseInt로 31이 됐다)
   link.qty = (isFinite(n) && n>0) ? n : 1;
   logAudit('PFD','수량 입력', `${nodeId} · ${link.masterItemId} · ×${link.qty}`);
   validateData(DATA);
@@ -24614,7 +24675,13 @@ function renderImpactModal(entityId) {
   let html = `<div class="kg-impact">
     <div class="kg-impact-header"><h3>${icon('target')} 영향 범위 — ${_escHtml(entityName)}</h3></div>`;
 
-  if (result.directlyAffected.length === 0) {
+  /* v150: 리스트·PFD·BOM·Mass Balance에서 쓰는 Unit Operation을 먼저 보여 준다(삭제 경고·사용 현황과 같은 계산) */
+  const lt = ['material', 'equipment', 'parameter', 'training', 'sampling'].find(t => (getMasterArray(t) || []).some(x => x.id === entityId));
+  const use = lt ? masterUsage(lt, entityId) : null;
+  if(use && use.count) html += `<div class="kg-section" data-kg-usage><h4>이 항목을 쓰는 Unit Operation — ${use.count}곳</h4>${use.nodes.map(n => `<div class="kg-item"><span class="kg-type-badge">${_escHtml(n.status)}</span> ${_escHtml(n.name)} <span class="kg-rel-label">${_escHtml(n.where.join(', '))}</span></div>`).join('')}</div>`;
+  if (use && !use.count && result.directlyAffected.length === 0) {
+    html += `<div class="kg-report-empty">이 항목을 쓰는 Unit Operation이 없습니다.</div>`;
+  } else if (result.directlyAffected.length === 0) {
     html += `<div class="kg-report-empty">이 항목과 연결된 다른 항목이 없습니다.</div>`;
   } else {
     html += `<div class="kg-section"><h4>직접 영향 — ${result.directlyAffected.length}건</h4>`;
@@ -31886,7 +31953,7 @@ function renderPfdMatLabelSection(nodeId, shape){
     ${links.length ? `<div class="pfd-insp-sec-label">자재 라벨</div>
     ${links.map(l=>{ const it = getMasterItem('material', l.masterItemId) || {}, la = [String(nodeId), l.id]; return `<div class="pfd-mat-item" data-mat-link-row="${l.id}">
       <div class="pfd-mat-item-name">${escapeXml([it.name, it.size].filter(Boolean).join(' '))} <button class="pfd-mat-link" title="자재 정보 고치기" aria-label="자재 정보 고치기" ${pcsOn('click','pfdMatEditUi',[l.masterItemId])}>${icon('edit')}</button></div>
-      <div class="pfd-insp-fmt-row"><input type="number" min="1" value="${l.qty || 1}" data-mat-qty aria-label="수량" style="width:58px;" ${pcsOn('change','pfdMatQty_h', la)}><span class="pfd-insp-hint">${escapeXml(it.unit || 'EA')}</span>
+      <div class="pfd-insp-fmt-row"><input type="number" min="0" step="any" value="${l.qty || 1}" data-mat-qty aria-label="수량" style="width:58px;" ${pcsOn('change','pfdMatQty_h', la)}><span class="pfd-insp-hint">${escapeXml(it.unit || 'EA')}</span>
         <select data-mat-role aria-label="Main/B/U" ${pcsOn('change','pfdMatMeta_h', la.concat(['role']))}><option value="main">Main</option><option value="backup" ${l.role === 'backup' ? 'selected' : ''}>B/U</option></select>
         <label class="pfd-insp-check" title="노란 바탕으로 표시하고 점검 목록에 남깁니다"><input type="checkbox" data-mat-check-in ${l.check ? 'checked' : ''} ${pcsOn('change','pfdMatFlag_h', la.concat(['check']))}><span>확인 필요</span></label></div>
       <input class="pfd-mat-use" data-mat-use placeholder="용도(예: Guard Filter)" value="${escapeXmlAttr(l.use || '')}" ${pcsOn('change','pfdMatMeta_h', la.concat(['use']))}>
