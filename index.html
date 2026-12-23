@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="pcs-api-base" content="">
 <meta name="pcs-firebase" content="{&quot;apiKey&quot;:&quot;AIzaSyASB4CKv15IwJUp8pIVKXFtOYwKlY7y1es&quot;,&quot;databaseURL&quot;:&quot;https://pcs-demo-18101-default-rtdb.asia-southeast1.firebasedatabase.app&quot;}">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-6YJenSxfcNOA92/Y6cvitgZNlXBlCKZrjKlPqn2510A=' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-IjX+S4fjHSajSfur8acO/kdE0BmTm2zwCb94DRTPt8Q=' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>PCS Platform · Process Control System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -2988,6 +2988,15 @@ textarea.ui-dialog-input{resize:vertical; min-height:72px;}
 .pm-empty-hint b{font-size:14px; color:var(--burgundy-900);}
 .pm-empty-hint p{font-size:12px; color:var(--ink-500); margin:6px 0 10px;}
 .pm-empty-actions{display:flex; gap:8px; justify-content:center; flex-wrap:wrap;}
+
+/* v144: 빠른 작성 */
+.pfd-slot-ghost{cursor:pointer;} .pfd-slot-ghost rect{fill:#F5EFFF; stroke:#7C3AED; stroke-width:.8; stroke-dasharray:3 2;} .pfd-slot-ghost text{fill:#5B21B6; font-weight:600; font-family:Pretendard, 'Malgun Gothic', Arial, sans-serif;}
+.pfd-slot-bar{border:1px solid #C4B5FD; background:#FAF7FF; border-radius:10px; padding:9px; margin-bottom:10px;} .pfd-slot-head{display:flex; justify-content:space-between; gap:8px; font-size:12px; margin-bottom:7px;} .pfd-slot-now{font-weight:700; color:#5B21B6;} .pfd-slot-btns{display:flex; flex-wrap:wrap; gap:5px;}
+.pfd-pipe-parts{display:flex; flex-wrap:wrap; gap:5px;} .pfd-pipe-drop .pfd-edge{filter:drop-shadow(0 0 3px #7C3AED) drop-shadow(0 0 3px #7C3AED);}
+.pfd-new-btn{width:100%; margin-bottom:8px;} .pfd-new-grid{display:flex; gap:16px; min-height:100%;} .pfd-new-list{width:270px; flex-shrink:0;} .pfd-new-group{font-size:11px; font-weight:700; color:var(--ink-500); margin:10px 0 5px;}
+.pfd-new-item{display:block; width:100%; text-align:left; border:1px solid var(--line); border-radius:8px; background:#fff; padding:8px 10px; margin-bottom:5px; cursor:pointer;} .pfd-new-item b{display:block; font-size:13px;} .pfd-new-item small{color:var(--ink-500); font-size:11px; line-height:1.35; display:block;} .pfd-new-item.on, .pfd-new-page.on{border-color:#7C3AED; background:#FAF7FF; box-shadow:0 0 0 1px #7C3AED;}
+.pfd-new-main{flex:1; min-width:0;} .pfd-new-form{display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end; margin-bottom:12px;} .pfd-new-form label{font-size:12px; color:var(--ink-500); display:flex; flex-direction:column; gap:4px;} .pfd-new-form .pfd-insp-nameinput{width:330px;} .pfd-new-form .pfd-mat-cls{width:auto; margin:0;} .pfd-new-prev svg{width:100%; height:auto; border:1px solid var(--line); border-radius:8px; display:block;}
+.pfd-new-pages{display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:12px;} .pfd-new-page{border:1px solid var(--line); border-radius:10px; background:#fff; padding:8px; cursor:pointer; text-align:left; font-size:12px;} .pfd-new-page:disabled{opacity:.5; cursor:default;} .pfd-new-thumb{display:flex; align-items:center; justify-content:center; height:130px; overflow:hidden; margin-bottom:6px; color:var(--ink-500);} .pfd-new-thumb img{max-width:100%; max-height:100%;}
 </style>
 </head>
 <body>
@@ -5553,14 +5562,25 @@ function render(){
 /* -------- DASHBOARD -------- */
 /* ============================================================================
    05b_release_notes.js — v111  앱 버전과 "이번 버전에서 바뀐 점"
-   · PCS_APP_VERSION은 build.sh가 빌드 번호로 바꿔 넣는다(v143 자리).
+   · PCS_APP_VERSION은 build.sh가 빌드 번호로 바꿔 넣는다(v144 자리).
    · PCS_RELEASE_NOTES 맨 앞 항목은 항상 이번 빌드 버전이어야 한다(tests/unit/release-notes.test.cjs가 검사).
      버전을 올릴 때 여기 맨 앞에 한 항목을 넣는다. 테스트하는 사람이 무엇을 눌러 보면 되는지(try)를 같이 쓴다.
    · 오른쪽 위 사용자 메뉴 → "버전 vN · 바뀐 점" 으로 열고, 새 버전으로 처음 열면 알림을 한 번 띄운다.
    ========================================================================== */
-var PCS_APP_VERSION = 'v143';
+var PCS_APP_VERSION = 'v144';
 
 const PCS_RELEASE_NOTES = [
+  { version: 'v144', date: '2026-12-23', title: "PFD 빠른 작성 — 템플릿·빈 자리 채우기·배관에 끼우기",
+    items: [
+      "PFD 편집 → 섹션 탭 \"+ 새 장\": 조제, 플라스크 확장, Seed·Production 바이오리액터, 하베스트, DSP 전체 흐름, 크로마토그래피, 바이러스 여과, UF/DF·원료 충전 장을 템플릿으로 그립니다. 용기 종류와 개수를 고르면 미리보기가 바뀝니다.",
+      "템플릿의 자재·설비 자리는 비어 있고 \"+ 멸균 필터 0.2 µm\"처럼 보입니다. 자재 탭에서 검색하고 Enter를 치면 채우고 다음 자리로 갑니다. 안 쓰는 부품은 빼면 배관이 다시 이어집니다.",
+      "자재나 도형을 배관 위로 끌어다 놓으면 배관을 갈라 끼웁니다. 배관을 누르면 필터·클램프·리듀서·펌프·3-Way와 묶음(여과 2단, 펌프 이송, 무균 연결)을 한 번에 끼울 수 있습니다.",
+      "\"배관 곧게 펴기\"로 부품을 한 줄에 맞추고, 용기에는 벤트 필터와 가스 공급을 한 번에 붙입니다.",
+      "자재 라벨은 서로·배관·표와 겹치지 않는 자리와 폭을 스스로 찾습니다. 손으로 옮긴 라벨은 그대로 둡니다. \"라벨 겹침 정리\"로 장 전체를 다시 맞출 수 있습니다.",
+      "\"지난 PFD에서\": 다른 PCS의 장을 골라 자재까지 그대로, 또는 모양만(자재는 빈 자리로) 가져옵니다.",
+      "비어 있는 Main·B/U 표, 합계 상자는 내보낼 때 빠집니다. 자동 배관이 용기 벽을 따라 꺾이던 문제를 고쳤습니다.",
+    ],
+    try: ["PFD 편집 → 섹션 → + 새 장 → 조제 → 백·병 → 그리기", "자재 탭에서 검색 → Enter를 되풀이해 빈 자리 채우기"] },
   { version: 'v143', date: '2026-12-23', title: "PowerPoint PFD 가져오기",
     items: [
       "PFD 편집 → 내보내기 메뉴의 \"PPT 가져오기\": 쓰던 .pptx·.pptm을 고르면 모든 장을 읽어 무엇을 찾았는지 먼저 보여 줍니다. 매크로는 실행하지 않습니다.",
@@ -15618,7 +15638,7 @@ function renderPfdComponentThumb(comp){
 function renderPfdBoardNavList(pmId){
   const board = ensurePfdBoard(pmId);
   const focusId = pfdBoardState.focusNodeId;
-  return `<div class="pfd-board-nav-list" id="pfdBoardNav">${board.slides.map((s,i)=>{
+  return `<button class="btn btn-sm btn-primary pfd-new-btn" data-new-page ${pcsOn('click','pfdNewPageOpen',[String(pmId)])}>+ 새 장 (템플릿·지난 PFD)</button><div class="pfd-board-nav-list" id="pfdBoardNav">${board.slides.map((s,i)=>{
     const node = DATA.nodes.find(n=>n.id===s.nodeId);
     if(!node) return '';
     const act = focusId ? (focusId===s.nodeId) : (pfdBoardState.activeNodeId===s.nodeId);
@@ -16040,6 +16060,7 @@ function renderPfdBoardInspector(nodeId, shapeId){
       </div>
 
       ${renderPfdMatLabelSection(nodeId, shape)}
+      ${renderPfdVentSection(nodeId, shape, tpl)}
       ${renderPfdShapeKindSection(shape)}
       ${renderPfdLiquidSection(nodeId, shape, tpl)}
       ${renderPfdContentSection(nodeId, shape, tpl)}
@@ -16935,7 +16956,7 @@ function attachPfdBoardEvents(wrap, pmId){
      목록의 순서가 곧 우선순위다. 새 도구는 해당 목록에 함수를 끼워 넣는다. */
   const c = { svg, wrap, pmId, screenPt, boardPt, slideFitInfo, slideLocalPt, shapeCenterBoardPt };
   const MOUSEDOWN_EARLY = [pfdMdRulerGuide, pfdMdSpacePan, pfdMdLockedSlide, pfdMdEdgeEnd, pfdMdEdgeSegment, pfdMdEdgeWaypoint];
-  const MOUSEDOWN_TOOLS = [pfdMdTableBorder, pfdMdInsertStart, pfdMdFormatBrush, pfdMdPenPoint, pfdMdPathVertex, pfdMdRotateHandle, pfdMdResizeHandle, pfdMdConnectHandle, pfdMdMatLabel, pfdMdNetNode, pfdMdTextObject, pfdMdSlideContent, pfdMdSlideResize, pfdMdSlideMove];
+  const MOUSEDOWN_TOOLS = [pfdMdSlot, pfdMdTableBorder, pfdMdInsertStart, pfdMdFormatBrush, pfdMdPenPoint, pfdMdPathVertex, pfdMdRotateHandle, pfdMdResizeHandle, pfdMdConnectHandle, pfdMdMatLabel, pfdMdNetNode, pfdMdTextObject, pfdMdSlideContent, pfdMdSlideResize, pfdMdSlideMove];
   const MOUSEMOVE = [pfdMvMatLabel, pfdMvRulerGuide, pfdMvTableBorder, pfdMvEdgeEnd, pfdMvEdgeSegment, pfdMvRotate, pfdMvSlideDrag, pfdMvMarquee, pfdMvPathVertex, pfdMvNetNode, pfdMvWaypoint, pfdMvInsert, pfdMvText, pfdMvConnect, pfdMvTable, pfdMvResize, pfdMvShape, pfdMvPan];
   const MOUSEUP = [pfdUpMatLabel, pfdUpRulerGuide, pfdUpTableBorder, pfdUpEdgeEnd, pfdUpEdgeSegment, pfdUpRotate, pfdUpResize, pfdUpTable, pfdUpNetNode, pfdUpWaypoint, pfdUpInsert, pfdUpText, pfdUpPathVertex, pfdUpConnect, pfdUpMarquee, pfdUpSlide, pfdUpPan, pfdUpShape];
 
@@ -18728,7 +18749,7 @@ function setPfdBoardLeftTab(tab){
   const c=document.getElementById('pfdEditorLeftContent');
   if(c) c.innerHTML = renderPfdBoardLeftContent(pfdBoardState.pmId);
   document.querySelectorAll('.pfd-editor-left .pfd-editor-panel-tab').forEach(t=>{
-    const isThis = t.getAttribute('onclick')?.includes(`'${tab}'`);
+    const isThis = (t.getAttribute('data-a-click') || '').includes(`"${tab}"`);   // v144: 인라인 핸들러를 옮긴 뒤(v101)로 고른 탭 표시가 안 바뀌던 것
     t.classList.toggle('active', !!isThis);
   });
 }
@@ -19415,6 +19436,7 @@ function pfdLibDragMove(e){
   d.ghost.style.left = e.clientX - 40 + 'px';
   d.ghost.style.top = e.clientY - 30 + 'px';
   d.ghost.style.display = 'block';
+  pfdPipeDropHint(e.clientX, e.clientY, d.tpl);
 }
 function pfdLibDragEnd(e){
   document.removeEventListener('mousemove', pfdLibDragMove);
@@ -19428,6 +19450,7 @@ function pfdLibDragEnd(e){
     return;
   }
   pfdLibDrag = null;
+  if(pfdBoardState.activeNodeId && uoEditable(pfdBoardState.activeNodeId) && pfdPipeDrop(e.clientX, e.clientY, d.templateId, null)) return;   // v144: 배관 위면 끼운다
   const svg = document.getElementById('pfdBoardSvg');
   if(!svg) return;
   const r = svg.getBoundingClientRect();
@@ -19524,6 +19547,7 @@ function pfdAnchorPoint(shape, anchor, otherCenter, t){
   }
   // v96: 용기·바이오리액터는 몸체 외곽에 닿는다
   const _body = pfdShapeBodyBox(shape);
+  if(!_body && shape.rotation && Math.abs(Math.abs(shape.rotation) % 180 - 90) < 1) shape = { x: cx - shape.h/2, y: cy - shape.w/2, w: shape.h, h: shape.w };   // v144: 90도 돌린 부품은 보이는 외곽에 닿는다
   if(_body) shape = _body;
   if(a === 'auto'){
     const dx = otherCenter.cx - cx, dy = otherCenter.cy - cy;
@@ -20760,7 +20784,7 @@ function renderPfdShapeSvg(nodeId, s, isSelected){
       ${fx.defs}<g class="pfd-shape-bodywrap" ${fx.attrs}>${fx.flip ? `<g transform="${fx.flip}">${bodySvg}</g>` : bodySvg}</g>
       ${titleSvg}
       ${valuesSvg}
-      ${pfdMultiMarkSvg(s)}${pfdMatLabelSvg(nodeId, s)}
+      ${pfdMultiMarkSvg(s)}${pfdMatLabelSvg(nodeId, s)}${s.slot ? pfdSlotGhostSvg(nodeId, s) : ''}
       ${badgeSvg}
       ${tagBadgeSvg}
       ${transferBadgesSvg}
@@ -21132,6 +21156,7 @@ function addPfdShape(nodeId, label){
   renderPfdBoardCanvas();
 }
 function deletePfdShape(nodeId, shapeId){
+  pfdHealPipe(nodeId, shapeId);   // v144: 배관에 끼운 부품이면 배관을 다시 잇는다
   DATA.pfdShapes[nodeId] = ensurePfdShapes(nodeId).filter(s=>s.id!==shapeId);
   DATA.pfdShapes[nodeId].forEach(s=>{ if(s.attachTo === shapeId) delete s.attachTo; });   // v95: 붙은 도형은 떼어 남긴다
   DATA.pfdEdges[nodeId] = ensurePfdEdges(nodeId).filter(e=>e.from!==shapeId && e.to!==shapeId);
@@ -27176,7 +27201,7 @@ const UO_CONTENT_MUTATORS = {
   addPfdEdge:uoArg(0), removePfdEdge:uoArg(0), setPfdEdgeArrow:uoArg(0), togglePfdEdgeDashed:uoArg(0), setPfdEdgeStrokeWidth:uoArg(0),
   setPfdEdgeRouteMode:uoArg(0), setPfdEdgeAnchor:uoArg(0), addPfdEdgeWaypoint:uoArg(0), removePfdEdgeWaypoint:uoArg(0),
   pfdReconnectEdge:uoArg(0), clearPfdEdgeWaypoints:uoArg(0), setPfdEdgeColor:uoArg(0), pfdChangeShapeTemplate:uoArg(0),
-  pfdDocImport:uoArg(0), pfdFlipShapes:uoArg(0), pfdAlignToSlide:uoArg(0), pfdSetShapeFx:uoArg(0), pfdSetShapeFlag:uoArg(0), pfdSetShapeRotation:uoArg(0), setPfdEdgeNote:uoArg(0), setPfdEdgeNoteRotate:uoArg(0), setPfdEdgeOrthPts:uoArg(0), pfdSetLineJumps:uoArg(0), pfdAddTableFromRows:uoArg(0), pfdAddPastedImage:uoArg(0), pfdTableSetStyle:uoArg(0), pfdTableSetCells:uoArg(0), pfdTableSetLineBg:uoArg(0), pfdTableSetColAlign:uoArg(0), pfdTableMerge:uoArg(0), pfdTableSplit:uoArg(0), setPfdTextRich:uoArg(0), pfdSetSlideFrame:uoArg(0), pfdSetWideFrame:uoArg(0), pfdSetSlideSubtitle:uoArg(0), pfdSetFillPct:uoArg(0), pfdSetMulti:uoArg(0), pfdPlaceMaster:uoArg(0), pfdSetMatLabel:uoArg(0), pfdSetLinkMeta:uoArg(0), pfdSetEqLabel:uoArg(0), pfdAddAutoTable:uoArg(0), pfdSetPrep:uoArg(0), pfdSetAutoQuery:uoArg(0), pfdSetPrepRef:uoArg(0), pfdSetSampling:uoArg(0), pfdSetOffpage:uoArg(0), pfdSetUserGuide:uoArg(0), pfdAddCalloutTable:uoArg(0), pfdFreezeCalloutTable:uoArg(0), pfdBooleanShapes:uoArg(0), pfdUpdateInstanceFromMaster:uoArg(0), setPfdEdgeKind:uoArg(0), setPfdEdgeNoteBand:uoArg(0), pfdAttachShapes:uoArg(0), pfdDetachShapes:uoArg(0), pfdAutoAttach:uoArg(0), pfdBuildReferenceDrawing:uoArg(0), pfdStageChain:uoArg(0),
+  pfdDocImport:uoArg(0), pfdInsertInPipe:uoArg(0), pfdStraightenPipe:uoArg(0), pfdTidyLabels:uoArg(0), pfdAddVentTo:uoArg(0), pfdFillSlot:uoArg(0), pfdClearSlot:uoArg(0), pfdApplySpec:uoArg(0), pfdCopyPage:uoArg(1), pfdFlipShapes:uoArg(0), pfdAlignToSlide:uoArg(0), pfdSetShapeFx:uoArg(0), pfdSetShapeFlag:uoArg(0), pfdSetShapeRotation:uoArg(0), setPfdEdgeNote:uoArg(0), setPfdEdgeNoteRotate:uoArg(0), setPfdEdgeOrthPts:uoArg(0), pfdSetLineJumps:uoArg(0), pfdAddTableFromRows:uoArg(0), pfdAddPastedImage:uoArg(0), pfdTableSetStyle:uoArg(0), pfdTableSetCells:uoArg(0), pfdTableSetLineBg:uoArg(0), pfdTableSetColAlign:uoArg(0), pfdTableMerge:uoArg(0), pfdTableSplit:uoArg(0), setPfdTextRich:uoArg(0), pfdSetSlideFrame:uoArg(0), pfdSetWideFrame:uoArg(0), pfdSetSlideSubtitle:uoArg(0), pfdSetFillPct:uoArg(0), pfdSetMulti:uoArg(0), pfdPlaceMaster:uoArg(0), pfdSetMatLabel:uoArg(0), pfdSetLinkMeta:uoArg(0), pfdSetEqLabel:uoArg(0), pfdAddAutoTable:uoArg(0), pfdSetPrep:uoArg(0), pfdSetAutoQuery:uoArg(0), pfdSetPrepRef:uoArg(0), pfdSetSampling:uoArg(0), pfdSetOffpage:uoArg(0), pfdSetUserGuide:uoArg(0), pfdAddCalloutTable:uoArg(0), pfdFreezeCalloutTable:uoArg(0), pfdBooleanShapes:uoArg(0), pfdUpdateInstanceFromMaster:uoArg(0), setPfdEdgeKind:uoArg(0), setPfdEdgeNoteBand:uoArg(0), pfdAttachShapes:uoArg(0), pfdDetachShapes:uoArg(0), pfdAutoAttach:uoArg(0), pfdBuildReferenceDrawing:uoArg(0), pfdStageChain:uoArg(0),
   pfdBoardMoveWaypoint:uoArg(0), pfdBoardInsertWaypoint:uoArg(0), pfdBoardDeleteWaypoint:uoArg(0),
   addPfdNetNode:uoArg(0), deletePfdNetNode:uoArg(0), movePfdNetNode:uoArg(0), splitPfdEdgeAt:uoArg(0), setPfdEdgeSplitRatio:uoArg(0),
   pfdBoardAddJunction:uoArg(0), pfdBoardAddInline:uoActiveSlide, pfdNetInspSet:uoArg(0), pfdOpenEdgeColorPicker:uoArg(1),
@@ -27272,6 +27297,7 @@ const PFD_EDIT_LABEL = {
   mbSetStreamField:'Mass Balance 값 변경', mbLinkEdge:'Mass Balance Step ↔ PFD 화살표 연동', mbUnlinkEdge:'Mass Balance 화살표 연동 해제', mbRemoveStream:'Mass Balance Step 삭제', mbConfirmRemoveStream:'Mass Balance Step 삭제',
   mbSelectCell:'Mass Balance Excel 셀 연동', mbClearCell:'Mass Balance Excel 셀 연동 해제', mbAddExtra:'추가 투입·산출 줄 추가', mbSetExtraField:'추가 투입·산출 값 변경', mbRemoveExtra:'추가 투입·산출 줄 삭제', mbFillReceiving:'Receiving 채우기',
   mbSetFormula:'Mass Balance 계산식 변경', mbCreateStream:'Mass Balance Step 추가', mbAddStreamForUo:'Mass Balance Step 추가', mbUiAddStreamForUo:'Mass Balance Step 추가', removePfdTransfer:'전달 해제',
+  pfdInsertInPipe:'배관에 부품 끼우기', pfdStraightenPipe:'배관 곧게 펴기', pfdTidyLabels:'자재 라벨 겹침 정리', pfdAddVentTo:'벤트·가스 붙이기', pfdFillSlot:'빈 자리에 자재·설비 채우기', pfdClearSlot:'빈 자리 표시 지우기', pfdApplySpec:'장 템플릿으로 그리기', pfdCopyPage:'다른 PFD에서 장 가져오기',
   pfdSetWideFrame:'16:9 발표 틀 변경', pfdSetSlideSubtitle:'슬라이드 부제 변경', pfdSetFillPct:'채움 높이 변경', pfdSetMulti:'같은 것 개수 변경', pfdPlaceMaster:'자재·설비 놓기', pfdSetMatLabel:'자재 라벨 자리', pfdSetLinkMeta:'자재 연동 정보 변경', pfdSetEqLabel:'설비 라벨 표시', pfdAddAutoTable:'자동 표 넣기', pfdSetPrep:'조제량 표 입력', pfdSetAutoQuery:'자재 합계 상자 조건', pfdSetPrepRef:'용기 내용물 변경', pfdSetSampling:'SAMPLING 장 변경',
   bomSetRuleField:'BOM 소요량 규칙 변경', bomUiSetRuleField:'BOM 소요량 규칙 변경', bomMoveRuleToMbExtra:'BOM 규칙 → Mass Balance 추가 투입',
   pmSetNodeDescription:'UO 설명 변경', pmAddNodeLink:'UO 링크 추가', pmRemoveNodeLink:'UO 링크 삭제',
@@ -30402,6 +30428,7 @@ function renderPfdEdgeInspector(nodeId, edgeId){
   const linkCount = getPfdLinksForShape(nodeId, edgeId).length;
   return `
     <div class="pfd-edge-insp" id="pfdEdgeInspector" data-edge-id="${edgeId}">
+      ${renderPfdPipePartsSection(nodeId, edge)}
       ${renderPfdEdgeKindSection(nodeId, edge)}
       <div class="pfd-insp-sec">
         <div class="pfd-insp-sec-label">연결선</div>
@@ -30679,7 +30706,7 @@ function pfdDocSchema(){
       _componentId:'string', _instanceId:'string', _componentRole:'string', _variantId:'string', _variantOverride:'any',
       flipX:'boolean', flipY:'boolean', fillOpacity:'number', strokeOpacity:'number', effect:'enum:shadow|glow', effectColor:'color',
       gradient:'object', hidden:'boolean', locked:'boolean', offpageTarget:'string', offpageDir:'enum:in|out', _componentVersion:'number',
-      attachTo:'ref', labelPos:'enum:inside|center|top|bottom|left|right', fontStep:'enum:title|equipment|note', fillPct:'number', multi:'number', matLabel:'object', eqLabel:'boolean', prepRef:'object',
+      attachTo:'ref', labelPos:'enum:inside|center|top|bottom|left|right', fontStep:'enum:title|equipment|note', fillPct:'number', multi:'number', matLabel:'object', eqLabel:'boolean', prepRef:'object', slot:'object', inPipe:'boolean',
     }},
     edges: { data:'pfdEdges', label:'연결선', prefix:'edge', open:false, fields:{
       id:'id!', from:'ref!', to:'ref!', arrow:'enum:none|end|start|both', routeMode:'enum:curve|elbow|straight',
@@ -31633,7 +31660,7 @@ function pfdNearObstacles(obstacles, start, end, from, to){
   const pad = 220;
   const x0 = Math.min(start.x, end.x) - pad, x1 = Math.max(start.x, end.x) + pad, y0 = Math.min(start.y, end.y) - pad, y1 = Math.max(start.y, end.y) + pad;
   const near = obstacles.filter(b=>b.id !== from.id && b.id !== to.id && b.x + b.w > x0 && b.x < x1 && b.y + b.h > y0 && b.y < y1);
-  [from, to].forEach(b=>{ if(b && !b._net && b.w > 0) near.push({ id:b.id, x:b.x, y:b.y, w:b.w, h:b.h }); });
+  [from, to].forEach(b=>{ if(!b || b._net || !(b.w > 0)) return; const q = pfdShapeBodyBox(b) || b; near.push({ id:b.id, x:q.x, y:q.y, w:q.w, h:q.h }); });   // v144: 선이 닿는 몸체 외곽으로 — 상자로 재면 출발점이 장애물 안이 돼 자동 경로를 못 찾았다
   return near;
 }
 
@@ -31955,8 +31982,10 @@ function pfdBuildExportSvg(nodeId, ids){
     ['pfdNodes','pfdTexts','pfdZones','pfdImages','pfdTables','pfdPaths'].forEach(k=>{ DATA[k][nodeId] = []; });
   }
   const prevSel = { a: pfdSelectedShapeId, b: pfdSelectedEdgeId, c: new Set(pfdMultiSelected), d: pfdDiffBase };
-  let inner, box;
+  let inner, box; const _tb = DATA.pfdTables[nodeId];
+  pfdDrawingForExport = true;
   try {
+    if(!sel && _tb && _tb.some(pfdAutoTableEmpty.bind(null, nodeId))) DATA.pfdTables[nodeId] = _tb.filter(t=>!pfdAutoTableEmpty(nodeId, t));   // v144: 아직 채울 것이 없는 자동 표는 내보내지 않는다
     pfdSelectedShapeId = null; pfdSelectedEdgeId = null; pfdMultiSelected.clear(); pfdDiffBase = null;   // v99: 변경 표시는 내보내지 않는다
     const shapes = DATA.pfdShapes[nodeId].filter(s=>!s.hidden);
     if(sel){
@@ -31970,6 +31999,8 @@ function pfdBuildExportSvg(nodeId, ids){
     const fake = { w: Math.max(box.x + box.w, pfdContentBounds(nodeId).w) + 32, h: Math.max(box.y + box.h, pfdContentBounds(nodeId).h) + 32 };
     inner = renderPfdSlideInner(nodeId, fake, false);
   } finally {
+    pfdDrawingForExport = false;
+    if(!sel) DATA.pfdTables[nodeId] = _tb;
     if(sel) keys.forEach(k=>{ DATA[k][nodeId] = saved[k]; });
     pfdSelectedShapeId = prevSel.a; pfdSelectedEdgeId = prevSel.b; pfdMultiSelected = prevSel.c; pfdDiffBase = prevSel.d;
   }
@@ -32782,6 +32813,8 @@ function pfdAddAutoTable(nodeId, kind, o){
   ensurePfdTables(nodeId).push({ id, x: Math.max(4, Math.round(o.x == null ? pos.x : o.x)), y: Math.max(20, Math.round(o.y == null ? pos.y : o.y)), w: Math.round(w), title: o.title != null ? o.title : { sum:'Total Gas Filter', list:'Sampling Bag' }[kind] || '', columns:[''], rows:[], source: src, style });
   return id;
 }
+/* 자재가 하나도 없는 자동 표(안내 문구만 보이는 상태)인가 */
+function pfdAutoTableEmpty(nodeId, t){ const k = t && t.source && t.source.kind; return /^(mainbu|sum|list)$/.test(k || '') && /^\(.*\)$/.test(((pfdResolveAutoTable(nodeId, t).rows[0] || []).filter(Boolean)[0]) || ''); }
 /* [store] 조제량 입력 */
 function pfdSetPrep(nodeId, tableId, op){
   const t = ensurePfdTables(nodeId).find(x=>x.id === tableId);
@@ -34274,6 +34307,7 @@ function pfdSetMatLabel(nodeId, shapeId, patch){
   if(patch === null) delete s.matLabel;
   else {
     const m = Object.assign({ pos:'bottom' }, s.matLabel || {}, patch);
+    if(!patch.auto){ delete m.auto; delete m.scaled; }   // 손으로 고친 라벨은 자동 정리에서 옮기지 않는다
     if(patch.pos){ delete m.dx; delete m.dy; }
     ['dx','dy','w'].forEach(k=>{ if(m[k] != null){ const n = Math.round(Number(m[k])); if(isFinite(n) && (n || k === 'w')) m[k] = k === 'w' ? Math.max(50, Math.min(400, n)) : n; else delete m[k]; } });
     if(!m.align) delete m.align;
@@ -34333,23 +34367,24 @@ function pfdMatFilter(items, kind, q, cls){
 }
 function pfdMatKindTabs(){ return `<div class="pfd-mat-kinds">${[['material','자재'],['equipment','설비'],['auto','자동 표']].map(([k,l])=>`<button class="btn btn-sm ${pfdMatPanel.kind === k ? 'btn-primary' : ''}" data-mat-kind="${k}" ${pcsOn('click','pfdMatPanelKind',[k])}>${l}</button>`).join('')}</div>`; }
 function renderPfdMaterialPanel(){
-  const P = pfdMatPanel, items = DATA.masterLists[P.kind] || [];
+  const P = pfdMatPanel, items = DATA.masterLists[P.kind] || [], node0 = pfdBoardState.activeNodeId;
   if(P.kind === 'auto') return `<div class="pfd-mat-panel" id="pfdMatPanel">${pfdMatKindTabs()}${renderPfdAutoTablePanel()}</div>`;
   const classes = [...new Set(items.map(i=>P.kind === 'material' ? i.bomClass : i.class2).filter(Boolean))].sort();
   const tbdN = P.kind === 'material' ? items.filter(i=>pfdIsTbd(i.code)).length : 0;
   return `<div class="pfd-mat-panel" id="pfdMatPanel">
-    ${pfdMatKindTabs()}
-    <div class="search-bar pfd-lib-search">${icon('search')}<input id="pfdMatSearch" placeholder="${P.kind === 'material' ? '이름·품번·Material Code' : '이름·Tag ID'}" value="${escapeXmlAttr(P.q)}" data-on-input="pfdMatSearch_h" data-on-keydown="stopPropagation_2ce8cf"></div>
+    ${renderPfdSlotBar()}${pfdMatKindTabs()}
+    <div class="search-bar pfd-lib-search">${icon('search')}<input id="pfdMatSearch" placeholder="${P.kind === 'material' ? '이름·품번·Material Code' : '이름·Tag ID'}" value="${escapeXmlAttr(P.q)}" data-on-input="pfdMatSearch_h" data-on-keydown="pfdMatSearchKey_h"></div>
     <select class="pfd-mat-cls" aria-label="분류" data-on-change="pfdMatCls_h"><option value="">모든 분류</option>${tbdN ? `<option value="__tbd" ${P.cls === '__tbd' ? 'selected' : ''}>Material Code 미정 (${tbdN})</option>` : ''}${classes.map(c=>`<option value="${escapeXmlAttr(c)}" ${P.cls === c ? 'selected' : ''}>${escapeXml(c)}</option>`).join('')}</select>
     <div id="pfdMatList">${renderPfdMatList()}</div>
     ${P.kind === 'material' ? `<button class="btn btn-sm" style="width:100%;margin-top:8px;" data-mat-new data-on-click="pfdMatNewUi">+ 새 자재 등록하고 놓기</button>` : ''}
+    ${P.kind === 'material' && node0 && uoEditable(node0) && ensurePfdShapes(node0).some(s=>s.matLabel) ? `<button class="btn btn-sm" style="width:100%;margin-top:6px;" data-tidy-labels data-on-click="pfdTidyLabelsUi">라벨 겹침 정리</button>` : ''}
     <p class="pfd-insp-hint">누르면 ${pfdSelectedShapeId ? '도면에 놓습니다. 선택한 도형에 붙이려면 ⊕' : '도면에 놓고, 끌면 원하는 자리에 놓습니다'}.</p>
   </div>`;
 }
 function renderPfdMatList(){
   const P = pfdMatPanel, node = pfdBoardState.activeNodeId;
   const used = {}; (DATA.pfdLinks[node] || []).forEach(l=>{ if(l.listType === P.kind) used[l.masterItemId] = (used[l.masterItemId] || 0) + 1; });
-  const list = pfdMatFilter(DATA.masterLists[P.kind], P.kind, P.q, P.cls).sort((a, b)=>(used[b.id] ? 1 : 0) - (used[a.id] ? 1 : 0));
+  const slot = pfdCurrentSlot(), found = pfdMatFilter(DATA.masterLists[P.kind], P.kind, P.q, P.cls), list = slot && slot.slot.kind === P.kind ? pfdSlotRank(slot.slot, found) : found.sort((a, b)=>(used[b.id] ? 1 : 0) - (used[a.id] ? 1 : 0));
   if(!list.length) return '<div class="pfd-lib-empty">맞는 항목이 없습니다.</div>';
   return `<div class="pfd-mat-list">${list.slice(0, 120).map(it=>{
     const tpl = getShapeTemplate(pfdGuessSymbol(P.kind, it)), sub = P.kind === 'material' ? [it.cat, pfdIsTbd(it.code) ? null : it.code].filter(Boolean).join(' · ') : [it.tag, Number(it.capacityL) > 0 ? eqSpecFmt('capacityL', it.capacityL) : ''].filter(Boolean).join(' · ');
@@ -34367,6 +34402,7 @@ function pfdMatPlace(kind, id, x, y){
   const node = pfdBoardState.activeNodeId;
   if(!node){ uiToast('먼저 섹션을 고르세요.'); return null; }
   if(!uoGuard(node)) return null;
+  if(x == null && pfdSlotFill(kind, id)) return null;   // v144: 고른 빈 자리가 있으면 거기에 채운다
   const n = ensurePfdShapes(node).length;
   const sid = pfdPlaceMaster(node, kind, id, x == null ? 160 + (n % 6) * 70 : x, y == null ? 200 + (n % 3) * 60 : y);
   if(sid){ pfdSelectedNodeId = node; pfdSelectedShapeId = sid; if(pfdMultiSelected) pfdMultiSelected.clear(); }
@@ -34377,7 +34413,7 @@ function pfdMatLinkToSelected(kind, id){
   const node = pfdBoardState.activeNodeId, sid = pfdSelectedShapeId;
   if(!node || !sid || !uoGuard(node)) return;
   linkPfdShapeToMaster(node, sid, kind, id);
-  if(kind === 'material'){ const s = ensurePfdShapes(node).find(q=>q.id === sid); if(s && !s.matLabel) pfdSetMatLabel(node, sid, {}); }
+  if(kind === 'material'){ const s = ensurePfdShapes(node).find(q=>q.id === sid); if(s && !s.matLabel){ if(!String(s.baseLabel || '').trim()) s.labelFromMaster = false; pfdSetMatLabel(node, sid, {}); } }
   else pfdSetEqLabel(node, sid, true);
   renderPfdBoardCanvas(); refreshPfdBoardChrome(); pfdMatRefreshPanel();
 }
@@ -34428,12 +34464,14 @@ function pfdMatDragMove(e){
   const d = pfdMatDrag; if(!d) return;
   if(!d.moved && Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y) < 5) return;
   d.moved = true; d.g.style.display = 'block'; d.g.style.left = e.clientX - 40 + 'px'; d.g.style.top = e.clientY - 30 + 'px';
+  pfdPipeDropHint(e.clientX, e.clientY, getShapeTemplate(pfdGuessSymbol(d.kind, getMasterItem(d.kind, d.id))));
 }
 function pfdMatDragEnd(e){
   document.removeEventListener('mousemove', pfdMatDragMove); document.removeEventListener('mouseup', pfdMatDragEnd);
   const d = pfdMatDrag; pfdMatDrag = null; if(!d) return;
   d.g.remove();
   if(!d.moved){ pfdMatPlace(d.kind, d.id); return; }
+  if(pfdPipeDrop(e.clientX, e.clientY, pfdGuessSymbol(d.kind, getMasterItem(d.kind, d.id)), [d.kind, d.id])) return;   // v144: 배관 위면 끼운다
   const svg = document.getElementById('pfdBoardSvg'), node = pfdBoardState.activeNodeId, info = node && pfdBoardSlideFit(node);
   if(!svg || !info) return;
   const r = svg.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
@@ -34742,7 +34780,8 @@ function renderPfdAttachLinks(nodeId){
 const PFD_SYMBOL_BODY = (()=>{
   const vessel = { x:18, y:12, w:64, h:88 }, br = { x:22, y:8, w:76, h:112 }, bag3d = { x:10, y:12, w:80, h:74 }, bag = { x:8, y:18, w:84, h:56 };
   return { sym_mediaprep:vessel, sym_holdvessel:vessel, sym_pooltank:vessel, sym_vessel_empty:vessel, sym_viinact:vessel, sym_bioreactor:br, sym_su_bioreactor:br,
-    sym_bag3d:bag3d, sym_additive:bag3d, sym_cellbag:{ x:6, y:10, w:88, h:60 }, sym_mediabag:bag, sym_cellsbag:bag, sym_poolingbag:{ x:10, y:10, w:80, h:70 } };
+    sym_bag3d:bag3d, sym_additive:bag3d, sym_cellbag:{ x:6, y:10, w:88, h:60 }, sym_mediabag:bag, sym_cellsbag:bag, sym_poolingbag:{ x:10, y:10, w:80, h:70 },
+    sym_brxjacket:{ x:7, y:27, w:134, h:171 }, sym_mpvessel:{ x:7, y:6, w:106, h:139 } };   // v144: 밸브·모터·교반기를 뺀 몸체
 })();
 /* 순수: 도형의 몸체 상자(그림이 상자 안에 비율을 지켜 가운데 놓이는 것 반영). 몸체 정의가 없으면 null */
 function pfdShapeBodyBox(shape){
@@ -35535,6 +35574,458 @@ function pfdPptxApply(){
   pfdBoardState.__keepUndo = true;
   if(first) goTo('pfd', { nodeId:first, nodeName:(uoNode(first) || {}).name, pmId:U.pmId }, { replace:true });
 }
+/* ============================================================================
+   39c_pfd_templates.js — v144  장 템플릿 [PFD-142, PFD-143]
+     · 템플릿은 "그림 설명"(spec)만 돌려주는 순수 함수다. 미리보기와 실제 그리기가 같은 spec을 쓴다.
+     · 자재·설비 자리(slot)는 비워 둔다. 가짜 품번을 넣지 않고, 도면에서 "+ 필터 자재"처럼 보여 차례로 채운다.
+     · 좌표는 16:9 발표 틀(1000×562). 배관은 붙은 연결선이라 도형을 옮기면 따라온다.
+   ========================================================================== */
+const PFD_SLOT = {
+  f02:['material','Filter','멸균 필터 0.2 µm'], f01:['material','Filter','멸균 필터 0.1 µm'], vent:['material','Filter','벤트 필터'], air:['material','Filter','에어 필터'],
+  red:['material','Connector','리듀서'], tee:['material','Connector','3-Way 커넥터'], pump:['material','Tubing','펌프 튜빙'], tc:['material','Tubing','TC 튜빙'],
+  bag:['material','Bag','백'], flask:['material','Bag','플라스크·병'], guard:['material','Filter','가드 필터'], pool:['material','Filter','풀 필터'], baf:['material','Filter','버퍼 투입 필터'],
+  depth:['material','Filter','뎁스 필터'], vf:['material','Filter','바이러스 필터'], vpre:['material','Filter','바이러스 프리 필터'], tff:['material','Membrane','UF/DF 멤브레인'], resin:['material','Column Resin','레진'],
+  mp:['equipment','VESSEL','조제 용기'], hold:['equipment','VESSEL','버퍼 홀드 용기'], ppool:['equipment','VESSEL','풀 용기'], brx:['equipment','BIOREACTOR','바이오리액터'], skid:['equipment','','스키드'],
+};
+/* spec 만드는 작은 도구 */
+function pfdSpecKit(look, title, subtitle){
+  const S = { look, title, subtitle: subtitle || '', shapes:[], joints:[], lines:[], texts:[], tables:[], zones:[] };
+  return {
+    S,
+    s(k, t, x, y, w, h, o){ o = o || {}; const sl = o.slot && PFD_SLOT[o.slot], p = Object.assign({ baseLabel:'' }, o.p || {}); if(sl) p.slot = Object.assign({ kind:sl[0], hint: o.hint || sl[2] }, sl[1] ? { cls:sl[1] } : {}, o.pos ? { pos:o.pos } : {}); if(o.pipe) p.inPipe = true; S.shapes.push({ k, t, x, y, w, h, p }); return k; },
+    j(k, x, y){ S.joints.push({ k, x, y }); return k; },
+    l(a, b, kind, o){ S.lines.push(Object.assign({ a, b, kind }, o || {})); },
+    t(x, y, w, text, p){ S.texts.push({ x, y, w, text, p: p || {} }); },
+    z(x, y, w, h, label){ S.zones.push({ x, y, w, h, label: label || '' }); },
+    tb(kind, x, y, w, o){ S.tables.push({ kind, x, y, w, o: o || {} }); },
+    /* 한 줄로 놓인 부품을 왼쪽부터 잇는다. y = 배관 높이 */
+    run(keys, kind, y, o){ keys.slice(1).forEach((b, i)=>this.l(keys[i], b, kind, Object.assign({ from:['right', { y }], to:['left', { y }], route:'straight' }, o || {}))); },
+  };
+}
+const pfdSpecVent = (K, vessel, x, y, vx, o)=>{ o = o || {}; const k = o.k || vessel + '_vent'; K.s(k, 'sym_cartfilter', x, y, 22, 41, { slot:'vent', pos: o.pos || 'right', pipe:true }); K.s(k + 't', 'sym_tag_right', x + (o.tx == null ? 40 : o.tx), y - 24, 50, 18, { p:{ baseLabel:'Vent', fontSize:8 } }); K.l(vessel, k, 'main', { from:['top', { x: vx }], to:['bottom'], route:'straight' }); K.l(k, k + 't', 'main', { from:['top'], to:['left'] }); };
+const pfdSpecTag = (K, k, x, y, label, right)=>K.s(k, right ? 'sym_tag_right' : 'sym_tag_left', x, y, 58, 18, { p:{ baseLabel: label, fontSize:9 } });
+const pfdSpecBox = (K, x, y, w, text)=>K.s('', 'tpl_rect', x, y, w, 26, { p:{ baseLabel:text, fillColor:'#FFFFFF', strokeColor:'#111111', fontSize:7.5, bold:true, textColor:'#111111' } });
+
+const PFD_PAGE_TEMPLATES = [
+  { id:'prep_bag', group:'조제', name:'조제 → 백·병', hint:'배지·용액을 조제해 백이나 병에 나눠 담는 장', code:'M', title:'Medium preparation', opts:[{ key:'dest', label:'담는 용기', options:[['2d','2D 백'],['3d','3D 백'],['bottle','10구 병 매니폴드']] }, { key:'n', label:'용기 수', num:[1, 20, 1] }],
+    build(o){ const K = pfdSpecKit('usp', o.title), Y = 286;
+      K.s('mp', 'sym_mpvessel', 66, 186, 108, 160, { slot:'mp' }); pfdSpecVent(K, 'mp', 108, 122, 119);
+      K.s('f1', 'sym_cartfilter', 224, Y - 20, 22, 41, { slot:'f02', pipe:true }); K.s('f2', 'sym_cartfilter', 306, Y - 20, 22, 41, { slot:'f01', pipe:true }); K.s('tc', 'sym_tcclamp', 366, Y - 11, 14, 22, { slot:'tc', pos:'top', pipe:true });
+      K.run(['mp','f1','f2','tc'], 'sus', Y);
+      K.s('rd', 'sym_reducer', 410, Y - 8, 14, 16, { slot:'red', pipe:true }); K.s('t3', 'sym_fit_tee', 482, Y - 11, 30, 23, { slot:'tee', pipe:true });
+      K.s('fl', 'sym_flex2d', 560, 128, 104, 67, { slot:'bag', hint:'플러싱 백', p:{ baseLabel:'Flushing Bag' } });
+      if(o.dest === 'bottle'){ K.s('b', 'sym_flex2d', 560, Y - 33, 104, 67, { slot:'bag', p:{ baseLabel:'Medium' } }); K.s('pm', 'sym_peripump2', 694, Y - 12, 24, 24, { slot:'pump', pipe:true }); K.s('mf', 'sym_manifold10', 752, Y - 20, 206, 82, { slot:'flask', hint:'병 매니폴드', p: o.n > 1 ? { multi:o.n } : {} }); K.run(['tc','rd','t3','b','pm'], 'tube', Y); K.l('pm', 'mf', 'tube', { from:['right'], to:['left', { y: Y - 6 }], route:'straight' }); }
+      else { const d3 = o.dest === '3d'; K.s('b', d3 ? 'sym_flex3d' : 'sym_flex2d', 560, Y - (d3 ? 54 : 33), d3 ? 136 : 104, d3 ? 107 : 67, { slot:'bag', p: Object.assign({ baseLabel:'Medium' }, o.n > 1 ? { multi:o.n } : {}) }); K.run(['tc','rd','t3','b'], 'tube', Y); }
+      K.l('t3', 'fl', 'tube', { from:['top'], to:['left'] });
+      K.tb('prep', 14, 392, 240, { prep: { unit:'kg', per: o.dest === 'bottle' ? 'Bottle' : 'Bag', batches:1, cols:[{ name:'', required:null, filled:null, count:o.n }], rows:[{ label:'Hold up', v:null }, { label:'Flush', v:null }] } }); K.tb('mainbu', 755, 60, 226); K.tb('list', 300, 420, 140); return K.S; } },
+  { id:'prep_vessel', group:'조제', name:'조제 → 용기 직송', hint:'조제 용기에서 필터를 거쳐 바이오리액터나 보관 용기로 바로 보내는 장', code:'M', title:'Medium preparation', opts:[{ key:'dest', label:'받는 곳', options:[['brx','바이오리액터'],['hold','보관 용기']] }],
+    build(o){ const K = pfdSpecKit('usp', o.title), Y = 296;
+      K.s('mp', 'sym_mpvessel', 168, 186, 108, 160, { slot:'mp' }); pfdSpecVent(K, 'mp', 212, 122, 223);
+      K.s('f1', 'sym_cartfilter', 372, Y - 20, 22, 41, { slot:'f02', pipe:true }); K.s('f2', 'sym_cartfilter', 560, Y - 20, 22, 41, { slot:'f02', pipe:true });
+      if(o.dest === 'hold') K.s('to', 'sym_mpvessel', 660, 186, 108, 160, { slot:'hold', hint:'보관 용기' }); else K.s('to', 'sym_brxjacket', 652, 158, 150, 233, { slot:'brx' });
+      K.run(['mp','f1','f2','to'], 'sus', Y);
+      K.s('', 'sym_divider', 480, 76, 10, 330); K.s('', 'sym_areatag', 36, 272, 104, 30, { p:{ baseLabel:'Media Prep' } }); K.s('', 'sym_areatag', 852, 272, 104, 30, { p:{ baseLabel: o.dest === 'hold' ? 'Hold' : 'BRX' } });
+      K.tb('prep', 14, 392, 240, { prep: { unit:'kg', per:'Vessel', batches:1, cols:[{ name:'', required:null, filled:null, count:1 }], rows:[{ label:'Hold up', v:null }, { label:'Discarded', v:null }] } }); K.tb('mainbu', 755, 60, 226); K.tb('list', 300, 420, 140); return K.S; } },
+  { id:'flask', group:'세포 배양', name:'해동·플라스크 확장', hint:'바이알 해동부터 플라스크 단계 확장까지', code:'C', title:'Cell thawing and cell expansion', opts:[{ key:'n', label:'플라스크 단계', num:[2, 6, 4] }],
+    build(o){ const K = pfdSpecKit('usp', o.title), step = 720/o.n; K.s('v', 'sym_wcbvial', 60, 200, 22, 50, { slot:'flask', hint:'Cell bank 바이알', p:{ } }); K.t(38, 160, 70, 'WCB vial', { textAlign:'center', bold:true, fontSize:10 }); let prev = 'v';
+      for(let i = 0; i < o.n; i++){ const h = 70 + i*10, w = h*0.83, x = 170 + i*step; K.s('f' + i, 'sym_flask2', x, 250 - h, w, h, { slot:'flask', hint:`Passage ${i + 1} 플라스크` }); K.t(x + w/2 - 60, 250 - h - 26, 120, `Passage ${i + 1}`, { textAlign:'center', bold:true, fontSize:10 }); K.l(prev, 'f' + i, 'main', { from:['right', { y:225 }], to:['left', { y:225 }], route:'straight', arrow:'end' }); prev = 'f' + i; }
+      K.s('w', 'sym_flex2d', 60, 410, 104, 67, { slot:'bag', p:{ baseLabel:'Medium' } }); K.tb('mainbu', 755, 60, 226); K.tb('list', 300, 410, 140); return K.S; } },
+  { id:'seed', group:'세포 배양', name:'Seed 바이오리액터', hint:'배지·염기 백과 접종 플라스크, 가스·벤트가 붙은 Seed 운전 장', code:'C', title:'Operation of seed bioreactor', opts:[{ key:'inoc', label:'접종', options:[['flask','플라스크'],['brx','앞 단계 바이오리액터']] }],
+    build(o){ const K = pfdSpecKit('usp', o.title);
+      K.s('brx', 'sym_brxjacket', 420, 216, 130, 202, { slot:'brx' });
+      K.s('b1', 'sym_flex3d', 40, 74, 104, 82, { slot:'bag', p:{ baseLabel:'Medium' } }); K.s('p1', 'sym_peripump2', 206, 108, 24, 24, { slot:'pump', pos:'top', pipe:true }); K.s('r1', 'sym_reducer', 286, 112, 14, 16, { slot:'red', pos:'top', pipe:true }); K.s('v1', 'sym_steamvalve', 344, 96, 28, 33, { pipe:true }); K.run(['b1','p1','r1'], 'tube', 120); K.l('r1', 'v1', 'tube', { from:['right'], to:['left', { y:120 }], route:'straight' }); K.l('v1', 'brx', 'sus', { from:['bottom'], to:['left', { y:264 }] });
+      K.s('b2', 'sym_flex2d', 16, 196, 88, 57, { slot:'bag', p:{ baseLabel:'NaOH' } }); K.s('r2', 'sym_reducer', 142, 217, 14, 16, { slot:'red', pipe:true }); K.s('p2', 'sym_peripump2', 206, 213, 24, 24, { slot:'pump', pipe:true }); K.s('v2', 'sym_steamvalve', 276, 201, 28, 33, { pipe:true }); K.run(['b2','r2','p2'], 'tube', 225); K.l('p2', 'v2', 'tube', { from:['right'], to:['left', { y:225 }], route:'straight' }); K.s('f2', 'sym_cartfilter', 330, 280, 22, 41, { slot:'f02', pipe:true }); K.l('v2', 'f2', 'sus', { from:['bottom'], to:['left'] }); K.l('f2', 'brx', 'sus', { from:['right'], to:['left', { y:300 }], route:'straight' });
+      if(o.inoc === 'brx') K.s('in', 'sym_brxjacket', 34, 340, 84, 130, { slot:'brx', hint:'앞 단계 바이오리액터', p:{ fontSize:9 } }); else K.s('in', 'sym_flask2', 60, 410, 56, 67, { slot:'flask', p:{ baseLabel:'' } });
+      if(o.inoc === 'brx') K.l('in', 'brx', 'sus', { from:['right', { y:372 }], to:['left', { y:372 }], route:'straight' }); else { K.s('p3', 'sym_peripump2', 124, 360, 24, 24, { slot:'pump', pos:'bottom', pipe:true }); K.l('in', 'p3', 'tube', { from:['top'], to:['left'] }); K.s('v3', 'sym_steamvalve', 196, 348, 28, 33, { pipe:true }); K.l('p3', 'v3', 'tube', { from:['right'], to:['left', { y:372 }], route:'straight' }); K.l('v3', 'brx', 'sus', { from:['right', { y:372 }], to:['left', { y:372 }], route:'straight' }); }
+      K.s('vf', 'sym_cartfilter', 612, 96, 22, 41, { slot:'vent', pipe:true }); pfdSpecTag(K, 'vt', 900, 108, 'Vent', true); K.l('brx', 'vf', 'main', { from:['top', { x:520 }], to:['left'] }); K.l('vf', 'vt', 'main', { from:['right'], to:['left'], route:'straight' });
+      K.s('a1', 'sym_cartfilter', 660, 226, 22, 41, { slot:'air', pos:'top', pipe:true }); pfdSpecTag(K, 'ca', 900, 237, 'CA'); K.l('ca', 'a1', 'main', { from:['left'], to:['right'], route:'straight' }); K.l('a1', 'brx', 'main', { from:['left'], to:['right', { y:246 }], route:'straight' });
+      K.s('a2', 'sym_cartfilter', 660, 302, 22, 41, { slot:'air', pipe:true }); K.l('a2', 'brx', 'main', { from:['left'], to:['right', { y:322 }], route:'straight' }); ['N2','CO2','O2'].forEach((g, i)=>{ pfdSpecTag(K, 'g' + i, 900, 313 + i*28, g); K.l('g' + i, 'a2', 'main', { from:['left'], to:['right'], wps: i ? [{ x:800, y:322 + i*28 }, { x:800, y:322 }] : [], route:'straight' }); });
+      pfdSpecTag(K, 'sp', 290, 500, 'Seal Pot', true); K.S.shapes[K.S.shapes.length - 1].w = 70; K.s('a3', 'sym_cartfilter', 392, 488, 22, 41, { slot:'air', pos:'right', pipe:true }); K.l('sp', 'a3', 'main', { from:['right'], to:['left'], route:'straight' }); K.l('a3', 'brx', 'main', { from:['right'], to:['bottom', 0.5], route:'elbow' });
+      pfdSpecTag(K, 'tr', 900, 424, 'Transfer', true); K.l('brx', 'tr', 'main', { from:['bottom', 0.75], to:['left'], route:'elbow' });
+      K.tb('sum', 760, 146, 112); K.tb('mainbu', 610, 456, 240); K.tb('list', 180, 436, 104); return K.S; } },
+  { id:'production', group:'세포 배양', name:'Production 바이오리액터', hint:'Feed 용기 2기, 염기, Antifoam, 영양 용액 백 2개, 접종 바이오리액터가 붙은 Production 운전 장', code:'C', title:'Operation of production bioreactor', opts:[],
+    build(o){ const K = pfdSpecKit('usp', o.title);
+      K.s('brx', 'sym_brxjacket', 420, 190, 140, 217, { slot:'brx' });
+      K.s('m1', 'sym_mpvessel', 24, 84, 66, 97, { slot:'mp', hint:'배지 용기', p:{ fontSize:8 } }); K.s('f1', 'sym_cartfilter', 150, 130, 22, 41, { slot:'f01', pipe:true }); K.l('m1', 'f1', 'sus', { from:['right', { y:150 }], to:['left'], route:'straight' }); K.l('f1', 'brx', 'sus', { from:['right'], to:['left', { y:252 }], orth:[{ x:330, y:150 }, { x:330, y:252 }] });
+      K.s('m2', 'sym_mpvessel', 208, 60, 50, 74, { slot:'mp', hint:'Feed 용기', p:{ fontSize:7 } }); K.s('f2', 'sym_cartfilter', 300, 78, 22, 41, { slot:'f01', pos:'bottom', pipe:true }); K.l('m2', 'f2', 'sus', { from:['right', { y:98 }], to:['left'], route:'straight' }); K.l('f2', 'brx', 'sus', { from:['right'], to:['left', { y:226 }], orth:[{ x:386, y:98 }, { x:386, y:226 }] });
+      K.s('b1', 'sym_flex3d', 14, 206, 78, 61, { slot:'bag', p:{ baseLabel:'NaOH', fontSize:8 } }); K.s('t1', 'sym_fit_tee', 118, 226, 26, 20, { slot:'tee', pipe:true }); K.s('r1', 'sym_reducer', 176, 228, 14, 16, { slot:'red', pipe:true }); K.s('p1', 'sym_peripump2', 224, 224, 24, 24, { slot:'pump', pipe:true }); K.s('v1', 'sym_steamvalve', 274, 212, 28, 33, { pipe:true }); K.run(['b1','t1','r1','p1'], 'tube', 236); K.l('p1', 'v1', 'tube', { from:['right'], to:['left', { y:236 }], route:'straight' }); K.s('f3', 'sym_cartfilter', 330, 268, 22, 41, { slot:'f02', pipe:true }); K.l('v1', 'f3', 'sus', { from:['bottom'], to:['left'] }); K.l('f3', 'brx', 'sus', { from:['right'], to:['left', { y:288 }], route:'straight' });
+      K.s('n1', 'sym_brxjacket', 14, 360, 76, 118, { slot:'brx', hint:'N-1 바이오리액터', p:{ fontSize:8 } }); K.l('n1', 'brx', 'sus', { from:['right', { y:376 }], to:['left', { y:376 }], route:'straight' });
+      K.s('af', 'sym_flex2d', 482, 78, 48, 31, { slot:'bag', hint:'Antifoam', pos:'top', p:{ baseLabel:'Antifoam', fontSize:7 } }); K.s('pa', 'sym_peripump2', 451, 136, 24, 24, { slot:'pump', pos:'right', pipe:true }); K.l('af', 'pa', 'tube', { from:['left'], to:['top'], route:'elbow' }); K.l('pa', 'brx', 'tube', { from:['bottom'], to:['top', { x:463 }], route:'straight' });
+      [['g1', 126, 'Nutrient'], ['g2', 214, 'Glucose']].forEach(([k, y, nm], i)=>{ K.s(k, 'sym_flex3d', 890, y - 30, 78, 61, { slot:'bag', pos:'top', p:{ baseLabel:nm, fontSize:8 } }); K.s(k + 'p', 'sym_peripump2', 800, y - 12, 24, 24, { slot:'pump', pipe:true, pos: i ? 'bottom' : 'top' }); K.s(k + 'v', 'sym_steamvalve', 716, y - 24, 28, 33, { pipe:true }); K.s(k + 'f', 'sym_cartfilter', 640, y - 20, 22, 41, { slot:'f02', pipe:true, pos: i ? 'bottom' : 'top' }); K.l(k, k + 'p', 'tube', { from:['left', { y }], to:['right'], route:'straight' }); K.l(k + 'p', k + 'v', 'tube', { from:['left'], to:['right', { y }], route:'straight' }); K.l(k + 'v', k + 'f', 'sus', { from:['left', { y }], to:['right'], route:'straight' }); K.l(k + 'f', 'brx', 'sus', { from:['left'], to:['right', { y: 232 + i*26 }], orth:[{ x: 590 + i*22, y }, { x: 590 + i*22, y: 232 + i*26 }] }); });
+      K.s('vf', 'sym_cartfilter', 640, 46, 22, 41, { slot:'vent', pos:'right', pipe:true }); pfdSpecTag(K, 'vt', 800, 57, 'Vent', true); K.l('brx', 'vf', 'main', { from:['top', { x:534 }], to:['left'], wps:[{ x:556, y:176 }, { x:556, y:66 }] }); K.l('vf', 'vt', 'main', { from:['right'], to:['left'], route:'straight' });
+      K.s('a1', 'sym_cartfilter', 650, 284, 22, 41, { slot:'air', pos:'left', pipe:true }); pfdSpecTag(K, 'ca', 800, 295, 'CA'); K.l('ca', 'a1', 'main', { from:['left'], to:['right'], route:'straight' }); K.l('a1', 'brx', 'main', { from:['left'], to:['right', { y:304 }], route:'straight' });
+      K.s('a2', 'sym_cartfilter', 650, 344, 22, 41, { slot:'air', pos:'left', pipe:true }); K.l('a2', 'brx', 'main', { from:['left'], to:['right', { y:364 }], route:'straight' }); ['N2','CO2','O2'].forEach((g, i)=>{ pfdSpecTag(K, 'x' + i, 800, 330 + i*25, g); K.l('x' + i, 'a2', 'main', { from:['left'], to:['right'], wps: i === 1 ? [] : [{ x:750, y:339 + i*25 }, { x:750, y:364 }], route:'straight' }); });
+      K.s('a3', 'sym_cartfilter', 382, 470, 22, 41, { slot:'air', pos:'right', pipe:true }); K.l('a3', 'brx', 'main', { from:['top'], to:['bottom', 0.4], route:'elbow' });
+      K.tb('list', 112, 400, 140); K.tb('sum', 872, 286, 112); K.tb('mainbu', 600, 440, 240); return K.S; } },
+  { id:'harvest', group:'하베스트', name:'원심분리·뎁스 여과', hint:'원심분리기 → 서지 용기 → 뎁스·바이오버든 필터 → 하베스트 풀 용기', code:'H', title:'Operation of harvest', opts:[],
+    build(o){ const K = pfdSpecKit('usp', o.title);
+      K.t(24, 150, 100, 'CCF from\nproduction BRX', { bold:true, textAlign:'center', fontSize:10 }); K.s('cen', 'sym_centrifuge2', 26, 330, 134, 75, { slot:'skid', hint:'원심분리기', p:{ baseLabel:'CEN' } }); K.j('c0', 60, 200); K.l('c0', 'cen', 'sus', { to:['top', { x:60 }], route:'straight' });
+      K.s('hsv', 'sym_mpvessel', 184, 226, 90, 133, { slot:'ppool', hint:'서지 용기(HSV)', p:{ baseLabel:'HSV', fontSize:10 } }); K.l('cen', 'hsv', 'sus', { from:['top', { x:92 }], to:['top', 0.5], orth:[{ x:92, y:190 }, { x:229, y:190 }] }); pfdSpecVent(K, 'hsv', 246, 128, 257, { tx:34 });
+      K.s('sk', 'sym_skidframe', 376, 236, 262, 222, { p:{ baseLabel:'Depth filtration skid' } }); K.s('', 'tpl_rect', 376, 345, 262, 7, { p:{ fillColor:'#808080', strokeColor:'#808080' } }); K.s('d1', 'sym_depthhousing2', 396, 252, 82, 86, { slot:'depth', pos:'bottom' }); K.s('d2', 'sym_depthhousing2', 396, 362, 82, 86, {}); K.s('d3', 'sym_depthhousing2', 536, 252, 82, 86, { slot:'f02', hint:'바이오버든 필터', pos:'bottom' }); K.s('d4', 'sym_depthhousing2', 536, 362, 82, 86, {});
+      K.s('hpv', 'sym_mpvessel', 734, 214, 108, 160, { slot:'ppool', hint:'하베스트 풀 용기(HPV)', p:{ baseLabel:'HPV' } }); K.l('hsv', 'sk', 'sus', { from:['bottom', 0.5], to:['left', { y:348 }], orth:[{ x:229, y:400 }, { x:330, y:400 }, { x:330, y:348 }] }); K.l('sk', 'hpv', 'sus', { from:['right', { y:348 }], to:['top', 0.4], orth:[{ x:690, y:348 }, { x:690, y:160 }, { x:777, y:160 }] }); pfdSpecVent(K, 'hpv', 806, 122, 817);
+      K.s('a1', 'sym_cartfilter', 872, 254, 22, 41, { slot:'air', pipe:true }); pfdSpecTag(K, 'ca', 926, 265, 'CA'); K.l('ca', 'a1', 'main', { from:['left'], to:['right'], route:'straight' }); K.l('a1', 'hpv', 'main', { from:['left'], to:['right', { y:274 }], route:'straight' });
+      K.j('out', 788, 470); K.l('hpv', 'out', 'sus', { from:['bottom', 0.5], route:'straight' }); K.t(718, 474, 140, 'Downstream Process', { bold:true, textAlign:'center', fontSize:11 });
+      K.tb('sum', 872, 400, 112); K.tb('mainbu', 440, 62, 226); K.tb('list', 180, 440, 140); return K.S; } },
+];
+PFD_PAGE_TEMPLATES.push(
+  { id:'dsp_flow', group:'정제', name:'DSP 전체 흐름', hint:'정제 공정 전체를 두 줄로 보여 주는 첫 장', code:'', title:'Process Flow Diagram (PFD)', opts:[],
+    build(o){ const K = pfdSpecKit('dsp', o.title), red = { bold:true, textColor:'#C8102E', textAlign:'center', fontSize:10 }, pool = (k, x, y, nm, w)=>K.s(k, 'sym_poolvessel', x, y, w || 62, w ? Math.round(w*1.17) : 72, { slot:'ppool', p:{ baseLabel:nm } }), step = (x, y, t)=>K.t(x - 70, y, 140, t, red), flow = (a, b, p)=>K.l(a, b, 'flow', { from:['right'], to:['left'], arrow:'end', orth:p });
+      const tp = (x, y)=>K.s('', 'sym_panel', x, y, 104, 14, { p:{ baseLabel:'Transfer Panel', fontSize:7.5 } }), skid = (k, x, y, col)=>{ K.s(k, 'sym_chxskid', x, y, 62, 65, { slot:'skid' }); if(col) K.s(k + 'c', 'sym_columnrig', x + 56, y + 14, 42, 56, { slot:'resin' }); };
+      pool('h', 66, 84, 'HCCF\npool'); pool('p1', 246, 96, 'PP', 48); pool('p2', 330, 96, 'PP', 48); pool('p3', 560, 84, 'PP'); pool('p4', 800, 84, 'PP'); pool('p5', 180, 330, 'PP'); pool('p6', 560, 330, 'PP');
+      K.s('', 'tpl_rect', 38, 168, 924, 4, { p:{ fillColor:'#333333', strokeColor:'#333333' } }); K.s('', 'tpl_rect', 38, 414, 924, 4, { p:{ fillColor:'#333333', strokeColor:'#333333' } }); [[150, 163], [440, 163], [690, 163], [120, 409], [370, 409], [620, 409]].forEach(([x, y])=>tp(x, y));
+      skid('c1', 150, 188, true); K.s('dp', 'sym_depthplates', 454, 192, 66, 62, { slot:'depth' }); skid('c2', 690, 188, true); skid('c3', 120, 434, true); K.s('vf', 'sym_vfmodule', 400, 432, 36, 68, { slot:'vf' }); K.s('uf', 'sym_ufdfset', 624, 432, 80, 72, { slot:'tff' }); K.s('mv', 'sym_mobilevessel', 780, 436, 48, 62, { slot:'ppool', p:{ baseLabel:'MV' } }); K.s('bf', 'sym_pcbottle3', 884, 438, 54, 61, { slot:'flask', hint:'충전 병' });
+      flow('h', 'c1', [{ x:140, y:120 }, { x:140, y:220 }]); flow('c1', 'p1', [{ x:236, y:220 }, { x:236, y:124 }]); flow('p1', 'p2'); flow('p2', 'dp', [{ x:428, y:124 }, { x:428, y:223 }]); flow('dp', 'p3', [{ x:540, y:223 }, { x:540, y:120 }]); flow('p3', 'c2', [{ x:672, y:120 }, { x:672, y:220 }]); flow('c2', 'p4', [{ x:790, y:220 }, { x:790, y:120 }]); flow('p4', 'c3', [{ x:966, y:120 }, { x:966, y:300 }, { x:84, y:300 }, { x:84, y:466 }]); K.l('c3', 'p5', 'flow', { from:['top'], to:['left'], arrow:'end', route:'elbow' }); flow('p5', 'vf', [{ x:360, y:366 }, { x:360, y:466 }]); flow('vf', 'p6', [{ x:530, y:466 }, { x:530, y:366 }]); K.l('p6', 'uf', 'flow', { from:['right'], to:['top'], arrow:'end', route:'elbow' }); flow('uf', 'mv'); flow('mv', 'bf');
+      step(200, 262, 'Affinity Chromatography'); step(487, 262, 'Depth Filtration'); step(740, 262, 'CEX Chromatography'); step(170, 508, 'MMC Chromatography'); step(418, 508, 'Viral Filtration'); step(664, 508, 'UF/DF'); step(804, 508, 'Formulation'); step(911, 508, 'Bulk Fill'); K.s('', 'sym_divider', 500, 318, 10, 200); K.t(420, 318, 76, 'Pre Viral', { bold:true, textAlign:'right', fontSize:10 }); K.t(512, 318, 76, 'Post Viral', { bold:true, fontSize:10 }); return K.S; } },
+  { id:'chrom', group:'정제', name:'크로마토그래피', hint:'버퍼 용기, 트랜스퍼 패널, 스키드·컬럼, 풀 용기가 있는 정제 장', code:'', title:'Chromatography', opts:[{ key:'n', label:'버퍼 용기', num:[2, 5, 5] }, { key:'post', label:'용출 뒤', options:[['vi','저 pH VI·중화·뎁스 여과'],['pool','풀 용기만']] }],
+    build(o){ const K = pfdSpecKit('dsp', o.title, o.subtitle), names = ['Equilibration / Wash', 'Elution', 'Regeneration', 'Storage', 'Sanitization'], F = { arrow:'none', route:'straight' };
+      K.s('h', 'sym_poolvessel', 312, 96, 62, 72, { slot:'ppool', hint:'Load 풀 용기', p:{ baseLabel:'Load pool' } }); K.j('j', 400, 190); K.l('h', 'j', 'flow', { from:['right'], arrow:'none', route:'elbow' });
+      for(let i = 0; i < o.n; i++){ const y = 92 + i*88, hy = y + 54; K.s('b' + i, 'sym_bhvessel', 54, y, 64, 72, { slot:'hold', p: Object.assign({ baseLabel:'BH' }, i === 4 ? { liquid:'caustic' } : {}) }); pfdSpecBox(K, 134, y + 14, 126, `${names[i]}:\n(buffer)`); K.l('b' + i, 'j', 'flow', { from:['right', { y:hy }], wps:[{ x:290, y:hy }, { x:290, y:190 }], arrow: i ? 'none' : 'end', route:'straight' }); }
+      K.s('tp', 'sym_panel', 336, 212, 240, 22, { p:{ baseLabel:'Transfer Panel' } }); K.s('gf', 'sym_sshousing', 388, 250, 24, 56, { slot:'guard', pos:'left', pipe:true }); K.s('sk', 'sym_chxskid', 362, 336, 84, 88, { slot:'skid' }); K.l('j', 'gf', 'flow', Object.assign({ to:['top'] }, F)); K.l('gf', 'sk', 'flow', { from:['bottom'], to:['top', { x:400 }], arrow:'end', route:'straight' });
+      K.s('co', 'sym_columnrig', 400, 446, 58, 78, { slot:'resin', pos:'right' }); K.l('sk', 'co', 'flow', { from:['bottom', { x:429 }], to:['top', 0.5], arrow:'end', route:'straight' }); K.l('co', 'sk', 'flow', { from:['bottom', 0.5], to:['bottom', { x:376 }], arrow:'end', orth:[{ x:429, y:534 }, { x:376, y:534 }] });
+      K.s('p1', 'sym_poolvessel', 500, 96, 62, 72, { slot:'ppool', p:{ baseLabel:'Eluate' } }); K.l('sk', 'p1', 'flow', { from:['right', { y:380 }], to:['left'], arrow:'end', orth:[{ x:470, y:380 }, { x:470, y:132 }] });
+      if(o.post === 'vi'){ K.s('p2', 'sym_poolvessel', 610, 96, 62, 72, { slot:'ppool', p:{ baseLabel:'Neutral.' } }); K.l('p1', 'p2', 'flow', { from:['right'], to:['left'], arrow:'end', route:'straight' });
+        [['a', 531, 'VI pH adjustment:\n(acid)', 'p1'], ['n', 641, 'Neutralization:\n(base)', 'p2']].forEach(([k, x, t, to])=>{ K.s(k + 'f', 'sym_midicap', x - 10, 262, 21, 35, { slot:'baf', pos:'right', pipe:true }); K.s(k, 'sym_totebag2', x - 27, 356, 54, 60, { slot:'bag' }); K.l(k, k + 'f', 'flow', { from:['top'], to:['bottom'], arrow:'none', route:'straight' }); K.l(k + 'f', to, 'flow', { from:['top'], to:['bottom'], arrow:'end', route:'straight' }); pfdSpecBox(K, x - 44, k === 'a' ? 424 : 446, 96, t); });
+        K.s('tp2', 'sym_panel', 690, 212, 240, 22, { p:{ baseLabel:'Transfer Panel' } }); K.s('dp', 'sym_depthplates', 700, 380, 66, 62, { slot:'depth' }); K.l('p2', 'dp', 'flow', { from:['right'], to:['top'], arrow:'end', orth:[{ x:733, y:132 }] }); K.s('pf', 'sym_sshousing', 788, 146, 24, 56, { slot:'pool', pos:'top', pipe:true }); K.s('p3', 'sym_poolvessel', 850, 96, 62, 72, { slot:'ppool', p:{ baseLabel:'Pool' } }); K.l('dp', 'pf', 'flow', { from:['right'], to:['bottom'], arrow:'none', orth:[{ x:800, y:411 }] }); K.l('pf', 'p3', 'flow', { from:['right', 0.25], to:['left'], arrow:'end', orth:[{ x:832, y:160 }, { x:832, y:132 }] }); }
+      return K.S; } },
+  { id:'vf', group:'정제', name:'바이러스 여과', hint:'버퍼 투입 → 풀 → 스키드 → 프리 필터 → 바이러스 필터 → VF 풀', code:'', title:'Virus Filtration (VF)', opts:[],
+    build(o){ const K = pfdSpecKit('dsp', o.title, o.subtitle);
+      [['b1', 'sym_totebag2', 60, 122, 60, 164, 'Load pH adjustment:\n(acid)'], ['b2', 'sym_totebag3', 60, 270, 84, 320, 'Equilibration / Chase:\n(buffer)']].forEach(([k, t, x, y, h, ly, lab], i)=>{ K.s(k, t, x, y, 54, h, { slot:'bag' }); pfdSpecBox(K, 126, ly - 40, 110, lab); K.s(k + 'f', 'sym_midicap', 256, ly - 17, 21, 35, { slot:'baf', pos: i ? 'bottom' : 'top', pipe:true }); K.l(k, k + 'f', 'flow', { from:['right', { y:ly }], to:['left'], arrow:'none', route:'straight' }); });
+      K.s('p1', 'sym_poolvessel', 430, 116, 62, 72, { slot:'ppool', p:{ baseLabel:'Load pool' } }); K.l('b1f', 'p1', 'flow', { from:['right'], to:['left', { y:164 }], arrow:'end', route:'straight' }); K.j('j', 520, 222); K.l('p1', 'j', 'flow', { from:['right'], arrow:'none', route:'elbow' }); K.l('b2f', 'j', 'flow', { from:['right'], wps:[{ x:320, y:320 }, { x:320, y:222 }], arrow:'end', route:'straight' });
+      K.s('tp', 'sym_panel', 340, 236, 440, 22, { p:{ baseLabel:'Transfer Panel' } }); K.s('sk', 'sym_vfxskid', 492, 282, 56, 90, { slot:'skid' }); K.l('j', 'sk', 'flow', { to:['top', 0.5], arrow:'end', route:'straight' }); K.s('pf', 'sym_sshousing', 509, 386, 22, 52, { slot:'vpre', pos:'left', pipe:true }); K.l('sk', 'pf', 'flow', { from:['bottom', 0.5], to:['top'], arrow:'none', route:'straight' }); K.s('vf', 'sym_vfmodule', 502, 456, 36, 68, { slot:'vf', pos:'left' }); K.l('pf', 'vf', 'flow', { from:['bottom'], to:['top'], arrow:'end', route:'straight' });
+      K.s('ff', 'sym_sshousing', 689, 168, 22, 52, { slot:'pool', pos:'left', pipe:true }); K.l('vf', 'ff', 'flow', { from:['right'], to:['bottom'], arrow:'none', orth:[{ x:700, y:490 }] }); K.s('p2', 'sym_poolvessel', 760, 116, 62, 72, { slot:'ppool', p:{ baseLabel:'VF pool' } }); K.l('ff', 'p2', 'flow', { from:['top'], to:['left'], arrow:'end', route:'elbow' }); return K.S; } },
+  { id:'ufdf', group:'정제', name:'UF/DF·원료 충전', hint:'버퍼, VF 풀, UF/DF 스키드, 조성 조절, 최종 여과와 충전', code:'', title:'Ultrafiltration and Diafiltration (UFDF) & Bulk Fill', opts:[],
+    build(o){ const K = pfdSpecKit('dsp', o.title, o.subtitle);
+      ['Equilibration', 'Diafiltration', 'Sanitization', 'Storage'].forEach((n, i)=>{ const y = 92 + i*92, hy = y + 54; K.s('b' + i, 'sym_bhvessel', 46, y, 64, 72, { slot:'hold', p: Object.assign({ baseLabel:'BH' }, i > 1 ? { liquid:'caustic' } : {}) }); pfdSpecBox(K, 126, y + 14, 96, `${n}:\n(buffer)`); K.l('b' + i, 'j', 'flow', { from:['right', { y:hy }], wps:[{ x:250, y:hy }, { x:250, y:206 }], arrow: i ? 'none' : 'end', route:'straight' }); });
+      K.s('p1', 'sym_poolvessel', 376, 88, 62, 72, { slot:'ppool', p:{ baseLabel:'VF pool' } }); K.j('j', 330, 206); K.l('p1', 'j', 'flow', { from:['left'], arrow:'none', route:'elbow' }); K.s('tp', 'sym_panel', 292, 222, 250, 22, { p:{ baseLabel:'Transfer Panel' } }); K.s('gf', 'sym_midicap', 320, 262, 21, 35, { slot:'guard', pos:'right', pipe:true }); K.l('j', 'gf', 'flow', { to:['top'], arrow:'none', route:'straight' }); K.s('uf', 'sym_ufdfset', 296, 326, 96, 90, { slot:'tff', pos:'right' }); K.l('gf', 'uf', 'flow', { from:['bottom'], to:['top', { x:330 }], arrow:'end', route:'straight' });
+      K.s('cb', 'sym_condbox', 262, 452, 168, 74, { p:{ baseLabel:'UF1  Target conc.: (g/L)\nDF  (DV)\nUF2  Target conc.: (g/L)', fontSize:9 } }); K.s('pf', 'sym_midicap', 508, 404, 21, 35, { slot:'pool', pos:'bottom', pipe:true }); K.s('mv', 'sym_mobilevessel', 584, 330, 56, 73, { slot:'ppool', hint:'조성 용기', p:{ baseLabel:'MV' } }); K.l('uf', 'pf', 'flow', { from:['right', { y:398 }], to:['left', { y:421 }], arrow:'none', orth:[{ x:476, y:398 }, { x:476, y:421 }] }); K.l('pf', 'mv', 'flow', { from:['right'], to:['left'], arrow:'end', orth:[{ x:556, y:421 }, { x:556, y:366 }] });
+      [['s1', 348, 'Stock formulation:\n(buffer)'], ['s2', 436, 'Spiking:\n(surfactant)']].forEach(([k, y, t], i)=>{ K.s(k + 'f', 'sym_midicap', 700, y - 17, 21, 35, { slot:'baf', pos: i ? 'bottom' : 'top', pipe:true }); K.s(k, 'sym_totebag', 776, y - 17, 54, 35, { slot:'bag' }); pfdSpecBox(K, 846, y - 13, 126, t); K.l(k, k + 'f', 'flow', { from:['left'], to:['right'], arrow:'none', route:'straight' }); K.l(k + 'f', 'mv', 'flow', { from:['left'], to:['right', 0.4 + i*0.3], arrow:'end', route:'elbow' }); });
+      K.z(560, 72, 412, 222, 'Bulk Fill'); K.s('m2', 'sym_mobilevessel', 584, 112, 50, 65, { slot:'ppool', hint:'원료 용기', p:{ baseLabel:'MV' } }); K.s('ff', 'sym_midicap', 672, 214, 21, 35, { slot:'f02', hint:'최종 필터', pos:'left', pipe:true }); K.l('m2', 'ff', 'flow', { from:['bottom'], to:['left'], arrow:'none', route:'elbow' }); [['c1', 760, 100], ['c2', 880, 100], ['c3', 820, 196]].forEach(([k, x, y])=>{ K.s(k, 'sym_pcbottle3', x, y, 50, 57, { slot:'flask', hint:'충전 병', pos:'right' }); K.l('ff', k, 'flow', { from:['right'], to:['left'], arrow:'end', orth:[{ x: 736, y:231 }, { x: 736, y: y + 28 }] }); }); return K.S; } },
+);
+/* 순수: 템플릿 + 고른 값 → 그림 설명 */
+function pfdTemplateSpec(id, o){
+  const T = PFD_PAGE_TEMPLATES.find(t=>t.id === id); if(!T) return null;
+  const v = { title: (o && o.title) || T.title, subtitle: (o && o.subtitle) || '' };
+  T.opts.forEach(q=>{ const x = o && o[q.key]; if(q.options) v[q.key] = q.options.some(k=>k[0] === x) ? x : q.options[0][0]; else { const n = Math.round(Number(x)); v[q.key] = x == null || x === '' || !isFinite(n) ? q.num[2] : Math.max(q.num[0], Math.min(q.num[1], n)); } });
+  return T.build(v);
+}
+/* 변 위의 자리: 비율(0~1) 또는 { x } / { y } 절대 좌표 */
+function pfdSpecT(box, side, v){
+  if(v == null) return 0.5; if(typeof v === 'number') return v;
+  const b = pfdShapeBodyBox(box) || box, t = side === 'left' || side === 'right' ? (v.y - b.y)/b.h : (v.x - b.x)/b.w;
+  return Math.max(0, Math.min(1, t));
+}
+const pfdSpecBoxOf = s=>({ id:s.k, templateId:s.t, x:s.x, y:s.y, w:s.w, h:s.h, rotation:s.p && s.p.rotation });
+/* 순수: 연결선 설명 → 연결선 값(끝 자리·꺾임점·종류) */
+function pfdSpecEdge(l, from, to){
+  const e = { arrow: l.arrow || 'none', routeMode: l.route || 'elbow', lineKind: l.kind };
+  // 곧은 배관은 양 끝 높이(또는 좌우)를 똑같이 — 1~2px 기울지 않게
+  if(l.route === 'straight' && !(l.wps && l.wps.length)){
+    const horiz = a=>a && /^(left|right)$/.test(a[0]), vert = a=>a && /^(top|bottom)$/.test(a[0]), mid = (b, k)=>k === 'y' ? b.y + (b.h || 0)/2 : b.x + (b.w || 0)/2, val = (a, b, k)=>a && a[1] && a[1][k] != null ? a[1][k] : a && typeof a[1] === 'number' ? null : mid(b, k);
+    const k = (horiz(l.from) || from.joint) && (horiz(l.to) || to.joint) ? 'y' : (vert(l.from) || from.joint) && (vert(l.to) || to.joint) ? 'x' : null;
+    if(k){ const given = [l.from, l.to].map(a=>a && a[1] && a[1][k] != null ? a[1][k] : null), v = from.joint ? from[k] : to.joint ? to[k] : given[0] != null ? given[0] : given[1] != null ? given[1] : val(l.from, from, k); if(v != null){ l = Object.assign({}, l); if(l.from && typeof l.from[1] !== 'number') l.from = [l.from[0], { [k]:v }]; if(l.to && typeof l.to[1] !== 'number') l.to = [l.to[0], { [k]:v }]; } }
+  }
+  [['from', from], ['to', to]].forEach(([k, b])=>{ const a = l[k]; if(!a || !b || b.joint) return; e[k + 'Anchor'] = a[0]; const t = pfdSpecT(b, a[0], a[1]); if(Math.abs(t - 0.5) > 1e-6) e[k + 'T'] = Math.round(t*10000)/10000; });
+  if(l.wps && l.wps.length) e.waypoints = l.wps.map(p=>({ x:p.x, y:p.y }));
+  if(l.orth && l.orth.length) e.orthPts = l.orth.map(p=>({ x:p.x, y:p.y }));
+  return e;
+}
+/* 순수: 미리보기 SVG */
+function pfdSpecPreviewSvg(spec){
+  const box = {}; spec.shapes.forEach(s=>{ if(s.k) box[s.k] = pfdSpecBoxOf(s); }); spec.joints.forEach(j=>{ box[j.k] = { joint:true, id:j.k, x:j.x, y:j.y, w:0, h:0 }; });
+  const zones = spec.zones.map(z=>`<rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" fill="none" stroke="#555" stroke-dasharray="5 4"/>`).join('');
+  const lines = spec.lines.map(l=>{ const a = box[l.a], b = box[l.b]; if(!a || !b) return ''; const e = pfdSpecEdge(l, a, b), g = pfdEdgeGeometry('', a, b, e, []), k = PFD_PIPE_LOOK[l.kind]; return `<path d="${g.d}" fill="none" stroke="${k ? k.c : '#222'}" stroke-width="${k ? k.w : 1.4}" stroke-linejoin="round"/>`; }).join('');
+  const shapes = spec.shapes.map(s=>{ const t = getShapeTemplate(s.t); if(!t) return ''; const z = typeof PFD_SYMBOL_SIZED !== 'undefined' && PFD_SYMBOL_SIZED[s.t], m = z ? z.draw(s.w, s.h) : t.svgMarkup && pfdSymbolMarkup(t, s.p.liquid || null); return m ? `<svg x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" viewBox="0 0 ${z ? s.w : t.viewW || 100} ${z ? s.h : t.viewH || 100}">${m}</svg>` : `<rect x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" fill="${escapeXmlAttr(s.p.fillColor || '#fff')}" stroke="#333"/>`; }).join('');
+  const tables = spec.tables.map(t=>`<rect x="${t.x}" y="${t.y}" width="${t.w}" height="${({ prep:140, mainbu:78, list:80, sum:90 })[t.kind] || 80}" fill="#fff" stroke="#0B1F5B" stroke-width="1.5"/><rect x="${t.x}" y="${t.y}" width="${t.w}" height="18" fill="${t.kind === 'sum' ? '#FFC62E' : '#D9D9D9'}"/>`).join('');
+  return `<svg class="pfd-tplsvg" viewBox="0 0 ${PFD_WIDE_W} ${PFD_WIDE_H}" aria-hidden="true"><rect width="${PFD_WIDE_W}" height="${PFD_WIDE_H}" fill="#fff"/>${spec.look === 'dsp' ? '<rect width="7" height="562" fill="#C8102E"/>' : ''}<text x="26" y="44" font-size="24" font-weight="700">${escapeXml(spec.title)}</text>${zones}${lines}${shapes}${tables}</svg>`;
+}
+/* [store] 그림 설명대로 그린다. 비어 있는 장에만. 반환: { shapes, slots } | null */
+function pfdApplySpec(nodeId, spec){
+  if(pfdHelperLocked(nodeId) || !spec) return null;
+  pfdMaterializeNode(nodeId); pfdSetWideFrame(nodeId, spec.look);
+  const node = uoNode(nodeId); if(spec.title) node.slideTitle = spec.title; if(spec.subtitle) node.slideSubtitle = spec.subtitle;
+  const id = {}, box = {};
+  spec.zones.forEach(z=>ensurePfdZones(nodeId).push({ id: genId('zone'), x:z.x, y:z.y, w:z.w, h:z.h, fill:'#FFFFFF', opacity:0, stroke:'#6B6B6B', label:z.label }));
+  spec.shapes.forEach(s=>{ const q = pfdPlaceShape(nodeId, s.t, s.x, s.y, s.w, s.h, s.p); if(s.k){ id[s.k] = q; box[s.k] = pfdSpecBoxOf(s); } });
+  spec.joints.forEach(j=>{ const n = addPfdNetNode(nodeId, 'junction', j.x, j.y); id[j.k] = n.id; box[j.k] = { joint:true, x:j.x, y:j.y }; });
+  spec.lines.forEach(l=>{ if(!id[l.a] || !id[l.b]) return; const e = pfdSpecEdge(l, box[l.a], box[l.b]), eid = pfdConnectShapes(nodeId, id[l.a], id[l.b], { arrow: e.arrow, route: e.routeMode, kind: l.kind }), q = eid && ensurePfdEdges(nodeId).find(x=>x.id === eid); if(q){ delete e.lineKind; Object.assign(q, e); } });
+  spec.texts.forEach(t=>pfdAddTextBox(nodeId, t.x, t.y, t.w, t.text, t.p));
+  spec.tables.forEach(t=>pfdAddAutoTable(nodeId, t.kind, Object.assign({ x:t.x, y:t.y, w:t.w }, t.o)));
+  logAudit('PFD', '장 템플릿으로 그리기', `${node.slideTitle || node.name} · 도형 ${spec.shapes.length}개`, null, null, { nodeId });
+  validateData(DATA);
+  return { shapes: spec.shapes.length, slots: spec.shapes.filter(s=>s.p.slot).length };
+}
+/* ============================================================================
+   39d_pfd_quick.js — v144  빠른 작성 [PFD-142 ~ PFD-146]
+     · 새 장 창: 템플릿으로 그리기 / 지난 PFD(다른 과제 포함)에서 가져오기.
+     · 빈 자리: 템플릿의 자재·설비 자리를 "자재" 탭에서 차례로 채운다(검색 → Enter → 다음 자리).
+     · 배관에 끼우기: 자재·도형을 배관 위에 놓거나 배관을 고르고 부품을 누르면 배관을 갈라 끼운다.
+       끼운 부품을 지우면 배관이 다시 이어진다.
+   ========================================================================== */
+
+/* ---------- 순수: 배관 기하 ---------- */
+/* 꺾은선에서 점과 가장 가까운 곳 → { i(구간), x, y, d } */
+function pfdNearestOnPoly(pts, x, y){
+  let best = null;
+  for(let i = 0; i < pts.length - 1; i++){ const a = pts[i], b = pts[i + 1], dx = b.x - a.x, dy = b.y - a.y, L = dx*dx + dy*dy, t = L ? Math.max(0, Math.min(1, ((x - a.x)*dx + (y - a.y)*dy)/L)) : 0, px = a.x + t*dx, py = a.y + t*dy, d = Math.hypot(px - x, py - y); if(!best || d < best.d) best = { i, x:px, y:py, d }; }
+  return best;
+}
+/* 가장 긴 구간의 가운데 */
+function pfdLongestMid(pts){ let b = null; for(let i = 0; i < pts.length - 1; i++){ const p = pts[i], q = pts[i + 1], L = Math.hypot(q.x - p.x, q.y - p.y); if(!b || L > b.L) b = { L, i, x:(p.x + q.x)/2, y:(p.y + q.y)/2, d:0 }; } return b; }
+/* 부품들을 한 구간에 나란히: items [{w,h,turn}] → [{ x, y, w, h, rotation }] (놓을 상자), side: 드나드는 변 */
+function pfdPipeLayout(pts, hit, items, gap){
+  const a = pts[hit.i], b = pts[hit.i + 1], vert = Math.abs(b.y - a.y) > Math.abs(b.x - a.x), dir = vert ? Math.sign(b.y - a.y) || 1 : Math.sign(b.x - a.x) || 1, len = Math.hypot(b.x - a.x, b.y - a.y);
+  // 배관 방향으로 차지하는 길이. 세로 배관에서는 돌려야 하는 부품(turn)을 90도 돌린다
+  const along = items.map(i=>vert ? (i.turn ? i.w : i.h) : i.w), sum = along.reduce((p, c)=>p + c, 0), n = items.length;
+  const g = n > 1 ? Math.max(6, Math.min(gap == null ? 46 : gap, (len - sum - 12)/(n + 1))) : 0, total = sum + g*(n - 1);
+  const c0 = vert ? hit.y : hit.x, lo = Math.min(vert ? a.y : a.x, vert ? b.y : b.x), hi = Math.max(vert ? a.y : a.x, vert ? b.y : b.x);
+  const c = total + 12 >= hi - lo ? (lo + hi)/2 : Math.max(lo + 6 + total/2, Math.min(hi - 6 - total/2, c0));
+  let p = c - dir*total/2; const cross = vert ? hit.x : hit.y;
+  const boxes = items.map((it, k)=>{ const m = p + dir*along[k]/2; p += dir*(along[k] + g); const cx = vert ? cross : m, cy = vert ? m : cross; return Object.assign({ x: Math.round((cx - it.w/2)*10)/10, y: Math.round((cy - it.h/2)*10)/10, w: it.w, h: it.h }, vert && it.turn ? { rotation: dir > 0 ? 90 : -90 } : !vert && dir < 0 && it.turn ? { flipX:true } : {}); });
+  return { boxes, in: vert ? (dir > 0 ? 'top' : 'bottom') : (dir > 0 ? 'left' : 'right'), out: vert ? (dir > 0 ? 'bottom' : 'top') : (dir > 0 ? 'right' : 'left') };
+}
+const PFD_PIPE_TURN = /^sym_(reducer|tcclamp|steamvalve|valve|ballvalve|checkvalve|clamp|aseptic|pinchvalve|diaphragmpump|centripump)$/;
+/* 배관에 끼울 만한 부품인가 — 용기·주석이 아닌 작은 것 */
+function pfdIsPipePart(tpl){ return !!tpl && !['vessel','bioreactor','annot'].includes(tpl.category) && !/bag|bottle|manifold|flask|vial|skid|column|housing2|plates|ufdf|fumehood|syringe|holder/.test(tpl.id) && (tpl.defaultW || 100) <= 60; }
+function pfdEdgePts(nodeId, e){ const a = pfdResolveRef(nodeId, e.from), b = pfdResolveRef(nodeId, e.to); return a && b ? pfdEdgeGeometry(nodeId, a, b, e, pfdObstaclesOf(nodeId)) : null; }
+/* 슬라이드 좌표 (x,y)에 있는 배관 → { edgeId, i, x, y, d } | null */
+function pfdPipeAt(nodeId, x, y, tol){
+  let best = null;
+  ensurePfdEdges(nodeId).forEach(e=>{ const g = pfdEdgePts(nodeId, e); if(!g || g.pts.length < 2) return; const h = pfdNearestOnPoly(g.pts, x, y); if(h && h.d <= (tol || 12) && (!best || h.d < best.d)) best = Object.assign({ edgeId:e.id }, h); });
+  return best;
+}
+
+/* ---------- store ---------- */
+/* [store] 배관을 갈라 부품을 끼운다. items: [{ templateId, w?, h?, props?, master?:[종류, id] }], at: {x,y} | null(가장 긴 구간의 가운데)
+   배관의 종류·색·굵기는 모든 토막이 물려받고 화살표는 처음·끝 토막에만 남는다. 반환: 도형 id들 */
+function pfdInsertInPipe(nodeId, edgeId, items, at){
+  if(pfdHelperLocked(nodeId)) return [];
+  const edges = ensurePfdEdges(nodeId), e = edges.find(x=>x.id === edgeId), g = e && pfdEdgePts(nodeId, e); if(!g || !items.length) return [];
+  let pts = g.pts; if(!g.poly) pts = [pts[0], pts[pts.length - 1]];
+  let hit = at ? pfdNearestOnPoly(pts, at.x, at.y) : pfdLongestMid(pts);
+  const T = items.map(i=>{ const tpl = getShapeTemplate(i.templateId); return { w: i.w || tpl.defaultW, h: i.h || tpl.defaultH, turn: PFD_PIPE_TURN.test(i.templateId) }; });
+  // 꺾인 짧은 토막에 놓으면 옆의 긴 토막으로
+  const segLen = i=>Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y), need = T.reduce((a, q)=>a + Math.max(q.w, q.h), 0) + 16; if(segLen(hit.i) < need){ const near = [hit.i - 1, hit.i + 1].filter(i=>i >= 0 && i < pts.length - 1).sort((a, b)=>segLen(b) - segLen(a))[0]; if(near != null && segLen(near) > segLen(hit.i)){ const a = pts[near], b = pts[near + 1]; hit = { i:near, x:(a.x + b.x)/2, y:(a.y + b.y)/2, d:0 }; } }
+  const L = pfdPipeLayout(pts, hit, T);
+  const ids = items.map((it, k)=>{ const b = L.boxes[k], id = pfdPlaceShape(nodeId, it.templateId, b.x, b.y, b.w, b.h, Object.assign({ baseLabel:'', inPipe:true }, b.rotation ? { rotation:b.rotation } : {}, b.flipX ? { flipX:true } : {}, it.props || {}));
+    if(it.master){ linkPfdShapeToMaster(nodeId, id, it.master[0], it.master[1]); if(it.master[0] === 'material'){ ensurePfdShapes(nodeId).find(s=>s.id === id).labelFromMaster = false; pfdSetMatLabel(nodeId, id, { pos:'bottom' }); } } return id; });
+  const arrow = e.arrow || 'end', style = JSON.parse(JSON.stringify(e)); ['id','from','to','fromAnchor','toAnchor','fromT','toT','waypoints','orthPts','notes','label','splitRatio'].forEach(k=>delete style[k]);
+  const before = pts.slice(1, hit.i + 1).map(p=>({ x:p.x, y:p.y })), after = pts.slice(hit.i + 1, -1).map(p=>({ x:p.x, y:p.y })), last = { to:e.to, toAnchor:e.toAnchor, toT:e.toT };
+  const mode = g.poly ? e.routeMode : 'straight', set = (q, w)=>{ if(w.length){ if(mode === 'elbow') q.orthPts = w; else q.waypoints = w; } else { delete q.orthPts; delete q.waypoints; } };
+  // 앞 토막 = 원래 선(연동·주석 유지)
+  e.to = ids[0]; e.toAnchor = L.in; delete e.toT; e.arrow = /start|both/.test(arrow) ? 'start' : 'none'; e.routeMode = before.length ? mode : 'straight'; delete e.orthPts; delete e.waypoints; set(e, before);
+  ids.slice(1).forEach((id, k)=>edges.push(Object.assign({}, style, { id: genId('edge'), from: ids[k], to: id, fromAnchor: L.out, toAnchor: L.in, arrow:'none', routeMode:'straight' })));
+  const tail = Object.assign({}, style, { id: genId('edge'), from: ids[ids.length - 1], fromAnchor: L.out, to: last.to, arrow: /end|both/.test(arrow) ? 'end' : 'none', routeMode: after.length ? mode : 'straight' }); if(last.toAnchor) tail.toAnchor = last.toAnchor; if(last.toT != null) tail.toT = last.toT; set(tail, after); edges.push(tail);
+  const lab = ids.filter((id, k)=>items[k].master && items[k].master[0] === 'material'); if(lab.length) pfdTidyLabels(nodeId, lab);
+  return ids;
+}
+/* 끼운 부품을 지울 때 배관을 다시 잇는다(드나드는 선이 하나씩일 때만). deletePfdShape가 부른다 */
+function pfdHealPipe(nodeId, shapeId){
+  const s = ensurePfdShapes(nodeId).find(q=>q.id === shapeId); if(!s || !s.inPipe) return false;
+  const edges = ensurePfdEdges(nodeId), mine = edges.filter(e=>e.from === shapeId || e.to === shapeId); if(mine.length !== 2) return false;
+  let [a, b] = mine; if(a.from === shapeId && b.to === shapeId) [a, b] = [b, a];
+  const far = e=>e.from === shapeId ? 'to' : 'from', fa = far(a), fb = far(b), pa = pfdEdgePts(nodeId, a), pb = pfdEdgePts(nodeId, b); if(a[fa] === b[fb] || !pa || !pb) return false;
+  const A = fa === 'from' ? pa.pts.slice() : pa.pts.slice().reverse(), B = fb === 'to' ? pb.pts.slice() : pb.pts.slice().reverse(), all = pfdSimplifyPoly(A.concat(B)).map(p=>({ x:p.x, y:p.y })), mid = all.slice(1, -1);
+  const headA = fa === 'from' ? /start|both/.test(a.arrow || 'end') : /end|both/.test(a.arrow || 'end'), headB = fb === 'to' ? /end|both/.test(b.arrow || 'end') : /start|both/.test(b.arrow || 'end');
+  const from = { r:a[fa], an:a[fa + 'Anchor'], t:a[fa + 'T'] }, to = { r:b[fb], an:b[fb + 'Anchor'], t:b[fb + 'T'] };
+  ['fromAnchor','toAnchor','fromT','toT','waypoints','orthPts'].forEach(k=>delete a[k]);
+  a.from = from.r; a.to = to.r; if(from.an) a.fromAnchor = from.an; if(from.t != null) a.fromT = from.t; if(to.an) a.toAnchor = to.an; if(to.t != null) a.toT = to.t;
+  a.arrow = headA && headB ? 'both' : headB ? 'end' : headA ? 'start' : 'none'; const orth = all.every((p, i)=>!i || Math.abs(p.x - all[i - 1].x) < 1 || Math.abs(p.y - all[i - 1].y) < 1);
+  if(mid.length){ if(orth){ a.routeMode = 'elbow'; a.orthPts = mid; } else { a.routeMode = 'straight'; a.waypoints = mid; } } else a.routeMode = 'straight';
+  (DATA.pfdLinks[nodeId] || []).forEach(l=>{ if(l.shapeId === b.id) l.shapeId = a.id; });
+  DATA.pfdEdges[nodeId] = edges.filter(e=>e.id !== b.id); return true;
+}
+/* 이 배관이 속한 줄: 끼운 부품을 지나 양 끝 도형까지 → { parts:[도형], edges:[선], a:[끝 도형, 선, 'from'|'to'], b } | null */
+function pfdPipeRun(nodeId, edgeId){
+  const edges = ensurePfdEdges(nodeId), shp = id=>ensurePfdShapes(nodeId).find(s=>s.id === id), e0 = edges.find(e=>e.id === edgeId); if(!e0) return null;
+  const run = [e0], parts = [], walk = (e, which)=>{ for(let k = 0; k < 40; k++){ const s = shp(e[which]); if(!s) return null; if(!s.inPipe) return [s, e, which]; const nx = edges.filter(q=>q !== e && (q.from === s.id || q.to === s.id)); if(nx.length !== 1) return [s, e, which]; parts.push(s); e = nx[0]; run.push(e); which = e.from === s.id ? 'to' : 'from'; } return null; };
+  const a = walk(e0, 'from'), b = walk(e0, 'to'); return a && b && a[0] !== b[0] ? { parts, edges:run, a, b } : null;
+}
+/* [store] 배관 줄을 곧게: 양 끝이 서로 마주 보는 변일 때, 부품을 한 줄에 맞추고 받는 쪽 접점을 같은 높이로 옮긴다. 받는 쪽에 그 높이가 없으면 받는 도형을 옮긴다 */
+function pfdStraightenPipe(nodeId, edgeId){
+  const R = pfdPipeRun(nodeId, edgeId); if(!R) return false;
+  const pt = ([s, e, w], other)=>pfdAnchorPoint(s, e[w + 'Anchor'], pfdShapeCenter(other), e[w + 'T']), A = pt(R.a, R.b[0]), B = pt(R.b, R.a[0]), side = d=>d === 'left' || d === 'right', v = side(A.dir) && side(B.dir) ? 'y' : !side(A.dir) && !side(B.dir) ? 'x' : null; if(!v) return false;
+  const size = v === 'y' ? 'h' : 'w', at = A[v], [bs, be, bw] = R.b, box = pfdShapeBodyBox(bs) || bs; let t = (at - box[v])/box[size];
+  if(t < 0.03 || t > 0.97){ if(bs.locked) return false; const d = at - B[v]; bs[v] = Math.round((bs[v] + d)*10)/10; } else { be[bw + 'Anchor'] = B.dir; if(Math.abs(t - 0.5) < 1e-4) delete be[bw + 'T']; else be[bw + 'T'] = Math.round(t*10000)/10000; }
+  R.a[1][R.a[2] + 'Anchor'] = A.dir; R.parts.forEach(s=>{ s[v] = Math.round((at - s[size]/2)*10)/10; }); R.edges.forEach(e=>{ e.routeMode = 'straight'; delete e.orthPts; delete e.waypoints; }); return true;
+}
+/* [store] 용기에 벤트 필터 또는 가스 공급을 붙인다 */
+function pfdAddVentTo(nodeId, shapeId, kind){
+  if(pfdHelperLocked(nodeId)) return null;
+  const v = ensurePfdShapes(nodeId).find(q=>q.id === shapeId); if(!v) return null; const b = pfdShapeBodyBox(v) || v, gas = kind === 'gas', used = ensurePfdEdges(nodeId).filter(e=>(e.from === v.id && e.fromAnchor === (gas ? 'right' : 'top')) || (e.to === v.id && e.toAnchor === (gas ? 'right' : 'top'))).length, t = Math.min(0.85, (gas ? 0.25 : 0.55) + used*0.18);
+  const slot = PFD_SLOT[gas ? 'air' : 'vent'], fx = gas ? b.x + b.w + 60 : b.x + b.w*t - 11, fy = gas ? b.y + b.h*t - 20 : Math.max(60, b.y - 62);
+  const f = pfdPlaceShape(nodeId, 'sym_cartfilter', fx, fy, 22, 41, { baseLabel:'', inPipe:true, slot:{ kind:slot[0], cls:slot[1], hint:slot[2], pos: gas ? 'bottom' : 'right' } }), tag = pfdPlaceShape(nodeId, gas ? 'sym_tag_left' : 'sym_tag_right', gas ? fx + 90 : fx + 40, gas ? fy + 11 : fy - 24, 58, 18, { baseLabel: gas ? 'CA' : 'Vent', fontSize:9 });
+  if(gas){ pfdConnectShapes(nodeId, tag, f, { arrow:'none', route:'straight', kind:'main', from:['left'], to:['right'] }); pfdConnectShapes(nodeId, f, v.id, { arrow:'none', route:'straight', kind:'main', from:['left'], to:['right', t] }); }
+  else { pfdConnectShapes(nodeId, v.id, f, { arrow:'none', route:'straight', kind:'main', from:['top', t], to:['bottom'] }); pfdConnectShapes(nodeId, f, tag, { arrow:'none', route:'elbow', kind:'main', from:['top'], to:['left'] }); }
+  return f;
+}
+
+/* ---------- 자재 라벨 겹침 정리 ---------- */
+/* 순수: 상자 b가 장애물과 겹치는 정도. obs: [{x0,y0,x1,y1,k(무게)}] */
+function pfdOverlapCost(b, obs, W, H){ let c = 0; obs.forEach(o=>{ const w = Math.min(b.x1, o.x1) - Math.max(b.x0, o.x0), h = Math.min(b.y1, o.y1) - Math.max(b.y0, o.y0); if(w > 0 && h > 0) c += w*h*(o.k || 1); }); const out = Math.max(0, 6 - b.x0) + Math.max(0, b.x1 - W + 6) + Math.max(0, 48 - b.y0) + Math.max(0, b.y1 - H + 6); return c + out*200; }
+const PFD_LABEL_TRY = (()=>{ const L = []; [1, 0.85].forEach((z, zi)=>[128, 100, 78].forEach((w, wi)=>['bottom','top','right','left'].forEach((pos, pi)=>[0, 1, 2, 3].forEach(s=>L.push({ z, w, pos, s, cost: zi*40 + wi*14 + pi*6 + s*22 }))))); return L; })();
+/* [store] 라벨을 겹치지 않는 자리·폭으로. ids가 없으면 장 전체(손으로 끌어 놓은 라벨은 그대로). 반환: 바뀐 라벨 수 */
+function pfdTidyLabels(nodeId, ids){
+  if(pfdHelperLocked(nodeId)) return 0;
+  const all = ensurePfdShapes(nodeId).filter(s=>!s.hidden), lab = all.filter(s=>s.matLabel && pfdMatLabelExtent(nodeId, s)), auto = s=>!s.matLabel.dx && !s.matLabel.dy || s.matLabel.auto, mine = lab.filter(s=>(!ids || ids.includes(s.id)) && auto(s) && !s.locked && s.templateId !== 'sym_livelabel'); if(!mine.length) return 0;
+  const big = s=>/^sym_(skidframe|divider|condbox)$/.test(s.templateId) || s.w*s.h > 60000, wide = pfdFrameWide(nodeId), bd = pfdContentBounds(nodeId), W = wide ? PFD_WIDE_W : bd.w, H = wide ? PFD_WIDE_H - 24 : bd.h, base = [];
+  all.forEach(s=>{ if(!big(s)){ const b = pfdShapeBodyBox(s) || s; base.push({ id:s.id, x0:b.x, y0:b.y, x1:b.x + b.w, y1:b.y + b.h, k:2 }); } });
+  pfdDrawnTables(nodeId).forEach(t=>{ const r = pfdResolveAutoTable && t.source ? pfdResolveAutoTable(nodeId, t) : t, h = (r.headH || 22) + (r.rowHeights || (r.rows || []).map(()=>20)).reduce((a, b)=>a + b, 0); base.push({ x0:t.x, y0:t.y, x1:t.x + t.w, y1:t.y + h, k:2 }); });
+  ensurePfdTexts(nodeId).forEach(t=>base.push({ x0:t.x, y0:t.y, x1:t.x + (t.w || 100), y1:t.y + (t.fontSize || 11)*1.4*String(t.text || '').split('\n').length + 6, k:1.5 }));
+  ensurePfdEdges(nodeId).forEach(e=>{ const g = pfdEdgePts(nodeId, e), hw = PFD_PIPE_LOOK[e.lineKind] ? PFD_PIPE_LOOK[e.lineKind].w/2 : 1.5; if(g) for(let i = 1; i < g.pts.length; i++){ const p = g.pts[i - 1], q = g.pts[i]; base.push({ x0:Math.min(p.x, q.x) - hw, y0:Math.min(p.y, q.y) - hw, x1:Math.max(p.x, q.x) + hw, y1:Math.max(p.y, q.y) + hw, k: hw < 3 ? 5 : 2 }); } });
+  // 줄바꿈하지 않는 줄(품번·코드)은 폭보다 넓을 수 있다 → 실제 글자 폭으로 잰다
+  const box = {}, ext = s=>{ const b = pfdMatLabelExtent(nodeId, s), M = pfdMatLabelModel(nodeId, s), tw = Math.max(...M.lay.lines.map(l=>pfdApproxTextWidth(l.t, l.size)*0.94)), al = s.matLabel.align || M.align || 'center', c = (b.x0 + b.x1)/2; return { x0: al === 'left' ? b.x0 : al === 'right' ? b.x1 - tw : c - tw/2, y0:b.y0, x1: al === 'left' ? b.x0 + tw : al === 'right' ? b.x1 : c + tw/2, y1:b.y1, k:3 }; }; lab.forEach(s=>{ box[s.id] = ext(s); }); const was = JSON.stringify(mine.map(s=>s.matLabel));
+  const order = mine.slice().sort((a, b)=>a.x - b.x || a.y - b.y), home = {}; mine.forEach(s=>{ home[s.id] = (s.slot && s.slot.pos) || (s.matLabel.dx || s.matLabel.dy ? 'bottom' : s.matLabel.pos) || 'bottom'; });
+  for(let pass = 0; pass < (ids ? 1 : 3); pass++) order.forEach(s=>{
+    const obs = base.filter(o=>o.id !== s.id).concat(lab.filter(q=>q.id !== s.id).map(q=>box[q.id])), keep = s.matLabel; let best = null;
+    PFD_LABEL_TRY.forEach(t=>{ const m = Object.assign({}, keep, { pos:t.pos, w:t.w, auto:true }); delete m.dx; delete m.dy; if(!keep.scale || keep.scaled){ if(t.z < 1){ m.scale = t.z; m.scaled = true; } else { delete m.scale; delete m.scaled; } } if(t.s){ if(t.pos === 'bottom') m.dy = t.s*26; else if(t.pos === 'top') m.dy = -t.s*26; else m.dy = [0, -26, 26, -52][t.s]; } s.matLabel = m; const b = ext(s), c = pfdOverlapCost(b, obs, W, H) + t.cost + (t.pos === home[s.id] ? -12 : 0); if(!best || c < best.c - 0.01) best = { c, m, b }; });
+    s.matLabel = best.m; box[s.id] = best.b;
+  });
+  return JSON.stringify(mine.map(s=>s.matLabel)) === was ? 0 : mine.length;
+}
+function pfdTidyLabelsUi(){ const n = pfdBoardState.activeNodeId; if(!n || !uoGuard(n)) return; const c = pfdTidyLabels(n); renderPfdBoardCanvas(); refreshPfdBoardChrome(); uiToast(c ? '자재 라벨을 겹치지 않게 정리했습니다.' : '정리할 라벨이 없습니다.'); }
+
+/* ---------- 빈 자리 ---------- */
+let pfdDrawingForExport = false;   // 내보내는 동안에는 "+ 자재" 표시를 그리지 않는다
+function pfdSlotEmpty(nodeId, s){ return !!(s && s.slot && !(DATA.pfdLinks[nodeId] || []).some(l=>l.shapeId === s.id && l.listType === s.slot.kind)); }
+/* 채울 자리 — 왼쪽 위에서 오른쪽 아래 순서(같은 줄은 24px 이내) */
+function pfdSlots(nodeId){ return ensurePfdShapes(nodeId).filter(s=>!s.hidden && pfdSlotEmpty(nodeId, s)).sort((a, b)=>{ const ay = Math.round((a.y + a.h/2)/40), by = Math.round((b.y + b.h/2)/40); return ay - by || a.x - b.x; }); }
+function pfdSlotGhostSvg(nodeId, s){
+  if(pfdDrawingForExport || !pfdSlotEmpty(nodeId, s) || !uoEditable(nodeId)) return '';
+  const pos = s.slot.pos || 'bottom', t = `+ ${s.slot.hint}`, w = pfdApproxTextWidth(t, 7.5) + 10, eq = s.slot.kind === 'equipment', x = eq ? s.w/2 - w/2 : pos === 'right' ? s.w + 4 : pos === 'left' ? -w - 4 : s.w/2 - w/2, y = eq ? s.h/2 + 10 : pos === 'top' ? -17 : pos === 'bottom' ? s.h + 4 : s.h/2 - 6.5;
+  return `<g class="pfd-slot-ghost" data-slot="${s.id}"><rect x="${x}" y="${y}" width="${w}" height="13" rx="6.5"/><text x="${x + w/2}" y="${y + 9.2}" text-anchor="middle" font-size="7.5">${escapeXml(t)}</text></g>`;
+}
+/* 이 자리에 맞는 순서: 같은 자리에 쓴 적 있는 것 → 같은 분류 → 나머지 */
+function pfdSlotRank(slot, items){
+  const used = {}; Object.entries(DATA.pfdShapes || {}).forEach(([n, ls])=>(ls || []).forEach(s=>{ if(s.slot && s.slot.hint === slot.hint) (DATA.pfdLinks[n] || []).forEach(l=>{ if(l.shapeId === s.id) used[l.masterItemId] = (used[l.masterItemId] || 0) + 1; }); }));
+  const cls = i=>slot.cls && (slot.kind === 'material' ? i.bomClass : i.class2) === slot.cls ? 1 : 0;
+  return items.slice().sort((a, b)=>(used[b.id] || 0) - (used[a.id] || 0) || cls(b) - cls(a));
+}
+/* 지금 고른 빈 자리 */
+function pfdCurrentSlot(){ const n = pfdBoardState.activeNodeId, s = n && pfdSelectedShapeId && ensurePfdShapes(n).find(q=>q.id === pfdSelectedShapeId); return s && pfdSlotEmpty(n, s) ? s : null; }
+function pfdSlotGo(step, from){
+  const n = pfdBoardState.activeNodeId, list = n ? pfdSlots(n) : []; if(!list.length){ pfdSelectedShapeId = null; renderPfdBoardCanvas(); refreshPfdBoardChrome(); pfdMatRefreshPanel(); return null; }
+  const cur = list.findIndex(s=>s.id === (from || pfdSelectedShapeId)), i = cur < 0 ? (step < 0 ? list.length - 1 : 0) : (cur + step + list.length) % list.length, s = list[i];
+  pfdSelectedNodeId = n; pfdSelectedShapeId = s.id; if(pfdMultiSelected) pfdMultiSelected.clear(); pfdMatPanel = { kind: s.slot.kind, q:'', cls:'' }; pfdBoardUI.leftTab = 'materials';
+  const L = document.getElementById('pfdEditorLeft'); renderPfdBoardCanvas(); refreshPfdBoardChrome(); if(L && typeof setPfdBoardLeftTab === 'function') setPfdBoardLeftTab('materials'); else pfdMatRefreshPanel();
+  const q = document.getElementById('pfdMatSearch'); if(q) q.focus(); return s.id;
+}
+/* 고른 빈 자리에 넣고 다음 자리로 */
+function pfdSlotFill(kind, id){
+  const s = pfdCurrentSlot(), n = pfdBoardState.activeNodeId; if(!s || s.slot.kind !== kind || !uoGuard(n)) return false;
+  const list = pfdSlots(n), next = list[list.findIndex(q=>q.id === s.id) + 1];
+  pfdFillSlot(n, s.id, id);
+  const left = pfdSlots(n); if(!left.length){ pfdTidyLabels(n); pfdSelectedShapeId = null; renderPfdBoardCanvas(); refreshPfdBoardChrome(); pfdMatRefreshPanel(); uiToast('이 장의 자리를 모두 채웠습니다.', { kind:'success' }); return true; }
+  pfdSelectedShapeId = null; const to = next && left.find(q=>q.id === next.id) ? next.id : left[0].id; pfdSelectedShapeId = to; pfdSlotGo(0, to); return true;
+}
+/* [store] 자리 하나 채우기 */
+function pfdFillSlot(nodeId, shapeId, masterId){
+  const s = ensurePfdShapes(nodeId).find(q=>q.id === shapeId); if(!s || !s.slot) return false;
+  linkPfdShapeToMaster(nodeId, shapeId, s.slot.kind, masterId);
+  if(s.slot.kind === 'material'){ s.labelFromMaster = false; pfdSetMatLabel(nodeId, shapeId, { pos: s.slot.pos || 'bottom' }); pfdTidyLabels(nodeId, [shapeId]); } else { s.labelFromMaster = true; pfdSetEqLabel(nodeId, shapeId, true); }
+  return true;
+}
+/* [store] 자리 표시만 없애기(부품은 남긴다) */
+function pfdClearSlot(nodeId, shapeId){ const s = ensurePfdShapes(nodeId).find(q=>q.id === shapeId); if(!s || !s.slot) return false; delete s.slot; return true; }
+function pfdSlotDrop(mode){ const s = pfdCurrentSlot(), n = pfdBoardState.activeNodeId; if(!s || !uoGuard(n)) return; const list = pfdSlots(n), nx = list[list.findIndex(q=>q.id === s.id) + 1]; if(mode === 'part') deletePfdShape(n, s.id); else pfdClearSlot(n, s.id); pfdSelectedShapeId = nx ? nx.id : null; pfdSlotGo(0, nx && nx.id); }
+function renderPfdSlotBar(){
+  const n = pfdBoardState.activeNodeId; if(!n || !uoEditable(n)) return ''; const list = pfdSlots(n); if(!list.length) return ''; const cur = pfdCurrentSlot();
+  return `<div class="pfd-slot-bar" id="pfdSlotBar"><div class="pfd-slot-head"><span>채울 자리 <b>${list.length}</b></span>${cur ? `<span class="pfd-slot-now" data-slot-now>${escapeXml(cur.slot.hint)}</span>` : ''}</div><div class="pfd-slot-btns"><button class="btn btn-sm" data-slot-prev ${pcsOn('click','pfdSlotGo',[-1])} aria-label="이전 자리">←</button><button class="btn btn-sm ${cur ? '' : 'btn-primary'}" data-slot-next ${pcsOn('click','pfdSlotGo',[1])}>${cur ? '건너뛰기 →' : '차례로 채우기'}</button>${cur ? `<button class="btn btn-sm" data-slot-part ${pcsOn('click','pfdSlotDrop',['part'])} title="이 부품은 쓰지 않습니다. 배관은 다시 이어집니다">부품 빼기</button><button class="btn btn-sm" data-slot-off ${pcsOn('click','pfdSlotDrop',['mark'])} title="부품 그림은 남기고 자재 표시만 없앱니다">자재 없음</button>` : ''}</div>${cur ? '<p class="pfd-insp-hint">아래에서 누르거나, 검색한 뒤 Enter를 치면 채우고 다음 자리로 갑니다.</p>' : ''}</div>`;
+}
+
+/* ---------- 배관 속성: 부품 끼우기 ---------- */
+const PFD_PIPE_PARTS = [
+  { id:'filter', label:'필터', items:[['sym_cartfilter','f02']] }, { id:'clamp', label:'TC 클램프', items:[['sym_tcclamp','tc']] }, { id:'reducer', label:'리듀서', items:[['sym_reducer','red']] }, { id:'pump', label:'펌프', items:[['sym_peripump2','pump']] }, { id:'tee', label:'3-Way', items:[['sym_fit_tee','tee']] }, { id:'sip', label:'SIP 밸브', items:[['sym_steamvalve',null]] }, { id:'capsule', label:'캡슐 필터', items:[['sym_midicap','baf']] }, { id:'housing', label:'필터 하우징', items:[['sym_sshousing','guard']] },
+  { id:'set_filter2', set:true, label:'여과 2단', items:[['sym_cartfilter','f02'],['sym_cartfilter','f01']] }, { id:'set_pump', set:true, label:'펌프 이송(리듀서·펌프·3-Way)', items:[['sym_reducer','red'],['sym_peripump2','pump'],['sym_fit_tee','tee']] }, { id:'set_sip', set:true, label:'무균 연결(SIP 밸브·필터)', items:[['sym_steamvalve',null],['sym_cartfilter','f02']] } ];
+function pfdPipePartItems(id){ const P = PFD_PIPE_PARTS.find(p=>p.id === id); return P ? P.items.map(([t, sl])=>({ templateId:t, props: sl ? { slot:{ kind:PFD_SLOT[sl][0], cls:PFD_SLOT[sl][1], hint:PFD_SLOT[sl][2] } } : {} })) : []; }
+function renderPfdPipePartsSection(nodeId, edge){
+  const btn = p=>`<button class="btn btn-sm" data-pipe-part="${p.id}" ${pcsOn('click','pfdPipePartUi',[nodeId, edge.id, p.id])}>${escapeXml(p.label)}</button>`;
+  return `<div class="pfd-insp-sec" id="pfdPipeParts"><div class="pfd-insp-sec-label">배관에 끼우기</div><div class="pfd-pipe-parts">${PFD_PIPE_PARTS.filter(p=>!p.set).map(btn).join('')}</div><div class="pfd-insp-sec-label" style="margin-top:8px;">묶음</div><div class="pfd-pipe-parts">${PFD_PIPE_PARTS.filter(p=>p.set).map(btn).join('')}</div><button class="btn btn-sm" style="margin-top:8px;" data-pipe-straight ${pcsOn('click','pfdStraightenUi',[nodeId, edge.id])} title="끼운 부품을 한 줄에 맞추고 받는 쪽 접점을 같은 높이로 옮깁니다">배관 곧게 펴기</button><p class="pfd-insp-hint">자재나 도형을 배관 위로 끌어다 놓아도 끼워집니다. 끼운 부품을 지우면 배관이 다시 이어집니다.</p></div>`;
+}
+function pfdPipePartUi(nodeId, edgeId, partId){ if(!uoGuard(nodeId)) return; const ids = pfdInsertInPipe(nodeId, edgeId, pfdPipePartItems(partId), null); if(!ids.length) return; pfdSelectedEdgeId = null; pfdSelectedNodeId = nodeId; pfdSelectedShapeId = ids[0]; pfdBoardEdgePopup = null; renderPfdBoardEdgePopup(); if(pfdSlotEmpty(nodeId, ensurePfdShapes(nodeId).find(s=>s.id === ids[0]))) pfdSlotGo(0, ids[0]); else { renderPfdBoardCanvas(); refreshPfdBoardChrome(); } }
+function pfdStraightenUi(nodeId, edgeId){ if(!uoGuard(nodeId)) return; if(!pfdStraightenPipe(nodeId, edgeId)) uiToast('양 끝이 서로 마주 보는 변에 붙은 배관만 곧게 펼 수 있습니다.'); renderPfdBoardCanvas(); refreshPfdBoardChrome(); }
+function pfdVentUi(nodeId, shapeId, kind){ if(!uoGuard(nodeId)) return; const f = pfdAddVentTo(nodeId, shapeId, kind); if(f) pfdSlotGo(0, f); }
+function renderPfdVentSection(nodeId, shape, tpl){ return tpl && ['vessel','bioreactor'].includes(tpl.category) ? `<div class="pfd-insp-sec"><div class="pfd-insp-sec-label">벤트·가스</div><div class="pfd-pipe-parts"><button class="btn btn-sm" data-add-vent ${pcsOn('click','pfdVentUi',[nodeId, shape.id, 'vent'])}>+ 벤트 필터</button><button class="btn btn-sm" data-add-gas ${pcsOn('click','pfdVentUi',[nodeId, shape.id, 'gas'])}>+ 가스 공급</button></div></div>` : ''; }
+/* 끌어 놓는 동안 끼워질 배관을 밝힌다. 반환: 배관 | null */
+function pfdPipeDropHint(clientX, clientY, tpl){
+  document.querySelectorAll('.pfd-pipe-drop').forEach(x=>x.classList.remove('pfd-pipe-drop'));
+  const svg = document.getElementById('pfdBoardSvg'), n = pfdBoardState.activeNodeId, info = n && pfdIsPipePart(tpl) && pfdBoardSlideFit(n); if(!svg || !info || !uoEditable(n)) return null;
+  const r = svg.getBoundingClientRect(), sx = clientX - r.left, sy = clientY - r.top; if(sx < 0 || sy < 0 || sx > r.width || sy > r.height) return null;
+  const bp = pfdScreenToBoard(sx, sy), x = (bp.x - info.slide.x - info.pad)/info.fit, y = (bp.y - info.slide.y - info.pad)/info.fit, hit = pfdPipeAt(n, x, y, 14); if(!hit) return null;
+  const g = document.querySelector(`.pfd-edge-g[data-edge-id="${CSS.escape(hit.edgeId)}"]`); if(g) g.classList.add('pfd-pipe-drop'); return Object.assign(hit, { nodeId:n });
+}
+/* 놓은 자리가 배관이면 끼우고 true */
+function pfdPipeDrop(clientX, clientY, templateId, master){
+  const hit = pfdPipeDropHint(clientX, clientY, getShapeTemplate(templateId)); if(!hit) return false; document.querySelectorAll('.pfd-pipe-drop').forEach(x=>x.classList.remove('pfd-pipe-drop'));
+  const ids = pfdInsertInPipe(hit.nodeId, hit.edgeId, [{ templateId, master }], { x:hit.x, y:hit.y }); if(!ids.length) return false;
+  pfdSelectedNodeId = hit.nodeId; pfdSelectedShapeId = ids[0]; if(pfdMultiSelected) pfdMultiSelected.clear(); renderPfdBoardCanvas(); refreshPfdBoardChrome(); pfdMatRefreshPanel(); return true;
+}
+
+/* ---------- 지난 PFD에서 가져오기 ---------- */
+/* [store] src 장을 dst 장으로. mode 'keep': 자재·설비 연결 그대로 / 'slots': 모양만 가져오고 자재는 빈 자리로. 반환: true | 이유 */
+function pfdCopyPage(src, dst, mode){
+  const p = pfdDocPrepare(pfdDocExport(src)); if(!p.ok) return p.reason;
+  const doc = p.doc, S = uoNode(src), D = uoNode(dst);
+  if(mode === 'slots'){
+    const by = {}; (doc.links || []).forEach(l=>{ (by[l.shapeId] = by[l.shapeId] || []).push(l); });
+    (doc.shapes || []).forEach(s=>{ const l = (by[s.id] || []).find(x=>x.listType === 'material' || x.listType === 'equipment'); if(!l) return; const it = getMasterItem(l.listType, l.masterItemId) || {}, pos = s.matLabel && s.matLabel.pos; if(!s.slot) s.slot = Object.assign({ kind:l.listType, hint: String(l.listType === 'material' ? it.name || '자재' : it.name || '설비').slice(0, 40) }, l.listType === 'material' ? (it.bomClass ? { cls:it.bomClass } : {}) : it.class2 ? { cls:it.class2 } : {}, pos ? { pos } : {}); delete s.matLabel; delete s.eqLabel; if(l.listType === 'equipment'){ delete s.labelFromMaster; delete s.labelOverride; } });
+    doc.links = (doc.links || []).filter(l=>l.listType === 'parameter'); doc.tables = (doc.tables || []).filter(t=>t.page !== 'sampling');
+    doc.tables.forEach(t=>{ const q = t.source && t.source.prep; if(q){ q.cols.forEach(c=>{ c.required = null; c.filled = null; }); q.rows.forEach(r=>{ r.v = null; }); } });
+  }
+  pfdDocImport(dst, doc); if(S.slideSubtitle) D.slideSubtitle = S.slideSubtitle;
+  logAudit('PFD', '다른 PFD에서 장 가져오기', `${S.slideTitle || S.name} → ${D.name}${mode === 'slots' ? ' (모양만)' : ''}`, null, null, { nodeId:dst }); validateData(DATA); return true;
+}
+
+/* ---------- 새 장 창 ---------- */
+let pfdNewUi = null;
+/* 제목·숫자는 창을 다시 그리지 않고 미리보기만 고친다(누르던 단추가 사라지지 않게) */
+function pfdNewInput(key, value){ const U = pfdNewUi; if(!U) return; if(key === 'title') U.title = String(value).trim(); else U.opt[key.slice(4)] = value; const p = document.querySelector('#pfdNewLayer .pfd-new-prev'); if(p) p.innerHTML = pfdSpecPreviewSvg(pfdTemplateSpec(U.tpl, Object.assign({}, U.opt, { title: pfdNewTitle(U) }))); }
+/* 순수: 제목 앞 코드의 다음 번호 (M01, M02 → M03) */
+function pfdNextCode(titles, prefix){ if(!prefix) return ''; const n = titles.map(t=>new RegExp(`^${prefix}(\\d{2,3})\\b`).exec(pfdPageCode(t) || '')).filter(Boolean).map(m=>Number(m[1])); return prefix + String((n.length ? Math.max(...n) : 0) + 1).padStart(2, '0'); }
+function pfdPageBlank(nodeId){ return !!nodeId && !['pfdShapes','pfdEdges','pfdTexts','pfdTables','pfdImages','pfdPaths','pfdZones'].some(k=>((DATA[k] || {})[nodeId] || []).length); }
+function pfdNewPageOpen(pmId, tab){
+  pmId = pmId || pfdBoardState.pmId; const cur = pfdBoardState.activeNodeId, others = DATA.processMaps.filter(m=>getProcessNodes(m.id).length), src = others.find(m=>m.id !== pmId) || others[0];
+  const T = PFD_PAGE_TEMPLATES[0]; pfdNewUi = { pmId, tab: tab || 'tpl', tpl: T.id, opt:{}, title:'', target: cur && pfdPageBlank(cur) && uoEditable(cur) ? cur : 'new', srcPm: src && src.id, pick:new Set(), mode:'keep' }; renderPfdNewPage();
+}
+function pfdNewPageClose(){ pfdNewUi = null; const l = document.getElementById('pfdNewLayer'); if(l) l.remove(); }
+function pfdNewTitle(U){ const T = PFD_PAGE_TEMPLATES.find(t=>t.id === U.tpl), code = pfdNextCode(getProcessNodes(U.pmId).map(n=>n.slideTitle || n.name), T.code); return U.title || (code ? `${code} : ${T.title}` : T.title); }
+function pfdNewSet(key, value){ if(!pfdNewUi) return; const U = pfdNewUi; if(key === 'tpl'){ U.tpl = value; U.opt = {}; U.title = ''; } else if(key.startsWith('opt.')) U.opt[key.slice(4)] = value; else if(key === 'pick'){ if(U.pick.has(value)) U.pick.delete(value); else U.pick.add(value); } else if(key === 'all'){ const ns = getProcessNodes(U.srcPm).filter(n=>!pfdPageBlankAny(n.id)); U.pick = U.pick.size === ns.length ? new Set() : new Set(ns.map(n=>n.id)); } else { U[key] = value; if(key === 'srcPm') U.pick = new Set(); } renderPfdNewPage(); }
+function pfdPageBlankAny(id){ pfdMaterializeNode(id); return pfdPageBlank(id); }
+function renderPfdNewPage(){
+  if(!pfdNewUi) return; let layer = document.getElementById('pfdNewLayer');
+  if(!layer){ layer = document.createElement('div'); layer.id = 'pfdNewLayer'; layer.className = 'modal-overlay pfd-smp-overlay'; document.body.appendChild(layer); }
+  const U = pfdNewUi, sc = (layer.querySelector('.pfd-check-body') || {}).scrollTop || 0; let body, act;
+  const targets = `<select class="pfd-mat-cls" aria-label="그릴 곳" data-new-target ${pcsOn('change','pfdNewSel_h',['target'])}><option value="new">새 Unit Operation으로</option>${getProcessNodes(U.pmId).filter(n=>uoEditable(n.id) && pfdPageBlankAny(n.id)).map(n=>`<option value="${escapeXmlAttr(n.id)}" ${U.target === n.id ? 'selected' : ''}>${escapeXml(n.name)} (빈 장)</option>`).join('')}</select>`;
+  if(U.tab === 'tpl'){
+    const T = PFD_PAGE_TEMPLATES.find(t=>t.id === U.tpl), spec = pfdTemplateSpec(U.tpl, Object.assign({}, U.opt, { title: pfdNewTitle(U) }));
+    body = `<div class="pfd-new-grid"><div class="pfd-new-list">${[...new Set(PFD_PAGE_TEMPLATES.map(t=>t.group))].map(g=>`<div class="pfd-new-group">${escapeXml(g)}</div>${PFD_PAGE_TEMPLATES.filter(t=>t.group === g).map(t=>`<button class="pfd-new-item ${t.id === U.tpl ? 'on' : ''}" data-tpl="${t.id}" ${pcsOn('click','pfdNewSet',['tpl', t.id])}><b>${escapeXml(t.name)}</b><small>${escapeXml(t.hint)}</small></button>`).join('')}`).join('')}</div>
+      <div class="pfd-new-main"><div class="pfd-new-form"><label>장 제목<input class="pfd-insp-nameinput" data-new-title value="${escapeXmlAttr(pfdNewTitle(U))}" ${pcsOn('change','pfdNewSel_h',['title'])}></label>${T.opts.map(o=>`<label>${escapeXml(o.label)}${o.options ? `<select class="pfd-mat-cls" data-new-opt="${o.key}" ${pcsOn('change','pfdNewSel_h',['opt.' + o.key])}>${o.options.map(([v, l])=>`<option value="${v}" ${(U.opt[o.key] || o.options[0][0]) === v ? 'selected' : ''}>${escapeXml(l)}</option>`).join('')}</select>` : `<input type="number" class="pfd-prep-in" style="width:70px;" min="${o.num[0]}" max="${o.num[1]}" value="${escapeXmlAttr(U.opt[o.key] == null ? o.num[2] : U.opt[o.key])}" data-new-opt="${o.key}" ${pcsOn('change','pfdNewSel_h',['opt.' + o.key])}>`}</label>`).join('')}<label>그릴 곳${targets}</label></div><div class="pfd-new-prev">${pfdSpecPreviewSvg(spec)}</div><p class="pfd-insp-hint">자재·설비 자리 ${spec.shapes.filter(s=>s.p.slot).length}곳은 비어 있습니다. 그린 뒤 "자재" 탭에서 차례로 채웁니다.</p></div></div>`;
+    act = `<button class="btn btn-sm btn-primary" data-new-apply data-on-click="pfdNewApply">그리기</button>`;
+  } else {
+    const ns = getProcessNodes(U.srcPm), pms = DATA.processMaps.filter(m=>getProcessNodes(m.id).length);
+    body = `<div class="pfd-new-form"><label>가져올 PCS<select class="pfd-mat-cls" data-new-src ${pcsOn('change','pfdNewSel_h',['srcPm'])}>${pms.map(m=>`<option value="${escapeXmlAttr(m.id)}" ${m.id === U.srcPm ? 'selected' : ''}>${escapeXml([m.code, m.name].filter(Boolean).join(' · '))}${m.id === U.pmId ? ' (지금 PCS)' : ''}</option>`).join('')}</select></label><label>자재·설비<select class="pfd-mat-cls" data-new-mode ${pcsOn('change','pfdNewSel_h',['mode'])}><option value="keep" ${U.mode === 'keep' ? 'selected' : ''}>그대로 가져오기</option><option value="slots" ${U.mode === 'slots' ? 'selected' : ''}>모양만 (자재는 빈 자리로)</option></select></label><button class="btn btn-sm" data-new-all ${pcsOn('click','pfdNewSet',['all', ''])}>모두 고르기</button></div>
+      <div class="pfd-new-pages">${ns.map(n=>{ const blank = pfdPageBlankAny(n.id); return `<button class="pfd-new-page ${U.pick.has(n.id) ? 'on' : ''}" data-src-page="${escapeXmlAttr(n.id)}" aria-pressed="${U.pick.has(n.id)}" ${blank ? 'disabled' : ''} ${pcsOn('click','pfdNewSet',['pick', n.id])}><span class="pfd-new-thumb">${blank ? '빈 장' : `<img alt="" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(pfdBuildExportSvg(n.id, null).svg)}">`}</span><b>${escapeXml(n.slideTitle || n.name)}</b></button>`; }).join('')}</div>`;
+    act = `<button class="btn btn-sm btn-primary" data-new-copy data-on-click="pfdNewCopy" ${U.pick.size ? '' : 'disabled'}>${U.pick.size}장 가져오기</button>`;
+  }
+  layer.innerHTML = `<div class="pfd-smp-win" role="dialog" aria-modal="true" aria-label="새 장"><div class="pfd-smp-head"><b>새 장</b>${[['tpl','템플릿'],['copy','지난 PFD에서']].map(([k, l])=>`<button class="btn btn-sm ${U.tab === k ? 'btn-primary' : ''}" data-new-tab="${k}" ${pcsOn('click','pfdNewSet',['tab', k])}>${l}</button>`).join('')}<span style="flex:1"></span><button class="btn btn-sm" data-on-click="pfdNewPageClose">취소</button>${act}</div><div class="pfd-check-body">${body}</div></div>`;
+  const b = layer.querySelector('.pfd-check-body'); if(b) b.scrollTop = sc;
+}
+function pfdNewPmOk(pmId){ const pm = DATA.processMaps.find(m=>m.id === pmId); if(pm && pm.status === 'Approved'){ uiAlert('승인된 Process Map에는 새 Unit Operation을 만들 수 없습니다. 새 버전을 시작하거나 빈 장을 고르세요.', { title:'새 장' }); return false; } return true; }
+function pfdNewGo(pmId, id){ const same = pfdBoardState.focusNodeId === id; pfdBoardState.__keepUndo = !same; if(same) render(); else goTo('pfd', { nodeId:id, nodeName:(uoNode(id) || {}).name, pmId }, { replace: !!pfdBoardState.focusNodeId }); }   // 새 장을 화면 가득 연다
+function pfdNewApply(){
+  const U = pfdNewUi; if(!U) return; const title = pfdNewTitle(U), spec = pfdTemplateSpec(U.tpl, Object.assign({}, U.opt, { title }));
+  if(U.target === 'new' && !pfdNewPmOk(U.pmId)) return; if(U.target !== 'new' && !uoGuard(U.target)) return;
+  pfdBoardPushUndo(); pfdEditDepth++; let id, r; try { id = U.target === 'new' ? createProcessNode(U.pmId, title, null) : U.target; ensurePfdBoard(U.pmId); r = pfdApplySpec(id, spec); } finally { pfdEditDepth--; }
+  if(typeof pmUndoInvalidate === 'function') pmUndoInvalidate(U.pmId); pfdNewPageClose(); pfdNewGo(U.pmId, id); uiToast(`${title} — 자재·설비 자리 ${r ? r.slots : 0}곳을 채워 주세요.`, { kind:'success' }); pfdSlotGo(0);
+}
+function pfdNewCopy(){
+  const U = pfdNewUi; if(!U || !U.pick.size || !pfdNewPmOk(U.pmId)) return;
+  const ids = getProcessNodes(U.srcPm).map(n=>n.id).filter(id=>U.pick.has(id)); pfdBoardPushUndo(); pfdEditDepth++; let first = null; const bad = [];
+  try { ids.forEach(src=>{ const S = uoNode(src), id = createProcessNode(U.pmId, S.name, null), r = pfdCopyPage(src, id, U.mode); if(r !== true) bad.push(`${S.name}: ${r}`); first = first || id; }); } finally { pfdEditDepth--; }
+  if(typeof pmUndoInvalidate === 'function') pmUndoInvalidate(U.pmId); pfdNewPageClose(); if(first) pfdNewGo(U.pmId, first); if(bad.length) uiAlert(bad.join('\n'), { title:'가져오지 못한 장' }); else uiToast(`${ids.length}장을 가져왔습니다.`, { kind:'success' });
+}
+/* 도면의 "+ 자재" 표시를 누르면 그 자리를 채우는 목록으로 */
+function pfdMdSlot(e){ const g = e.target.closest && e.target.closest('[data-slot]'); if(!g || e.button !== 0) return false; e.preventDefault(); pfdSlotGo(0, g.getAttribute('data-slot')); return true; }
+document.addEventListener('keydown', e=>{ if(e.key !== 'Escape') return; if(pfdNewUi && !document.querySelector('.ui-dialog-overlay')){ e.preventDefault(); pfdNewPageClose(); } });
 /* ============================================================================
    40b_pfd_check.js — v142  PFD 전체 점검 · 자재 전체 · 용액 합계
    장마다 따로 적던 값이 서로 어긋나는 것(docs/PFD_PAINPOINTS.md P2~P6·P8·P9)을 PCS 전체에서 한 번에 찾는다.
@@ -37211,6 +37702,7 @@ function pcsSanitizeHtml(html){
    tests/unit/csp.test.cjs가 소스에 인라인 핸들러가 남아 있지 않은지, 쓰인 이름이 모두 등록돼 있는지 검사한다.
    ========================================================================== */
 const PCS_CALLABLE = new Set([
+  'pfdSlotGo', 'pfdStraightenUi', 'pfdTidyLabelsUi', 'pfdSlotDrop', 'pfdPipePartUi', 'pfdVentUi', 'pfdNewSet', 'pfdNewPageOpen', 'pfdNewPageClose', 'pfdNewApply', 'pfdNewCopy',
   'pfdEditSlideSubtitle', 'pfdMatPanelKind', 'pfdMatLinkToSelected', 'pfdMatNewUi', 'pfdMatEditUi', 'pfdAutoTableAddUi', 'pfdOpenSampling', 'pfdCloseSampling', 'pfdPrintDeck', 'pfdOpenCheck', 'pfdCloseCheck', 'pfdMaterialExcel', 'pfdPptxPick', 'pfdPptxClose', 'pfdPptxMatsOnly', 'pfdPptxApply',
   'dashboardOpenItem',
   'globalSearchOpen',
@@ -37634,6 +38126,8 @@ const PCS_HANDLERS = {
   pfdMatSearch_h(){ pfdMatPanel.q = this.value; const l = document.getElementById('pfdMatList'); if(l) l.innerHTML = renderPfdMatList(); },
   pfdMatCls_h(){ pfdMatPanel.cls = this.value; const l = document.getElementById('pfdMatList'); if(l) l.innerHTML = renderPfdMatList(); },
   pfdMatDragStart_h(event, a){ pfdMatDragStart(event, a[0], a[1]); },
+  pfdMatSearchKey_h(event){ event.stopPropagation(); if(event.key === 'Enter'){ event.preventDefault(); const r = document.querySelector('#pfdMatList [data-mat-id]'); if(r) pfdMatPlace(pfdMatPanel.kind, r.getAttribute('data-mat-id')); } },
+  pfdNewSel_h(event, a){ if(a[0] === 'title' || a[0].startsWith('opt.')) pfdNewInput(a[0], this.value); else pfdNewSet(a[0], this.value); },
   pfdMatKey_h(event, a){ if(event.target === this && (event.key === 'Enter' || event.key === ' ')){ event.preventDefault(); pfdMatPlace(a[0], a[1]); } },
   pfdEqLabel_h(event, a){ pfdSetEqLabel(a[0], a[1], this.checked); renderPfdBoardCanvas(); refreshPfdBoardRightPanel(); },
   pfdMatQty_h(event, a){ setPfdLinkQty(a[0], a[1], this.value); renderPfdBoardCanvas(); refreshPfdBoardRightPanel(); },
