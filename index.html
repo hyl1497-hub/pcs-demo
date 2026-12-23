@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="pcs-api-base" content="">
 <meta name="pcs-firebase" content="{&quot;apiKey&quot;:&quot;AIzaSyASB4CKv15IwJUp8pIVKXFtOYwKlY7y1es&quot;,&quot;databaseURL&quot;:&quot;https://pcs-demo-18101-default-rtdb.asia-southeast1.firebasedatabase.app&quot;}">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-FbC8q177sChSl9HMJro08GnA5lWluWxuq8fL0hk3EUw=' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-MfOfgVqnLcN44ZD3gsbZN/3HbZLL9t1wxIGHvBGIOYI=' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>PCS Platform · Process Control System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -2723,6 +2723,14 @@ v131 Process Map — 창 높이에 맞춘 앱 화면(페이지는 스크롤하�
 .stu-port circle:first-child{fill:#fff; stroke:#0D8A7A; stroke-width:1.2; vector-effect:non-scaling-stroke;} .stu-port circle:last-child{fill:#0D8A7A;}
 .stu-pick{position:absolute; left:220px; top:70px; width:560px; max-width:70vw; height:min(560px, 76vh); background:#fff; border:1px solid var(--line); border-radius:12px; box-shadow:0 12px 40px rgba(0,0,0,.2); display:flex; flex-direction:column; z-index:5;} .stu-pick-h{display:flex; gap:8px; padding:10px; border-bottom:1px solid var(--line);} .stu-pick-h input{flex:1; height:30px; border:1px solid var(--line); border-radius:7px; padding:0 9px;} .stu-pick-g{flex:1; overflow-y:auto; display:grid; grid-template-columns:repeat(5, 1fr); gap:6px; padding:10px; align-content:start;} .stu-pick-c{border:1px solid var(--line); background:#fff; border-radius:8px; padding:6px; cursor:pointer; min-width:0;} .stu-pick-c:hover{border-color:#7C3AED;} .stu-pick-c span{display:block; height:52px;} .stu-pick-c small{display:block; font-size:10px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
 .pfd-lib-act{position:absolute; top:2px; left:2px; display:none; gap:1px; z-index:2;} .pfd-lib-card:hover .pfd-lib-act, .pfd-lib-act:focus-within{display:flex;} .pfd-lib-act button{border:0; background:#fff; border-radius:5px; padding:3px; cursor:pointer; color:var(--ink-500); display:flex;} .pfd-lib-act button:hover{color:#7C3AED;} .pfd-lib-act svg{width:11px; height:11px;}
+.mbr-pending{display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:10px 14px; margin-bottom:12px; background:#FFF9EC; border:1px solid #F1DDB0; border-radius:10px; font-size:12.5px; color:var(--ink-700);}
+.mbr-pending-why{flex-basis:100%; font-size:11.5px; color:var(--ink-500); display:flex; gap:5px; align-items:center;}
+.br-missing{border:1px solid #F1B8B0; background:#FFF6F5; border-radius:10px; padding:12px 14px; margin-bottom:14px; font-size:13px;}
+.br-miss-row{display:flex; gap:12px; width:100%; text-align:left; border:0; border-top:1px solid #F6DAD6; background:none; padding:9px 2px; margin-top:8px; font-size:12.5px; cursor:pointer; color:var(--ink-900);} .br-miss-row:hover{background:#FDEBE8;} .br-miss-row span{flex:0 0 260px; font-weight:600;} .br-miss-row small{color:var(--red-600); font-size:12px;}
+.br-fix{display:flex; gap:8px; align-items:center; margin-top:5px; flex-wrap:wrap;} .br-fixed{font-size:11.5px; color:#8A5A00;}
+.br-chk{width:20px; height:20px; accent-color:var(--teal-600);}
+.br-unofficial{border:1.5px dashed var(--red-600); color:var(--red-600); font-weight:700; text-align:center; padding:8px; border-radius:8px; margin-bottom:16px; font-size:13px;}
+.sig-pad{text-align:center; line-height:1.35; height:auto; min-height:46px; padding:7px 9px;} .sig-pad svg{flex:0 0 auto;}
 </style>
 </head>
 <body>
@@ -3287,7 +3295,7 @@ const DATA = {
     { id:'usr_007', name:'최민아', dept:'DSP', permLevel:'Supervisor' },
     { id:'usr_008', name:'정수빈', dept:'QC', permLevel:'Supervisor' },
     { id:'usr_009', name:'한지원', dept:'MSAT', permLevel:'Manager' },
-    { id:'usr_010', name:'송예린', dept:'QA', permLevel:'Admin' },
+    { id:'usr_010', name:'송예린', dept:'QA', permLevel:'QA' },
     { id:'usr_011', name:'강태윤', dept:'USP', permLevel:'Operator' },
     { id:'usr_012', name:'윤서아', dept:'DSP', permLevel:'Operator' },
     { id:'usr_013', name:'임재현', dept:'Engineering', permLevel:'Process Map User' },
@@ -3340,7 +3348,7 @@ const EQ_CLASS2_MAP = {
   '07.COLDFREEZER': ['ULTRA LOW FREEZER','CRYO STORAGE','COLD ROOM','REFRIGERATOR'],
 };
 
-const USER_PERMISSION_LEVELS = ['Operator','Supervisor','Manager','Admin','Process Map User'];
+const USER_PERMISSION_LEVELS = ['Operator','Supervisor','Manager','QA','Admin','Process Map User'];
 const SIGNATURE_ROLES = [
   { id:'performed_by', label:'Performed By', desc:'해당 작업을 직접 수행한 사람' },
   { id:'reviewed_by',  label:'Reviewed By',  desc:'수행 결과를 검토한 사람' },
@@ -3454,6 +3462,13 @@ const TRANSITIONS = {
     'Reviewed':  ['Draft','Approved','QA Review'],
     'QA Review': ['Draft','Approved'],
     'Approved':  ['Draft'],   // 재작업 시
+  },
+  /* v148: MBR 판(version)마다 — 만들면 바로 In Review, 승인돼야 Batch Record를 만들 수 있다. 반려된 판은 그대로 남고 새 판을 만든다 */
+  MBR: {
+    'In Review': ['Reviewed','Rejected'],
+    'Reviewed':  ['Approved','Rejected'],
+    'Approved':  [],
+    'Rejected':  [],
   },
   Report: {
     'Draft':          ['Under Review'],
@@ -3625,7 +3640,7 @@ function validateData(data){
   return errors;
 }
 
-const PCS_PERM_RANK = { 'Process Map User': 0, Operator: 1, Supervisor: 2, Manager: 3, Admin: 4 };
+const PCS_PERM_RANK = { 'Process Map User': 0, Operator: 1, Supervisor: 2, Manager: 3, QA: 3, Admin: 4 };
 const PCS_PENDING_STATES = {
   ProcessMap:    ['In Review', 'Pending Approval'],
   UnitOperation: ['In Review', 'Reviewed', 'QA Review'],
@@ -3737,7 +3752,7 @@ const store = {
     pm[field] = value;
     logAudit('Process Map','Update',`${pm.code} ${field}: ${old} → ${value}`, old, value);
   },
-  setProcessMapStatus(pmId, newStatus){
+  setProcessMapStatus(pmId, newStatus, note){
     const pm = DATA.processMaps.find(m=>m.id===pmId);
     if(!pm) return false;
     if(!isTransitionAllowed('ProcessMap', pm.status, newStatus)){
@@ -3746,7 +3761,7 @@ const store = {
     }
     const old = pm.status;
     pm.status = newStatus;
-    logAudit('Process Map','Status Change',`${pm.code}: ${old} → ${newStatus}`, old, newStatus);
+    logAudit('Process Map','Status Change',`${pm.code}: ${old} → ${newStatus}${note ? ' · ' + note : ''}`, old, newStatus);
     return true;
   },
   
@@ -3822,7 +3837,7 @@ const store = {
     logAudit('Batch Record','Create',`${br.code} (${br.id})`);
     validateData(DATA);
   },
-  setBatchRecordStatus(brId, newStatus){
+  setBatchRecordStatus(brId, newStatus, note){
     const br = DATA.batchRecords.find(b=>b.id===brId);
     if(!br) return false;
     if(!isTransitionAllowed('BatchRecord', br.status, newStatus)){
@@ -3831,7 +3846,7 @@ const store = {
     }
     const old = br.status;
     br.status = newStatus;
-    logAudit('Batch Record','Status Change',`${br.code}: ${old} → ${newStatus}`, old, newStatus);
+    logAudit('Batch Record','Status Change',`${br.code}: ${old} → ${newStatus}${note ? ' · ' + note : ''}`, old, newStatus);
     return true;
   },
   
@@ -3850,8 +3865,9 @@ const store = {
       console.error(`[전이 거부] SSR ${old} → ${newStatus} 불가`);
       return false;
     }
-    ssr.status = newStatus;
-    logAudit('Supplemental Sample','Status Change',`${ssr.no}: ${old} → ${newStatus}`, old, newStatus);
+    const act = newStatus === 'Completed' ? 'ssr.complete' : 'ssr.approve', may = pcsMay(act, [{ step:'요청', by:ssr.requestedBy }]); if(!may.ok) return false;
+    ssr.status = newStatus; ssr.history = (ssr.history || []).concat({ status:newStatus, by:pcsActor(), at:pcsNow() });
+    logAudit('Supplemental Sample','Status Change',`${ssr.no}: ${old} → ${newStatus}${may.self ? ' · ' + PCS_SELF_NOTE : ''}`, old, newStatus);
 
     /* #12 Approved 시 해당 BR의 WI Step에 Sampling Point 자동 추가 */
     if(newStatus === 'Approved'){
@@ -3870,12 +3886,10 @@ const store = {
           targetSection = nodeSections[0]; // Step 미지정 시 첫 번째 섹션
         }
         if(targetSection){
-          if(!targetSection.sampling) targetSection.sampling = [];
-          targetSection.sampling.push({
-            id: genId('supp'), sourceId: ssr.id, sampleType: ssr.sampleType,
-            qty: ssr.qty||'-', desc: spTestText(ssr.test)||'-', supplemental: true
-          });
-          logAudit('Batch Record','SSR Auto-Add',`${br.code} / ${nodeName} Step에 ${ssr.no} Sampling Point 자동 추가`);
+          // v148: 요청 1건에 한 줄 — Draft에서 넣어 둔 것이 있으면 다시 넣지 않는다
+          const waiting = (br.supplementalSamples || []).some(x=>x.sourceId === ssr.id), had = br.sections.some(x=>(x.sampling || []).some(q=>q.sourceId === ssr.id));
+          if(!waiting && !had && !['Approved','Closed'].includes(br.status) && brAddSupp(targetSection, { id: genId('supp'), sourceId: ssr.id, sampleType: ssr.sampleType, qty: ssr.qty, test: ssr.test }))
+            logAudit('Batch Record','SSR Auto-Add',`${br.code} / ${nodeName} Step에 ${ssr.no} Sampling Point 자동 추가`);
         }
       }
     }
@@ -3898,7 +3912,7 @@ const store = {
     }
     pm._reportStatus = newStatus;
     if(!pm._reportHistory) pm._reportHistory = [];
-    pm._reportHistory.push({ status:newStatus, by:STATE.auth?.id||'tester', at:new Date().toISOString().slice(0,16).replace('T',' ') });
+    pm._reportHistory.push({ status:newStatus, by:pcsActor(), at:pcsNow() });
     logAudit('Report','Status Change',`${pm.name} Report: ${old} → ${newStatus}`, old, newStatus);
     return true;
   },
@@ -4919,6 +4933,65 @@ function createFromTemplate(templateId, newPmId, newName) {
   return { pmId: newPmId, idMap };
 }
 
+const PCS_AUTHORS = ['Process Map User', 'Supervisor', 'Manager', 'Admin'];
+const PCS_REVIEWERS = ['Supervisor', 'Manager', 'QA', 'Admin'];
+const PCS_APPROVERS = ['Manager', 'QA', 'Admin'];
+const PCS_QA = ['QA', 'Admin'];
+const PCS_ACT = {
+  'content.edit':  { label:'내용 고치기', roles: PCS_AUTHORS.concat('QA') },
+  'uo.submit':     { label:'검토 요청', roles: PCS_AUTHORS },
+  'uo.review':     { label:'검토', roles: PCS_REVIEWERS, apart:['작성'] },
+  'uo.approve':    { label:'승인', roles: PCS_APPROVERS, apart:['작성', '검토'] },
+  'uo.qa':         { label:'QA 확인', roles: PCS_QA, apart:['작성', '검토', '승인'] },
+  'uo.return':     { label:'반려', roles: PCS_REVIEWERS },
+  'uo.revise':     { label:'재작업 시작', roles: PCS_AUTHORS },
+  'pm.submit':     { label:'검토 요청', roles: PCS_AUTHORS },
+  'pm.review':     { label:'검토', roles: PCS_REVIEWERS, apart:['작성'] },
+  'pm.approve':    { label:'승인', roles: PCS_QA, apart:['작성', '검토'] },
+  'pm.return':     { label:'되돌리기', roles: PCS_REVIEWERS },
+  'pm.revise':     { label:'재작업 시작', roles: PCS_AUTHORS },
+  'mbr.create':    { label:'MBR 작성', roles: ['Supervisor', 'Manager', 'Admin'] },
+  'mbr.review':    { label:'MBR 검토', roles: PCS_REVIEWERS, apart:['작성'] },
+  'mbr.approve':   { label:'MBR 승인', roles: PCS_QA, apart:['작성', '검토'] },
+  'mbr.reject':    { label:'MBR 반려', roles: PCS_REVIEWERS },
+  'report.submit': { label:'보고서 검토 요청', roles: PCS_AUTHORS },
+  'report.review': { label:'보고서 검토', roles: PCS_REVIEWERS, apart:['작성'] },
+  'report.approve':{ label:'보고서 승인', roles: PCS_QA, apart:['작성', '검토'] },
+  'report.return': { label:'보고서 되돌리기', roles: PCS_REVIEWERS },
+  'br.create':     { label:'Batch Record 만들기', roles: ['Operator', 'Supervisor', 'Manager', 'Admin'] },
+  'br.record':     { label:'기록', roles: ['Operator', 'Supervisor', 'Manager', 'Admin'] },
+  'br.return':     { label:'작업으로 돌려보내기', roles: PCS_REVIEWERS },
+  'br.close':      { label:'배치 종료', roles: PCS_QA },
+  'ssr.approve':   { label:'추가 샘플 승인', roles: PCS_REVIEWERS, apart:['요청'] },
+  'ssr.complete':  { label:'추가 샘플 완료', roles: ['Operator', 'Supervisor', 'Manager', 'QA', 'Admin'] },
+};
+function pcsActCheck(act, role, me, prior){
+  const R = PCS_ACT[act]; if(!R) return { ok:false, reason:'정해지지 않은 동작입니다.', self:false };
+  if(!R.roles.includes(role)) return { ok:false, reason:`${R.label}: ${R.roles.join(' · ')} 역할만 할 수 있습니다. 지금 역할은 ${role || '없음'}입니다.`, self:false };
+  const nm = s=>String(s || '').trim().toLowerCase(), mine = nm(me) ? (prior || []).filter(p=>(R.apart || []).includes(p.step) && nm(p.by) === nm(me)) : [];
+  if(mine.length && role !== 'Admin') return { ok:false, reason:`${R.label}: ${mine.map(p=>p.step).join('·')} 단계를 처리한 사람은 할 수 없습니다. 다른 사람이 처리해야 합니다.`, self:false };
+  return { ok:true, reason:'', self: mine.length > 0 };
+}
+const PCS_SELF_NOTE = '셀프 승인(Admin)';
+function pcsRole(){ return (STATE.auth && STATE.auth.role) || ''; }
+function pcsActor(){ return (STATE.auth && (STATE.auth.displayName || STATE.auth.id)) || 'system'; }
+function pcsMay(act, prior){ return pcsActCheck(act, pcsRole(), pcsActor(), prior); }
+function pcsMayOrTell(act, prior){ const r = pcsMay(act, prior); if(!r.ok) uiToast(r.reason, { kind:'warn', ms:5000 }); return r.ok; }
+function pcsPriorOf(history, start, map){
+  const H = history || []; let i = -1; H.forEach((h, k)=>{ if(h.status === start && !/^Draft/.test(h.status)) i = k; });
+  // 되돌렸다가 다시 올린 경우 마지막 회람만 본다
+  return i < 0 ? [] : H.slice(i).filter(h=>map[h.status]).map(h=>({ step: map[h.status], by: h.by }));
+}
+const uoPriorOf = nodeId=>{ const n = uoNode(nodeId); return pcsPriorOf(n && n.uoHistory, 'In Review', { 'In Review':'작성', 'Reviewed':'검토', 'QA Review':'승인' }); };
+const pmPriorOf = pm=>{ const H = pm.approvalHistory || []; let i = -1; H.forEach((h, k)=>{ if(h.status === 'In Review' && !h.back) i = k; }); return i < 0 ? [] : H.slice(i).filter(h=>!h.back).map(h=>({ step: h.status === 'In Review' ? '작성' : h.status === 'Pending Approval' ? '검토' : '', by:h.by })).filter(p=>p.step); };
+
+function pcsSignLevelOk(role, signRole, level){
+  if(signRole === 'qa_approved' || level === 'QA') return PCS_QA.includes(role);
+  return pcsPermRank(role) >= pcsPermRank(level);
+}
+
+function pcsNow(d){ const t = d ? new Date(d) : new Date(), p = n=>String(n).padStart(2, '0'); return isNaN(t) ? '' : `${t.getFullYear()}-${p(t.getMonth() + 1)}-${p(t.getDate())} ${p(t.getHours())}:${p(t.getMinutes())}`; }
+function pcsNowTz(d){ const m = -(d ? new Date(d) : new Date()).getTimezoneOffset(), h = Math.trunc(m/60), r = Math.abs(m % 60); return `${pcsNow(d)} (UTC${m < 0 ? '-' : '+'}${Math.abs(h)}${r ? ':' + String(r).padStart(2, '0') : ''})`; }
 function goTo(view, ctx={}, opts={}){
   const tab = getActiveTab();
   Object.assign(tab.ctx, ctx);
@@ -5179,9 +5252,22 @@ function render(){
 }
 
 
-var PCS_APP_VERSION = 'v147';
+var PCS_APP_VERSION = 'v148';
 
 const PCS_RELEASE_NOTES = [
+  { version: 'v148', date: '2026-12-23', title: "승인과 서명 — 누가 했는지, 혼자 할 수 없게",
+    items: [
+      "승인·검토·서명은 로그인한 본인 이름으로 기록됩니다. 고정된 이름(홍서아)을 더 쓰지 않습니다.",
+      "작성한 사람은 검토할 수 없고, 검토한 사람은 승인할 수 없습니다. Admin만 혼자 끝까지 할 수 있고, 그때는 이력과 Audit Trail에 \"셀프 승인(Admin)\"으로 남습니다.",
+      "역할을 하나의 표로 모았습니다. 못 하는 단추는 꺼지고 이유가 함께 보입니다. QA 역할이 생겼고, QA 승인은 QA·Admin만 합니다.",
+      "MBR도 만들기 → 검토 → QA 승인을 거칩니다. 승인된 판으로만 Batch Record를 만듭니다. 반려하면 사유가 남고 새 판을 만듭니다.",
+      "Batch Record: 서명은 단계마다 따로 남고, 같은 사람이 한 단계에서 두 역할을 서명할 수 없습니다. 상태를 직접 고르지 않고 최종 서명 셋이 끝나면 Approved가 됩니다.",
+      "서명된 값은 잠깁니다. \"정정\"으로 사유를 적어 고치면 이전 값이 남고 그 단계 서명을 다시 받습니다. 보고서에 정정 표가 나옵니다.",
+      "\"Batch Record 완료\"를 누르면 빠진 항목을 단계별로 보여 주고, 누르면 그 자리로 갑니다. 작업 중에도 추가 샘플을 요청할 수 있고 사유가 필수입니다.",
+      "반려·재작업·되돌리기에 사유를 받습니다. 반려된 Unit Operation에는 사유가 보입니다.",
+      "모든 시각을 한국 시각으로 적습니다(전에는 9시간 이르게 적혔습니다). 기존 데이터도 자동으로 고쳐집니다.",
+    ],
+    try: ["Process Map > Unit Operation 검토 요청 → 다른 역할로 로그인해 검토·승인", "MBR Master > 새 판 만들기 → 검토 완료 → QA 승인", "Batch Record > 서명한 값 \"정정\""] },
   { version: 'v147', date: '2026-12-23', title: "도형 스튜디오 — 새 심볼을 직접 그리기",
     items: [
       "PFD → 도형 탭 → \"도형 만들기\": 전체 화면 그리기 도구가 열립니다. 도형 29종, 펜·손그림·글자로 그리고 묶기, 앞뒤 순서, 맞춤, 회전, 뒤집기를 합니다.",
@@ -6722,7 +6808,7 @@ function pmLegendDockHtml(){
 const PM_APPROVAL_STATES = ['Draft','In Review','Pending Approval','Approved'];
 const PM_APPROVAL_BADGE = { Draft:'badge-gray', 'In Review':'badge-amber', 'Pending Approval':'badge-blue', Approved:'badge-green' };
 const PM_APPROVAL_ACTION_LABEL = { Draft:'Send for Review', 'In Review':'Send for Approval', 'Pending Approval':'Approve' };
-const CURRENT_USER_NAME = '홍서아';
+const PM_STEP_ACT = { Draft:'pm.submit', 'In Review':'pm.review', 'Pending Approval':'pm.approve' };
 
 function advancePmApproval(pmId){
   const pm = DATA.processMaps.find(m=>m.id===pmId);
@@ -6733,12 +6819,15 @@ function advancePmApproval(pmId){
   /* v80: 모든 UO가 Approved이고 승인본과 어긋난 곳이 없어야 회람을 진행할 수 있다 */
   const ready = pmUoReadiness(pmId);
   if(!ready.ok){ uiAlert(pmUoBlockerText(ready), { title:'Process Map 승인 회람을 진행할 수 없습니다' }); return; }
-  if(!store.setProcessMapStatus(pmId, next)) return;
+  const act = PM_STEP_ACT[pm.status], prior = pmPriorOf(pm); if(!pcsMayOrTell(act, prior)) return;
+  const self = pcsMay(act, prior).self, by = pcsActor();
+  if(!store.setProcessMapStatus(pmId, next, self ? PCS_SELF_NOTE : '')) return;
   if(!pm.approvalHistory) pm.approvalHistory = [];
-  pm.approvalHistory.push({ status:next, by:CURRENT_USER_NAME, at:new Date().toISOString().slice(0,16).replace('T',' ') });
+  pm.approvalHistory.push({ status:next, by, role:pcsRole(), at:pcsNow(), ...(self ? { note:PCS_SELF_NOTE } : {}) });
+  if(next === 'Pending Approval') pm.reviewedBy = by;
   if(next==='Approved'){
-    pm.approvedBy = CURRENT_USER_NAME;
-    issuePmBaseline(pmId, 'major', CURRENT_USER_NAME);   // 구조 회람을 거친 승인 → major 버전
+    pm.approvedBy = by;
+    issuePmBaseline(pmId, 'major', by);   // 구조 회람을 거친 승인 → major 버전
   }
   render();
 }
@@ -6747,17 +6836,21 @@ async function returnPmApproval(pmId){
   if(!pm) return;
   const idx = PM_APPROVAL_STATES.indexOf(pm.status);
   if(idx<=0) return;
-  if(!(await uiConfirm(`이전 단계(${PM_APPROVAL_STATES[idx-1]})로 되돌릴까요?`, { title:'승인 단계 되돌리기', okLabel:'되돌리기' }))) return;
-  store.setProcessMapStatus(pmId, PM_APPROVAL_STATES[idx-1]);
+  if(!pcsMayOrTell('pm.return')) return;
+  const why = await uiPrompt('', '', { title:`이전 단계(${PM_APPROVAL_STATES[idx-1]})로 되돌리기`, label:'사유', okLabel:'되돌리기', placeholder:'예: Scope 설명 보완 필요' }); if(!why || !why.trim()) return;
+  const to = PM_APPROVAL_STATES[idx-1]; if(!store.setProcessMapStatus(pmId, to, why.trim())) return;
+  if(!pm.approvalHistory) pm.approvalHistory = [];
+  pm.approvalHistory.push({ status:to, back:true, by:pcsActor(), role:pcsRole(), at:pcsNow(), note:'되돌림 · ' + why.trim() });
   render();
 }
 async function reopenPmForRevision(pmId){
   const pm = DATA.processMaps.find(m=>m.id===pmId);
   if(!pm) return;
-  if(!(await uiConfirm('Process Map 재작업은 구조(Unit Operation 구성·계층·흐름·Scope)를 바꿀 때 필요하며, 다시 승인되면 버전의 앞자리가 올라갑니다.\n내용만 고칠 때는 해당 Unit Operation에서 재작업을 시작하면 됩니다.\n\nDraft 상태로 되돌릴까요? 기존 승인 이력은 그대로 보존됩니다.', { title:'Process Map 재작업', okLabel:'재작업 시작' }))) return;
-  store.setProcessMapStatus(pmId, 'Draft');
+  if(!pcsMayOrTell('pm.revise')) return;
+  const why = await uiPrompt('Process Map 재작업은 구조(Unit Operation 구성·계층·흐름·Scope)를 바꿀 때 필요하며, 다시 승인되면 버전의 앞자리가 올라갑니다.\n내용만 고칠 때는 해당 Unit Operation에서 재작업을 시작하면 됩니다.\n\nDraft 상태로 되돌릴까요? 기존 승인 이력은 그대로 보존됩니다.', '', { title:'Process Map 재작업', label:'개정 사유', okLabel:'재작업 시작', placeholder:'예: 여과 공정 추가' }); if(!why || !why.trim()) return;
+  store.setProcessMapStatus(pmId, 'Draft', why.trim());
   if(!pm.approvalHistory) pm.approvalHistory = [];
-  pm.approvalHistory.push({ status:'Draft (재작업)', by:CURRENT_USER_NAME, at:new Date().toISOString().slice(0,16).replace('T',' ') });
+  pm.approvalHistory.push({ status:'Draft (재작업)', by:pcsActor(), role:pcsRole(), at:pcsNow(), note:why.trim() });
   render();
 }
 function renderPmApprovalActions(pm){
@@ -6766,11 +6859,11 @@ function renderPmApprovalActions(pm){
     return `${badge}<button class="btn" data-on-click="reopenPmForRevision" data-a-click="${pcsArgs([String(pm.id)])}" title="Unit Operation 구성·계층·흐름·Scope를 바꿀 때만 필요합니다. 내용만 고칠 때는 해당 Unit Operation에서 재작업을 시작하세요.">${icon('edit')}<span class="pm-rb-label" style="margin-left:4px;">Process Map 재작업</span></button>`;
   }
   const actionLabel = PM_APPROVAL_ACTION_LABEL[pm.status];
-  const uoReady = pmUoReadiness(pm.id).ok;
+  const uoReady = pmUoReadiness(pm.id).ok, may = pcsMay(PM_STEP_ACT[pm.status], pmPriorOf(pm));
   return `
     ${badge}
     <button class="btn" data-on-click="returnPmApproval" data-a-click="${pcsArgs([String(pm.id)])}" ${PM_APPROVAL_STATES.indexOf(pm.status)<=0?'disabled style="opacity:.4;cursor:not-allowed;"':''}>${icon('arrowR')}<span style="margin-left:4px; transform:scaleX(-1); display:inline-block;">${icon('arrowR')}</span><span class="pm-rb-label">이전 단계로</span></button>
-    <button class="btn btn-primary" data-on-click="advancePmApproval" data-a-click="${pcsArgs([String(pm.id)])}" ${uoReady?'':'disabled style="opacity:.4;cursor:not-allowed;" title="모든 Unit Operation이 Approved여야 진행할 수 있습니다"'}>${icon('check')}<span class="pm-rb-label" style="margin-left:4px;">${actionLabel}</span></button>
+    <button class="btn btn-primary" data-pm-advance data-on-click="pmAdvanceUi" data-a-click="${pcsArgs([String(pm.id)])}" ${uoReady && may.ok ? '' : `disabled style="opacity:.4;cursor:not-allowed;" title="${escapeXmlAttr(uoReady ? may.reason : '모든 Unit Operation이 Approved여야 진행할 수 있습니다')}"`}>${icon('check')}<span class="pm-rb-label" style="margin-left:4px;">${actionLabel}</span></button>
   `;
 }
 
@@ -6780,7 +6873,7 @@ function openPmApprovalHistory(pmId){
   const rows = (pm.approvalHistory||[]).slice().reverse().map(h=>`
     <div class="pm-history-row">
       <span class="badge ${PM_APPROVAL_BADGE[h.status]||'badge-gray'}"><span class="badge-dot"></span>${h.status}</span>
-      <span class="pm-history-by">${escapeXml(h.by)}</span>
+      <span class="pm-history-by">${escapeXml(h.by)}${h.role ? ` (${escapeXml(h.role)})` : ''}${h.note ? ` · ${escapeXml(h.note)}` : ''}</span>
       <span class="pm-history-at mono">${h.at}</span>
     </div>`).join('') || `<div style="color:var(--ink-400); font-size:12.5px; padding:10px 0;">아직 이력이 없습니다.</div>`;
   const root = document.getElementById('globalModalRoot') || (()=>{ const d=document.createElement('div'); d.id='globalModalRoot'; document.body.appendChild(d); return d; })();
@@ -6954,7 +7047,7 @@ function renderPcsReport(){
 
   const approvalRows = (pm.approvalHistory||[]).map(h=>`<tr><td>${h.status}</td><td>${escapeXml(h.by)}</td><td class="cell-mono">${h.at}</td></tr>`).join('');
 
-  const generatedAt = new Date().toISOString().slice(0,16).replace('T',' ');
+  const generatedAt = pcsNowTz();
 
   /* ===== Figure 1 — Process Overview 다이어그램. 첨부 종이 문서(26U1A Cell Culture Process Overview)처럼
      "박스 → 박스 → 박스" 세로 흐름을 텍스트 박스 + 화살표 SVG로 자동 생성한다. Process Map의 흐름 체인을 그대로 사용하므로
@@ -10088,7 +10181,7 @@ function rptAddNote(pmId, anchor, text){
   const pm = rptGuard(pmId); if(!pm) return null;
   const t = String(text || '').trim();
   if(!t || !anchor) return null;
-  const n = { id: genId('rnote'), anchor: String(anchor), text: t, by: (STATE.auth && (STATE.auth.name || STATE.auth.id)) || '', at: new Date().toISOString().slice(0, 16).replace('T', ' ') };
+  const n = { id: genId('rnote'), anchor: String(anchor), text: t, by: (STATE.auth && (STATE.auth.name || STATE.auth.id)) || '', at: pcsNow() };
   rptEnsure(pm).notes.push(n);
   logAudit('Report', '주석 추가', `${pm.code} · ${anchor} · ${t.slice(0, 80)}`, null, n.id, { pmId });
   validateData(DATA); return n.id;
@@ -10455,7 +10548,7 @@ function renderBomReport(){
   const fmt = v => v == null ? '–' : Number(v).toLocaleString('ko-KR', { maximumFractionDigits:3 });
   const siteLabel = site === 'receiving' ? 'Receiving Site' : 'Sending Site';
 
-  const generatedAt = new Date().toISOString().slice(0,16).replace('T',' ');
+  const generatedAt = pcsNowTz();
 
   return `
     <div class="view-head no-print">
@@ -12152,7 +12245,7 @@ function renderSuppSampleRequest(){
       <td>${escapeXml(node?node.name:r.unitOperationId)}</td>
       <td class="cell-mono">${r.stepNumber ? 'Step '+r.stepNumber : '-'}</td>
       <td><span class="badge ${SSR_STATUS_BADGE[r.status]||'badge-gray'}"><span class="badge-dot"></span>${r.status}</span></td>
-      <td class="cell-mono" style="font-size:11px;">${r.requestedAt||'-'}</td>
+      <td class="cell-mono" style="font-size:11px;">${escapeXml(r.requestedBy||'-')}<br>${r.requestedAt||'-'}${r.reason ? `<br><span title="요청 사유">${escapeXml(r.reason)}</span>` : ''}</td>
       <td><div class="master-row-actions">
         <button class="btn btn-sm" data-on-click="editSuppSampleReq" data-a-click="${pcsArgs([String(r.id)])}">${icon('edit')}</button>
         <button class="btn btn-sm" data-on-click="deleteSuppSampleReq" data-a-click="${pcsArgs([String(r.id)])}">${icon('trash')}</button>
@@ -12173,7 +12266,7 @@ function renderSuppSampleRequest(){
     </div>
     <div class="search-bar" style="max-width:360px; margin-bottom:14px;">${icon('search')}<input id="ssrSearchInput" placeholder="검색…" value="${query||''}" data-on-input="render_f5b663"></div>
     <div class="data-table-wrap"><table class="data-table">
-      <thead><tr><th>No.</th><th>Sample Type</th><th>Test</th><th>Qty</th><th>Container</th><th>Frequency</th><th>Storage</th><th>Batch Record</th><th>Unit Operation</th><th>Step #</th><th>Status</th><th>Requested At</th><th>Action</th></tr></thead>
+      <thead><tr><th>No.</th><th>Sample Type</th><th>Test</th><th>Qty</th><th>Container</th><th>Frequency</th><th>Storage</th><th>Batch Record</th><th>Unit Operation</th><th>Step #</th><th>Status</th><th>요청(사람·시각·사유)</th><th>Action</th></tr></thead>
       <tbody>${rows || `<tr><td colspan="13" style="text-align:center; color:var(--ink-400); padding:24px;">등록된 Supplemental Sample Request가 없습니다.</td></tr>`}</tbody>
     </table></div>`;
 }
@@ -12191,6 +12284,8 @@ function editSuppSampleReq(id){
   renderSSRModal();
 }
 async function deleteSuppSampleReq(id){
+  const q = DATA.supplementalSampleRequests.find(r=>r.id === id); if(!q) return;
+  if(q.status !== 'Requested' || (pcsRole() !== 'Admin' && q.requestedBy !== pcsActor())){ uiToast(q.status !== 'Requested' ? `${q.status} 상태의 요청은 기록이라 지울 수 없습니다.` : '요청한 사람이나 Admin만 지울 수 있습니다.', { kind:'warn' }); return; }
   if(!(await uiConfirm('이 Supplemental Sample Request를 삭제할까요?', { title:'SSR 삭제', okLabel:'삭제', danger:true }))) return;
   store.deleteSSR(id);
   render();
@@ -12199,6 +12294,7 @@ function submitSSRCreate(){
   const d = STATE._ssrModal?.draft;
   if(!d) return;
   if(!d.sampleType || !d.batchRecordId || !d.unitOperationId){ uiAlert('Sample Type, Batch Record, Unit Operation은 필수입니다.', { title:'입력 확인' }); return; }
+  if(!(d.reason || '').trim()){ uiAlert('요청 사유를 적으세요.', { title:'입력 확인' }); return; }
   // v104: 지운 요청이 있어도 번호가 겹치지 않게 가장 큰 번호 + 1
   const no = 'SSR-' + (DATA.supplementalSampleRequests.reduce((m, r)=>Math.max(m, parseInt(String(r.no||'').replace(/\D/g,''), 10) || 0), 0) + 1).toString().padStart(3,'0');
   const testStr = Array.isArray(d.test) ? d.test.join(', ') : (d.test||'-');
@@ -12207,14 +12303,14 @@ function submitSSRCreate(){
     id:ssrId, no, sampleType:d.sampleType, test:testStr, qty:d.qty||'-', container:d.container||'-',
     frequency:d.frequency||'필요 시', storage:d.storage||'-', batchRecordId:d.batchRecordId,
     unitOperationId:d.unitOperationId, stepNumber:d.stepNumber||'', status:'Requested',
-    requestedBy:STATE.auth?.id||'tester', requestedAt:new Date().toISOString().slice(0,16).replace('T',' ')
+    reason:(d.reason||'').trim(), requestedBy:pcsActor(), requestedAt:pcsNow()
   });
 
   /* #7 MBR에서 생성한 경우: BR 섹션에도 Sampling Point 동시 추가 */
   const fromBr = STATE._ssrModal._fromBr;
   if(fromBr){
     const br = DATA.batchRecords.find(b=>b.id===fromBr.batchId);
-    if(br && br.sections && br.sections[fromBr.sectionIdx]){
+    if(br && br.status === 'Draft' && br.sections && br.sections[fromBr.sectionIdx]){
       const section = br.sections[fromBr.sectionIdx];
       // v104: Draft 배치에는 "추가 예정"으로만 둔다 — 시작할 때 섹션 Sampling Point로 합친다(SSR-007).
       // 예전에는 섹션에도 바로 넣어 시작 후 같은 샘플이 두 줄이 됐다.
@@ -12231,6 +12327,7 @@ function submitSSRCreate(){
   render();
 }
 function submitSSRStatusChange(ssrId, newStatus){
+  const q = DATA.supplementalSampleRequests.find(r=>r.id === ssrId); if(q && !pcsMayOrTell(newStatus === 'Completed' ? 'ssr.complete' : 'ssr.approve', [{ step:'요청', by:q.requestedBy }])) return;
   if(!store.setSSRStatus(ssrId, newStatus)){
     uiAlert('이 상태 전이는 허용되지 않습니다.');
     return;
@@ -12608,7 +12705,7 @@ function renderSSRModal(){
 
   /* mode === 'create' */
   const d = m.draft;
-  const brOptions = DATA.batchRecords.map(b=>`<option value="${b.id}" ${d.batchRecordId===b.id?'selected':''}>${escapeXml(b.code)} (${b.status})</option>`).join('');
+  const brOptions = DATA.batchRecords.filter(b=>!['Approved','Closed'].includes(b.status)).map(b=>`<option value="${b.id}" ${d.batchRecordId===b.id?'selected':''}>${escapeXml(b.code)} · ${escapeXml((DATA.processMaps.find(p=>p.id === b.pmId) || {}).name || '')} (${b.status})</option>`).join('');
   /* #8 미래 배치: 아직 생성되지 않은 +5개 배치 번호를 미리 선택 가능 */
   const futureBrOptions = (()=>{
     const maxSeq = {};
@@ -12679,6 +12776,7 @@ function renderSSRModal(){
           <div class="field-group"><div class="field-label">Frequency</div><input class="field-input" style="max-width:none;" value="${escapeXmlAttr(d.frequency)}" data-on-change="change_0363c4"></div>
           <div class="field-group"><div class="field-label">Storage</div><input class="field-input" style="max-width:none;" value="${escapeXmlAttr(d.storage)}" data-on-change="change_37cac5" placeholder="예: 2-8°C"></div>
         </div>
+        <div class="field-group"><div class="field-label">요청 사유 *</div><input class="field-input" style="max-width:none;" data-ssr-reason value="${escapeXmlAttr(d.reason || '')}" ${pcsOn('change','ssrReason_h')} placeholder="예: Bioburden 경향 확인"></div>
         <div style="border-top:1px solid var(--line); padding-top:14px; margin-top:8px;">
           <div class="field-group"><div class="field-label">Batch Record * <span style="font-size:10.5px; color:var(--ink-400);">(미래 배치 포함)</span></div><select class="field-input" style="max-width:none;" data-on-change="renderSSRModal_2af175"><option value="">선택하세요</option><optgroup label="기존 Batch Record">${brOptions}</optgroup><optgroup label="미래 배치 (미생성)">${futureBrOptions}</optgroup></select></div>
           <div class="field-group"><div class="field-label">Unit Operation *</div><select class="field-input" style="max-width:none;" data-on-change="renderSSRModal_0eb2bf"><option value="">선택하세요</option>${nodeOptions}</select></div>
@@ -13378,17 +13476,12 @@ function submitWiEsignModal(){
   render();
 }
 
-function isSectionComplete(section, values, esignDone){
-  const paramsOk = !section.parameters || section.parameters.every(p => values[p.id] !== undefined && values[p.id] !== '' && values[p.id] !== false);
-  const signsOk = !esignDone || !(section.esign || []).length || section.esign.every(e => !!esignDone[e.id]);
-  return paramsOk && signsOk;
-}
 function renderMBR(){
   const ctx = getActiveTab().ctx;
   const pm = DATA.processMaps.find(m=>m.id===ctx.pmId);
   const summary = getPmReleaseSummary(pm.id);
-  const latest = getLatestMbrVersion(pm.id);
-  const versions = getMbrVersions(pm.id);
+  const latest = mbrShownVersion(pm.id), effective = getLatestMbrVersion(pm.id);
+  const versions = getMbrVersions(pm.id), pending = mbrPendingHtml(pm);
   const relatedBatches = DATA.batchRecords.filter(b=>b.pmId===pm.id);
 
   const releaseStrip = `
@@ -13405,14 +13498,14 @@ function renderMBR(){
   if(!latest){
     return `
       <div class="view-head">
-        <div><span class="view-eyebrow">${escapeXml(pmDisplayName(pm))}</span><h1 class="view-title">Master Batch Record</h1><p class="view-sub">이 Process Map의 모든 Unit Operation Work Instruction이 Released되면 "Create Master Batch Record" 승인 회람을 거쳐 MBR이 발행됩니다.</p></div>
-        <div class="view-actions"><button class="btn ${summary.allReleased?'btn-primary':''}" ${summary.allReleased?'':'disabled style="opacity:.45; cursor:not-allowed;"'} ${summary.allReleased?pcsOn('click','publishMbrFromWi',[pm.id]):''}>${icon('check')}<span style="margin-left:4px;">Create Master Batch Record</span></button></div>
+        <div><span class="view-eyebrow">${escapeXml(pmDisplayName(pm))}</span><h1 class="view-title">Master Batch Record</h1><p class="view-sub">승인된 공정에서 MBR을 만들면 검토와 QA 승인을 거쳐 발행됩니다.</p></div>
+        <div class="view-actions">${mbrCreateBtn(pm, summary, 'Create Master Batch Record')}</div>
       </div>
-      ${releaseStrip}
+      ${pending}${releaseStrip}
       <div class="wi-empty-state">
         ${icon('fileText')}<div style="margin-top:8px;">${summary.trackedCount===0
           ? 'Process Map에 아직 작성된 Work Instruction이 없습니다. Process Map에서 Unit Operation마다 Work Instruction을 먼저 작성하세요.'
-          : 'Process Map이 Approved 상태이고 모든 Unit Operation이 승인되어 있어야 MBR을 발행할 수 있습니다.<br>Process Map에서 Unit Operation 승인 현황을 확인하세요.'}</div>
+          : summary.allReleased ? '위의 단추로 첫 MBR을 만드세요.' : escapeXml(mbrBlockText(summary)).replace(/\n/g, '<br>')}</div>
         <button class="btn" style="margin-top:14px;" data-on-click="goTo_14452c">Process Map으로 이동</button>
       </div>`;
   }
@@ -13454,29 +13547,27 @@ function renderMBR(){
       <td><button class="btn btn-sm" data-on-click="openBatchRecord" data-a-click="${pcsArgs([String(b.id)])}">${icon('arrowR')}<span style="margin-left:4px;">열기</span></button></td>
     </tr>`).join('') : `<tr><td colspan="5" style="text-align:center; padding:18px; color:var(--ink-400);">아직 생성된 Batch Record가 없습니다.</td></tr>`;
 
-  const versionPicker = versions.length>1 ? `
-    <select style="margin-left:10px;" data-on-change="if_1de636" data-a-change="${pcsArgs([String(latest.label)])}">
-      ${versions.slice().reverse().map(v=>`<option value="${escapeXmlAttr(v.label)}" ${v.version===latest.version?'selected':''}>${escapeXml(v.label)} ${v.version===latest.version?'(최신)':''}</option>`).join('')}
-    </select>` : '';
+  const versionPicker = versions.length>1 ? `<select class="pfd-detail-select" style="width:auto;" aria-label="MBR 판" ${pcsOn('change','mbrPick_h')}>${versions.slice().reverse().map(v=>`<option value="${v.version}" ${v.version===latest.version?'selected':''}>${escapeXml(v.label)} · ${mbrStatusOf(v)}${effective && v.version === effective.version ? ' (사용 중)' : ''}</option>`).join('')}</select>` : '';
 
   return `
     <div class="view-head">
       <div>
         <span class="view-eyebrow">${escapeXml(pmDisplayName(pm))}</span>
-        <h1 class="view-title">Master Batch Record <span style="font-size:14px; font-weight:600; color:var(--ink-500);">${escapeXml(latest.label)}</span></h1>
-        <p class="view-sub">모든 Unit Operation의 Work Instruction이 승인되어 발행된 보기 전용 문서입니다. Actual 값은 여기서 입력하지 않으며, Operator가 "Create Batch Record"로 새 배치를 발행해 별도로 작성합니다.</p>
+        <h1 class="view-title">Master Batch Record <span style="font-size:14px; font-weight:600; color:var(--ink-500);">${escapeXml(latest.label)}</span> <span class="badge ${MBR_STATUS_BADGE[mbrStatusOf(latest)]}" data-mbr-status><span class="badge-dot"></span>${mbrStatusOf(latest)}</span></h1>
+        <p class="view-sub">${mbrStatusOf(latest) === 'Approved' ? '승인된 보기 전용 문서입니다.' : '아직 승인되지 않은 판입니다.'}${latest.pcsVersion ? ` 공정 기준선 ${escapeXml(latest.pcsVersion)}.` : ''} Actual 값은 여기서 입력하지 않으며, Operator가 "Create Batch Record"로 새 배치를 발행해 별도로 작성합니다.</p>
       </div>
       <div class="view-actions">
         ${versionPicker}
-        <button class="btn ${summary.allReleased?'btn-primary':''}" ${summary.allReleased?'':'disabled style="opacity:.45; cursor:not-allowed;"'} ${summary.allReleased?pcsOn('click','publishMbrFromWi',[pm.id]):''} title="${summary.allReleased?'현재 Released WI 내용을 스냅샷으로 캡처해 새 버전을 발행합니다':'모든 WI가 Released여야 발행 가능'}">${icon('plus')}<span style="margin-left:4px;">최신 WI로 새 버전 발행</span></button>
-        <button class="btn btn-primary" data-on-click="createBatch" data-a-click="${pcsArgs([String(pm.id)])}">${icon('plus')}<span style="margin-left:4px;">Create Batch Record</span></button>
+        ${mbrCreateBtn(pm, summary, '새 판 만들기')}
+        <button class="btn ${effective && pcsMay('br.create').ok ? 'btn-primary' : ''}" ${effective && pcsMay('br.create').ok ? pcsOn('click','createBatchUi',[pm.id]) : `disabled title="${escapeXmlAttr(effective ? pcsMay('br.create').reason : '승인된 MBR이 없습니다')}"`}>${icon('plus')}<span style="margin-left:4px;">Create Batch Record</span></button>
       </div>
     </div>
-    ${releaseStrip}
+    ${pending}${releaseStrip}
     <div class="mbr-shell">
       <div class="mbr-nav">${navItems}</div>
       <div class="mbr-content">${sectionBlocks}
-        <div class="pm-note-label">발행된 Batch Record</div>
+        <div class="pm-note-label">승인 기록</div>${mbrSignTable(latest)}
+        <div class="pm-note-label" style="margin-top:18px;">발행된 Batch Record</div>
         <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Batch Code</th><th>MBR Version</th><th>Status</th><th>Created</th><th></th></tr></thead><tbody>${batchRows}</tbody></table></div>
       </div>
     </div>
@@ -13489,35 +13580,6 @@ function renderMbrParamPreview(p){
       ? `<select class="field-input" disabled style="max-width:260px;"><option>${(p.options||'A,B,C,D').split(',').join('</option><option>')}</option></select>`
       : `<input class="field-input" style="max-width:260px;" placeholder="@${p.actualType} — Operator가 작성 시 입력" disabled>`;
   return `<div style="display:flex; align-items:center; gap:14px; padding:8px 0; border-bottom:1px dashed var(--line-soft);"><span style="font-size:12.5px; color:var(--ink-700); flex:1;">${escapeXml(p.label)} <span class="wi-param-type-tag" style="margin-left:4px;">@${p.actualType}</span></span>${preview}</div>`;
-}
-function createBatch(pmId){
-  const latest = getLatestMbrVersion(pmId);
-  if(!latest){ uiAlert('발행된 Master Batch Record가 없어 Batch Record를 만들 수 없습니다.', { title:'Batch Record 생성' }); return; }
-  const pm = DATA.processMaps.find(m=>m.id===pmId);
-  const id = genId('br');
-  const code = brNextCode(pm, DATA.batchRecords, new Date().getFullYear());   // v104: 지운 배치가 있어도 겹치지 않게 [BR-003]
-  // groups를 펼쳐서 단일 섹션 배열로 만든다 (노드 경계 정보는 sections 각 항목에 nodeName으로 유지)
-  const flatSections = [];
-  latest.groups.forEach(g=>g.sections.forEach(s=>flatSections.push({...s, nodeName:g.nodeName})));
-  const batch = {
-    id, pmId, code,
-    mbrVersion: latest.version,
-    mbrVersionLabel: latest.label,
-    status: 'Draft',
-    createdAt: new Date().toISOString().slice(0,16).replace('T',' '),
-    sections: JSON.parse(JSON.stringify(flatSections)),
-    values: {},
-    esignDone: {},
-    signers: {},
-    supplementalSamples: [],  // 배치 전용 Supplemental Sample — Draft 상태에서만 추가 가능
-    finalApproval: {
-      reviewer: { signerId:null, signed:false, at:null },
-      approver: { signerId:null, signed:false, at:null },
-      qaApproval: { signerId:null, signed:false, at:null },
-    },
-  };
-  store.addBatchRecord(batch);   // v104: 감사 기록·검증 (이전에는 배열에 직접 넣었다)
-  openBatchRecord(id);
 }
 function brNextCode(pm, batchRecords, year){
   const prefix = `BATCH-${year}-${String(pm.code || '').replace(/\D/g,'')}-`;
@@ -13544,6 +13606,8 @@ function brSetValue(batchId, key, value){
   }
   const old = b.values[key];
   if(old === value) return false;
+  const sec = b.sections.find(q=>brSectionKeys(q).includes(key));
+  if(sec && brSectionSigned(b, sec)){ if(typeof uiToast === 'function') uiToast('서명된 단계입니다. "정정"으로 고치세요.', { kind:'warn' }); return false; }   // v148
   b.values[key] = value;
   logAudit('Batch Record', 'Record Value', `${b.code} · ${brValueLabel(b, key)}`, old === undefined ? null : String(old), value === undefined ? null : String(value));
   validateData(DATA);
@@ -13558,247 +13622,11 @@ function getActiveBatch(){
   const ctx = getActiveTab().ctx;
   return DATA.batchRecords.find(b=>b.id===ctx.batchId);
 }
-function renderBatchSection(){
-  const ctx = getActiveTab().ctx;
-  const batch = getActiveBatch();
-  if(!batch){ return `<p style="color:var(--ink-500);">Batch Record를 찾을 수 없습니다.</p>`; }
-  const sections = batch.sections;
-  const idx = Math.max(0, Math.min(ctx.sectionIdx||0, sections.length-1));
-  const section = sections[idx];
-  const allComplete = isSectionComplete(section, batch.values, batch.esignDone);
-  const editable = brCanEditValues(batch);
-
-  const paramsHtml = section.parameters.map(p=>renderField(p, batch)).join('') || `<div style="color:var(--ink-400); font-size:12.5px;">이 단계에는 입력할 Parameter가 없습니다.</div>`;
-
-  // Supplemental Samples for this section (Draft 상태에서 추가된 배치 전용 샘플)
-  const suppSamples = (batch.supplementalSamples||[]).filter(ss=>ss.nodeName===section.nodeName && ss.stepTitle===section.title);
-  const isDraft = batch.status==='Draft';
-  const hasSampling = section.sampling.length || suppSamples.length;
-  const samplingHtml = `
-    <div class="field-group"><div class="field-label">${icon('target')}Sampling Point — 채취 확인</div>
-      ${hasSampling ? `<table class="wi-sampling-table"><thead><tr><th></th><th>Sample Type</th><th>Qty</th><th>Description</th><th></th></tr></thead><tbody>
-        ${section.sampling.map(sp=>`<tr><td><input type="checkbox" ${batch.values['samp_'+sp.id]?'checked':''} data-on-change="setBatchSamplingDone_965b22" data-a-change="${pcsArgs([String(sp.id)])}" ${editable?'':'disabled'} aria-label="${escapeXmlAttr(sp.sampleType)} 채취"></td><td>${escapeXml(sp.sampleType)}${sp.supplemental?` <span class="badge badge-amber" style="font-size:10px;"><span class="badge-dot"></span>Supplemental</span>`:''}</td><td>${sp.qty}</td><td>${escapeXml(sp.desc)}</td><td></td></tr>`).join('')}
-        ${suppSamples.map(ss=>`<tr style="background:#FFF9E6;"><td>${icon('target')}</td><td>${escapeXml(ss.sampleType)} <span class="badge badge-amber" style="font-size:10px;"><span class="badge-dot"></span>Supplemental</span></td><td>${ss.qty||'-'}</td><td>${escapeXml(spTestText(ss.test)||'-')}</td><td>${isDraft?`<button class="btn btn-sm" data-on-click="removeSupplementalSample" data-a-click="${pcsArgs([String(batch.id), String(ss.id)])}">${icon('close')}</button>`:''}</td></tr>`).join('')}
-      </tbody></table>` : `<p style="font-size:12px; color:var(--ink-400);">등록된 Sampling Point가 없습니다.</p>`}
-      ${isDraft ? `<button class="btn btn-sm" style="margin-top:8px;" data-on-click="addSupplementalSample" data-a-click="${pcsArgs([String(batch.id), idx])}">${icon('plus')}<span style="margin-left:4px;">Supplemental Sample 추가</span></button>` : ''}
-    </div>`;
-
-  const trainingHtml = section.training.length ? `
-    <div class="field-group"><div class="field-label">${icon('graduation')}Training — 사전 이수 확인</div>
-      <table class="wi-training-table"><thead><tr><th>SOP Code</th><th>SOP Name</th><th>Role</th><th></th></tr></thead><tbody>
-        ${section.training.map(t=>`<tr><td class="cell-mono">${t.sopCode}</td><td>${t.sopName}</td><td>${escapeXml(t.role)}</td><td><span class="badge badge-green"><span class="badge-dot"></span>이수 확인됨</span></td></tr>`).join('')}
-      </tbody></table></div>` : '';
-
-  const esignHtml = section.esign.length ? `
-    <div class="field-group"><div class="field-label">${icon('userCheck')}E-Signature</div>
-      <p style="font-size:11.5px; color:var(--ink-500); margin:-6px 0 10px;">이 단계에 필요한 서명 역할입니다. 실제 서명자를 지정한 뒤 서명하세요.</p>
-      <div class="sig-grid">${section.esign.map(e=>renderBatchEsignCard(batch, e, section.esign)).join('')}</div>
-    </div>` : '';
-
-  /* BR 최종 승인 패널 — Reviewer/Approver/QA Approval 3단계. SIGNATURE_ROLES 순서(reviewed_by→approved_by→qa_approved)를
-     그대로 따르므로 Step E-Signature와 동일한 domain.canSignEsignEntry로 순차 서명을 강제한다. */
-  if(!batch.finalApproval) batch.finalApproval = { reviewer:{signerId:null,signed:false,at:null}, approver:{signerId:null,signed:false,at:null}, qaApproval:{signerId:null,signed:false,at:null} };
-  const faRoles = [
-    { key:'reviewer', signRole:'reviewed_by', label:'Reviewed By', perm:'Supervisor' },
-    { key:'approver', signRole:'approved_by', label:'Approved By', perm:'Manager' },
-    { key:'qaApproval', signRole:'qa_approved', label:'QA Approved', perm:'Admin' },
-  ];
-  const faEsignList = faRoles.map(r=>({ id:r.key, signRole:r.signRole }));
-  const faDoneMap = {}; faRoles.forEach(r=>{ faDoneMap[r.key] = batch.finalApproval[r.key].signed; });
-  const faCards = faRoles.map(r=>{
-    const fa = batch.finalApproval[r.key];
-    const signer = fa.signerId ? DATA.peopleMaster.find(p=>p.id===fa.signerId) : null;
-    const candidates = DATA.peopleMaster.slice().sort((a,b)=>(a.permLevel===r.perm?0:1)-(b.permLevel===r.perm?0:1));
-    const opts = candidates.map(p=>`<option value="${p.id}" ${fa.signerId===p.id?'selected':''}>${escapeXml(p.name)} (${p.permLevel})</option>`).join('');
-    const order = domain.canSignEsignEntry(faEsignList, r.key, faDoneMap, SIGNATURE_ROLES);
-    const levelOk = !signer || pcsPermRank(signer.permLevel) >= pcsPermRank(r.perm);   // v104 [COM-018]
-    let padClass = 'sig-pad', padContent, padClick = '', padTitle = '';
-    if(fa.signed){
-      padClass += ' signed';
-      padContent = `${icon('check')}<span>${escapeXml(signer?signer.name:'')} 서명 완료${fa.at?` · ${fa.at}`:''}</span>`;
-    } else if(!signer){
-      padClass += ' disabled';
-      padContent = `${icon('sig')}<span>서명하기</span>`;
-      padTitle = '먼저 서명자를 선택하세요';
-    } else if(!levelOk){
-      padClass += ' disabled';
-      padTitle = `${signer.name}(${signer.permLevel})은 요구 권한 ${r.perm}에 못 미칩니다.`;
-      padContent = `${icon('lock')}<span data-sign-blocked="level">권한 등급 부족 (필요: ${escapeXml(r.perm)})</span>`;
-    } else if(!order.ok){
-      padClass += ' disabled';
-      padContent = `${icon('lock')}<span>${escapeXml(order.reason)}</span>`;
-      padTitle = order.reason;
-    } else {
-      padContent = `${icon('sig')}<span>서명하기</span>`;
-      padClick = pcsOn('click', 'openSignModal', ['final', batch.id, r.key, r.label, r.perm, signer.name]);
-    }
-    return `<div class="sig-card">
-      <div class="sig-role">${escapeXml(r.label)} · 요구: ${r.perm}</div>
-      <select class="sig-signer-select" ${fa.signed?'disabled':''} data-on-change="setBrFinalSigner_bced90" data-a-change="${pcsArgs([String(batch.id), String(r.key)])}"><option value="">서명자 선택...</option>${opts}</select>
-      <div class="${padClass}" title="${padTitle}" ${padClick}>${padContent}</div>
-    </div>`;
-  }).join('');
-  const allFaSigned = faRoles.every(r=>batch.finalApproval[r.key].signed);
-  const canExportBr = batch.status==='Approved' || batch.status==='Closed';
-  const finalApprovalHtml = `
-    <div class="field-group" style="margin-top:24px; padding-top:20px; border-top:2px solid var(--line);">
-      <div class="field-label">${icon('userCheck')}Batch Record 최종 승인</div>
-      <p style="font-size:11.5px; color:var(--ink-500); margin:-6px 0 10px;">모든 섹션 완료 후, Reviewed By → Approved By → QA Approved 순서로 서명해야 합니다.</p>
-      <div class="sig-grid">${faCards}</div>
-    </div>`;
-
-  return `
-    <div class="view-head">
-      <div>
-        <span class="view-eyebrow">${escapeXml(batch.code)} · MBR ${batch.mbrVersionLabel}</span>
-        <h1 class="view-title">${escapeXml(section.nodeName)} · ${escapeXml(section.title)}</h1>
-      </div>
-      <div class="view-actions">
-        ${canExportBr ? `<button class="btn btn-primary" data-on-click="openBrReport" data-a-click="${pcsArgs([String(batch.id)])}">${icon('fileText')}<span style="margin-left:4px;">BR Report 출력</span></button>` : ''}
-        ${batch.status==='Draft' ? `<button class="btn btn-primary" data-on-click="startBatchRecord" data-a-click="${pcsArgs([String(batch.id)])}">${icon('check')}<span style="margin-left:4px;">Start Batch Record</span></button>` : ''}
-        <select class="pfd-detail-select" style="width:auto; padding:8px 12px;" data-on-change="setBatchStatus_897d02" data-a-change="${pcsArgs([String(batch.id)])}">
-          <option value="${batch.status}" selected>${batch.status}</option>
-          ${getAllowedTransitions('BatchRecord', batch.status).map(s=>`<option value="${s}">${s}</option>`).join('')}
-        </select>
-      </div>
-    </div>
-    <div class="mbr-shell">
-      <div class="mbr-nav">
-        ${sections.map((s,i)=>`<div class="mbr-nav-item ${i===idx?'active':''} ${isSectionComplete(s,batch.values,batch.esignDone)?'done':''}" data-on-click="goTo_b39199" data-a-click="${pcsArgs([i, String(batch.code)])}"><span class="mbr-nav-num">${isSectionComplete(s,batch.values) && i!==idx ? icon('check') : i+1}</span><span>${escapeXml(s.nodeName)} · ${escapeXml(s.title)}</span></div>`).join('')}
-      </div>
-      <div class="mbr-content">
-        <div class="instr-box">${icon('fileText')}<div><strong>${escapeXml(section.tag)} Instruction</strong><br/>${escapeXml(section.instruction)}</div></div>
-        <div class="field-group">
-          <div class="field-label">${icon('sliders')}Parameter — Actual 입력</div>
-          ${paramsHtml}
-        </div>
-        ${samplingHtml}
-        ${trainingHtml}
-        ${esignHtml}
-        ${idx === sections.length-1 ? finalApprovalHtml : ''}
-        <div class="mbr-footer-actions">
-          <button class="btn" ${idx>0?pcsOn('click','goTo',['batchSection',{sectionIdx:idx-1},{replace:true,tag:batch.code}]):pcsOn('click','goTo',['mbr',{},{replace:true,tag:'MBR'}])}>← 이전</button>
-          <div class="progress-track"><div class="progress-fill" style="width:${((idx+(allComplete?1:0))/sections.length*100)}%"></div></div>
-          ${idx === sections.length-1
-            ? `<button class="btn btn-primary" data-on-click="completeBatch" data-a-click="${pcsArgs([String(batch.id)])}">${icon('check')}<span style="margin-left:4px;">Batch Record 완료</span></button>`
-            : `<button class="btn btn-primary" data-on-click="goTo_b39199" data-a-click="${pcsArgs([idx+1, String(batch.code)])}">다음</button>`}
-        </div>
-      </div>
-    </div>
-  `;
-}
-function renderBatchEsignCard(batch, e, esignList){
-  const roleMeta = SIGNATURE_ROLES.find(r=>r.id===e.signRole) || { label:e.signRole };
-  const signed = !!batch.esignDone[e.id];
-  const signerId = batch.signers ? batch.signers[e.id] : null;
-  const signer = signerId ? DATA.peopleMaster.find(p=>p.id===signerId) : null;
-  const signedAt = batch.esignSignedAt ? batch.esignSignedAt[e.id] : null;
-  const candidates = DATA.peopleMaster.slice().sort((a,b)=>{
-    const aMatch = a.permLevel===e.permLevel ? 0 : 1;
-    const bMatch = b.permLevel===e.permLevel ? 0 : 1;
-    return aMatch-bMatch;
-  });
-  const options = candidates.map(p=>`<option value="${p.id}" ${signerId===p.id?'selected':''}>${escapeXml(p.name)} (${p.permLevel}${p.permLevel!==e.permLevel?' · 권한 등급 다름':''})</option>`).join('');
-
-  const order = domain.canSignEsignEntry(esignList||[e], e.id, batch.esignDone, SIGNATURE_ROLES);
-  const levelOk = !signer || pcsPermRank(signer.permLevel) >= pcsPermRank(e.permLevel);   // v104 [COM-018]
-  let padClass = 'sig-pad', padContent, padClick = '', padTitle = '';
-  if(signed){
-    padClass += ' signed';
-    padContent = `${icon('check')}<span>${escapeXml(signer?signer.name:'')} 서명 완료${signedAt?` · ${signedAt}`:''}</span>`;
-  } else if(!signer){
-    padClass += ' disabled';
-    padContent = `${icon('sig')}<span>서명하기</span>`;
-    padTitle = '먼저 서명자를 선택하세요';
-  } else if(!levelOk){
-    padClass += ' disabled';
-    padTitle = `${signer.name}(${signer.permLevel})은 요구 권한 ${e.permLevel}에 못 미칩니다.`;
-    padContent = `${icon('lock')}<span data-sign-blocked="level">권한 등급 부족 (필요: ${escapeXml(e.permLevel)})</span>`;
-  } else if(!order.ok){
-    padClass += ' disabled';
-    padContent = `${icon('lock')}<span>${escapeXml(order.reason)}</span>`;
-    padTitle = order.reason;
-  } else {
-    padContent = `${icon('sig')}<span>서명하기</span>`;
-    padClick = pcsOn('click', 'openSignModal', ['step', batch.id, e.id, roleMeta.label, e.permLevel, signer.name]);
-  }
-
-  return `<div class="sig-card">
-    <div class="sig-role">${escapeXml(roleMeta.label)} · 요구 권한: ${e.permLevel}</div>
-    <select class="sig-signer-select" ${signed?'disabled':''} data-on-change="setBatchSigner_3372de" data-a-change="${pcsArgs([String(e.id)])}">
-      <option value="">서명자 선택...</option>
-      ${options}
-    </select>
-    <div class="${padClass}" title="${padTitle}" ${padClick}>${padContent}</div>
-  </div>`;
-}
-function setBatchSigner(esId, personId){
-  const b = getActiveBatch(); if(!b) return;
-  if(!b.signers) b.signers = {};
-  // 서명이 끝났거나 승인 이후에는 서명자를 바꿀 수 없다 [COM-019, BR-014]
-  if((b.esignDone && b.esignDone[esId]) || ['Approved', 'Closed'].includes(b.status)){ render(); return; }
-  const old = b.signers[esId] || null;
-  b.signers[esId] = personId || null;
-  if(old !== (personId || null)) logAudit('Batch Record', 'Assign Signer', `${b.code} · ${esId}`, old, personId || null);
-  render();
-}
-function renderField(p, batch){
-  const val = batch.values[p.id];
-  const dis = brCanEditValues(batch) ? '' : 'disabled';
-  if(p.actualType === 'CHECKBOX'){
-    const checked = !!val;
-    return `<div class="field-row" style="margin-bottom:12px;"><div class="checkbox-row ${dis ? 'is-disabled' : ''}" ${dis ? 'aria-disabled="true"' : `data-on-click="setBatchField_923672" data-a-click="${pcsArgs([String(p.id), checked])}"`}><div class="checkbox-box ${checked?'checked':''}">${checked?icon('check'):''}</div><span style="font-size:13px; color:var(--ink-700);">${escapeXml(p.label)}</span></div></div>`;
-  }
-  if(p.actualType === 'DROPBOX'){
-    const opts = (p.options||'A,B,C,D').split(',');
-    return `<div style="margin-bottom:14px;"><label style="font-size:12.5px; color:var(--ink-500); display:block; margin-bottom:6px;">${escapeXml(p.label)}</label><select class="field-input" ${dis} data-on-change="setBatchField_c7e04d" data-a-change="${pcsArgs([String(p.id)])}"><option value="">선택...</option>${opts.map(o=>`<option ${val===o?'selected':''}>${o}</option>`).join('')}</select></div>`;
-  }
-  return `<div style="margin-bottom:14px;"><label style="font-size:12.5px; color:var(--ink-500); display:block; margin-bottom:6px;">${escapeXml(p.label)}</label><input class="field-input mono" type="${p.actualType==='TIME'?'time':'text'}" value="${escapeXmlAttr(val||'')}" ${dis} data-on-change="setBatchField_c7e04d" data-a-change="${pcsArgs([String(p.id)])}" /></div>`;   // v104: 입력을 마칠 때(change) 한 번 기록 — 글자마다 기록하지 않는다
-}
-function setBatchField(id, value){ const b=getActiveBatch(); if(b) brSetValue(b.id, id, value); render(); }
-function setBatchSamplingDone(spId, checked){ const b=getActiveBatch(); if(b && !brSetValue(b.id, 'samp_'+spId, !!checked)) render(); }
-function completeBatch(batchId){
-  const b = DATA.batchRecords.find(x=>x.id===batchId);
-  if(!b) return;
-  if(!store.setBatchRecordStatus(batchId, 'Under Review')){
-    uiAlert('상태 전이가 허용되지 않습니다.');
-    return;
-  }
-  uiToast('모든 단계 입력이 완료되어 Under Review 상태로 전환되었습니다.\nQA 검토 후 Approved/Closed로 전환됩니다.', { kind:'success', ms:5000 });
-  render();
-}
-function setBatchStatus(batchId, status){
-  if(!store.setBatchRecordStatus(batchId, status)){
-    uiAlert('이 상태 전이는 허용되지 않습니다.');
-    return;
-  }
-  render();
-}
-function startBatchRecord(batchId){
-  const b = DATA.batchRecords.find(x=>x.id===batchId);
-  if(!b) return;
-  if(!store.setBatchRecordStatus(batchId, 'Open')){
-    uiAlert('상태 전이가 허용되지 않습니다.');
-    return;
-  }
-  b.startedAt = new Date().toISOString().slice(0,16).replace('T',' ');
-  // Draft 상태에서 추가된 Supplemental Sample을 각 섹션의 sampling 배열에 병합한다
-  if(b.supplementalSamples && b.supplementalSamples.length){
-    b.supplementalSamples.forEach(ss=>{
-      const section = b.sections.find(s=>s.title===ss.stepTitle && s.nodeName===ss.nodeName);
-      if(section){
-        section.sampling.push({ id:ss.id, sourceId:ss.sourceId||ss.id, sampleType:ss.sampleType, qty:ss.qty||'-', desc:spTestText(ss.test)||'-', supplemental:true });
-      }
-    });
-    b.supplementalSamples = []; // 병합 완료 후 비워서 중복 표시 방지
-  }
-  render();
-}
 function addSupplementalSample(batchId, sectionIdx){
   const b = DATA.batchRecords.find(x=>x.id===batchId);
   if(!b) return;
   const section = b.sections[sectionIdx];
-  const nodeId = DATA.nodes.find(n=>n.name===section?.nodeName && n.pmId===b.pmId)?.id || '';
+  const nodeId = section?.nodeId || DATA.nodes.find(n=>n.name===section?.nodeName && n.pmId===b.pmId)?.id || '';
   /* SSR 생성 모달을 열되, Batch Record와 Unit Operation을 미리 채운다.
      제출 시 SSR 생성 + BR 섹션에 Sampling Point 동시 추가. */
   STATE._ssrModal = {
@@ -13807,7 +13635,7 @@ function addSupplementalSample(batchId, sectionIdx){
     draft: {
       sampleType:'', test:[], qty:'', container:'', frequency:'필요 시', storage:'',
       batchRecordId: batchId, unitOperationId: nodeId,
-      stepNumber: String(sectionIdx+1)
+      stepNumber: String(b.sections.filter(s=>s.nodeName === section?.nodeName).indexOf(section) + 1)
     },
     _testSearch:''
   };
@@ -13883,133 +13711,12 @@ function removeSupplementalSample(batchId, ssId){
   if(ss) logAudit('Batch Record', 'Supplemental Remove', `${b.code} / ${ss.nodeName}: ${ss.sampleType}`);
   render();
 }
-function renderSignModal(){
-  const root = document.getElementById('signModalRoot');
-  if(!root) return;
-  const m = STATE.signModal;
-  if(!m){ root.innerHTML=''; return; }
-  root.innerHTML = `
-    <div class="modal-overlay" data-on-click="if_16ea98">
-      <div class="modal-card" style="max-width:420px;">
-        <div class="modal-header" style="background:var(--teal-50); color:var(--teal-600);">${icon('lock')} 전자서명 — ${m.roleLabel}</div>
-        <div class="modal-body">
-          <p style="font-size:11.5px; color:var(--ink-500); margin:0 0 14px;">21 CFR Part 11에 따라 서명을 완료하려면 비밀번호를 다시 입력해야 합니다. 서명 후에는 취소할 수 없습니다.</p>
-          <div class="pfd-detail-field">
-            <div class="pfd-detail-label">서명 의미</div>
-            <div style="font-size:13px; font-weight:700; color:var(--burgundy-900); padding:4px 0;">${m.roleLabel} (요구 권한: ${m.permLevel})</div>
-          </div>
-          <div class="pfd-detail-field">
-            <div class="pfd-detail-label">서명자</div>
-            <div style="font-size:13px; font-weight:600; color:var(--ink-700); padding:4px 0;" data-sign-signer>${escapeXml(m.signerName||'')}${pcsServerMode() ? ' <span style="font-size:11px; font-weight:500; color:var(--ink-500);">(로그인 계정)</span>' : ''}</div>
-            ${m.designated && m.designated !== m.signerName ? `<div style="font-size:11px; color:var(--amber-700, #b45309);">지정 서명자: ${escapeXml(m.designated)} — 서명은 로그인한 본인 이름으로 남습니다.</div>` : ''}
-          </div>
-          <div class="pfd-detail-field">
-            <label class="pfd-detail-label" for="signModalPwInput">비밀번호</label>
-            <input id="signModalPwInput" class="pfd-detail-input" type="password" placeholder="비밀번호 입력" value="${escapeXmlAttr(m.password||'')}"
-              data-on-input="setSignModalPassword_f344be" data-on-keydown="if_6b5799" autofocus>
-            ${m.error ? `<div style="font-size:11.5px; color:var(--red-600); margin-top:6px;">${escapeXml(m.error)}</div>` : ''}
-          </div>
-        </div>
-        <div class="modal-footer" style="justify-content:flex-end;">
-          <button class="btn" data-on-click="closeSignModal">취소</button>
-          <button class="btn btn-primary" data-on-click="submitSignModal" ${m.busy ? 'disabled' : ''}>${icon('sig')}<span style="margin-left:4px;">${m.busy ? '서버 확인 중…' : '서명'}</span></button>
-        </div>
-      </div>
-    </div>`;
-  document.getElementById('signModalPwInput')?.focus();
-}
-function setBrFinalSigner(batchId, roleKey, personId){
-  const b = DATA.batchRecords.find(x=>x.id===batchId);
-  if(!b || !b.finalApproval) return;
-  const fa = b.finalApproval[roleKey];
-  if(!fa || fa.signed){ render(); return; }   // 서명한 칸은 서명자를 바꿀 수 없다 [COM-019]
-  const old = fa.signerId || null;
-  fa.signerId = personId || null;
-  if(old !== fa.signerId) logAudit('Batch Record', 'Assign Signer', `${b.code} · 최종 ${roleKey}`, old, fa.signerId);
-  render();
-}
 function openBrReport(batchId){
   const tab = getActiveTab();
   tab.ctx = { ...tab.ctx, brReportBatchId: batchId };
   tab.path.push({ view:'brReport', label:'BR Report', tag:'REPORT' });
   render();
   document.querySelector('.view-container')?.scrollTo(0,0);
-}
-function renderBrReport(){
-  const ctx = getActiveTab().ctx;
-  const batch = DATA.batchRecords.find(b=>b.id===ctx.brReportBatchId);
-  if(!batch) return `<p>Batch Record를 찾을 수 없습니다.</p>`;
-  const pm = DATA.processMaps.find(m=>m.id===batch.pmId);
-  const product = pm ? DATA.products.find(p=>p.id===pm.productId) : null;
-  const generatedAt = new Date().toISOString().slice(0,16).replace('T',' ');
-
-  const sectionDetails = batch.sections.map((s,i)=>{
-    const paramRows = s.parameters.map(p=>{
-      const val = batch.values[p.id];
-      const display = p.actualType==='CHECKBOX' ? (val?'✓ 확인':'—') : (val||'—');
-      return `<tr><td>${escapeXml(p.label)}</td><td class="cell-mono">${display}</td><td><span class="wi-param-type-tag">@${p.actualType}</span></td></tr>`;
-    }).join('');
-    const sampRows = s.sampling.map(sp=>`<tr><td>${batch.values['samp_'+sp.id]?'✓':''}</td><td>${escapeXml(sp.sampleType)}</td><td>${sp.qty}</td><td>${escapeXml(sp.desc)}</td></tr>`).join('');
-    const esignRows = s.esign.map(e=>{
-      const roleMeta = SIGNATURE_ROLES.find(r=>r.id===e.signRole)||{label:e.signRole};
-      const signed = !!batch.esignDone[e.id];
-      const signer = batch.signers?.[e.id] ? DATA.peopleMaster.find(p=>p.id===batch.signers[e.id]) : null;
-      return `<tr><td>${escapeXml(roleMeta.label)}</td><td>${e.permLevel}</td><td>${escapeXml(signer?signer.name:'—')}</td><td><span class="badge ${signed?'badge-green':'badge-gray'}"><span class="badge-dot"></span>${signed?'서명 완료':'미서명'}</span></td></tr>`;
-    }).join('');
-    return `
-      <div class="pcs-uo-card">
-        <div class="pcs-uo-title">${i+1}. ${escapeXml(s.nodeName)} · ${escapeXml(s.title)}</div>
-        <div class="instr-box" style="margin:10px 0;">${icon('fileText')}<div>${escapeXml(s.instruction||'-')}</div></div>
-        ${paramRows ? `<div class="pcs-uo-label">Parameter Actuals</div><table class="pcs-report-table"><thead><tr><th>Parameter</th><th>Actual</th><th>Type</th></tr></thead><tbody>${paramRows}</tbody></table>` : ''}
-        ${sampRows ? `<div class="pcs-uo-label" style="margin-top:12px;">Sampling Point</div><table class="pcs-report-table"><thead><tr><th>✓</th><th>Sample Type</th><th>Qty</th><th>Description</th></tr></thead><tbody>${sampRows}</tbody></table>` : ''}
-        ${esignRows ? `<div class="pcs-uo-label" style="margin-top:12px;">E-Signature</div><table class="pcs-report-table"><thead><tr><th>Role</th><th>Required</th><th>Signer</th><th>Status</th></tr></thead><tbody>${esignRows}</tbody></table>` : ''}
-      </div>`;
-  }).join('');
-
-  // 최종 승인 정보
-  const fa = batch.finalApproval || {};
-  const faRows = [
-    { label:'Reviewed By', data:fa.reviewer },
-    { label:'Approved By', data:fa.approver },
-    { label:'QA Approved', data:fa.qaApproval },
-  ].map(r=>{
-    const signer = r.data?.signerId ? DATA.peopleMaster.find(p=>p.id===r.data.signerId) : null;
-    return `<tr><td>${escapeXml(r.label)}</td><td>${escapeXml(signer?signer.name:'—')}</td><td><span class="badge ${r.data?.signed?'badge-green':'badge-gray'}"><span class="badge-dot"></span>${r.data?.signed?'서명 완료':'미서명'}</span></td><td class="cell-mono">${r.data?.at||'—'}</td></tr>`;
-  }).join('');
-
-  return `
-    <div class="view-head no-print">
-      <div>
-        <span class="view-eyebrow">Batch Record Report</span>
-        <h1 class="view-title">${escapeXml(batch.code)} · Batch Record Report</h1>
-        <p class="view-sub">승인된 Batch Record의 전체 기록을 출력합니다. 감사관 요청 시 이 보고서를 제출할 수 있습니다.</p>
-      </div>
-      <div class="view-actions">
-        <button class="btn" data-on-click="downloadBrReport" data-a-click="${pcsArgs([String(batch.id)])}">${icon('download')}<span style="margin-left:4px;">HTML 다운로드</span></button>
-        <button class="btn btn-primary" data-on-click="print_b7805e">${icon('fileText')}<span style="margin-left:4px;">인쇄 / PDF로 저장</span></button>
-      </div>
-    </div>
-    <div class="pcs-report-paper" id="brReportPaper">
-      <div class="pcs-report-header">
-        <div>
-          <div class="pcs-report-eyebrow">BATCH RECORD REPORT</div>
-          <h2>${escapeXml(batch.code)}</h2>
-          <div class="pcs-report-sub">${pm?pm.code+' · '+pm.name:''} ${product?'· '+product.code:''}</div>
-        </div>
-        <div class="pcs-report-badge"><span class="badge ${brStatusBadge(batch.status)}"><span class="badge-dot"></span>${batch.status}</span></div>
-      </div>
-      <div class="pm-meta-grid" style="margin:18px 0 24px;">
-        <div class="pm-meta-cell"><div class="pm-meta-label">Batch Code</div><div class="pm-meta-val">${escapeXml(batch.code)}</div></div>
-        <div class="pm-meta-cell"><div class="pm-meta-label">MBR Version</div><div class="pm-meta-val">${batch.mbrVersionLabel}</div></div>
-        <div class="pm-meta-cell"><div class="pm-meta-label">Status</div><div class="pm-meta-val">${batch.status}</div></div>
-        <div class="pm-meta-cell"><div class="pm-meta-label">Created</div><div class="pm-meta-val mono">${batch.createdAt}</div></div>
-      </div>
-      <h3 class="pcs-report-h3">1. SECTION DETAILS (${batch.sections.length} Steps)</h3>
-      ${sectionDetails}
-      <h3 class="pcs-report-h3">2. FINAL APPROVAL</h3>
-      <table class="pcs-report-table"><thead><tr><th>Role</th><th>Signer</th><th>Status</th><th>Date</th></tr></thead><tbody>${faRows}</tbody></table>
-      <div class="pcs-report-footer">본 보고서는 PCS Platform에서 ${generatedAt}에 자동 생성되었습니다. · ${escapeXml(batch.code)}</div>
-    </div>`;
 }
 function downloadBrReport(batchId){
   const paper = document.getElementById('brReportPaper');
@@ -14049,16 +13756,10 @@ function seedMockMbrAndBr(){
   const dspLatest = getLatestMbrVersion('pm_dsp');
   if(!uspLatest || !dspLatest) return; // WI가 비어있으면 모의 BR도 만들지 않는다
 
-  function flattenGroups(latest){
-    const flat = [];
-    latest.groups.forEach(g=>g.sections.forEach(s=>flat.push({...s, nodeName:g.nodeName})));
-    return JSON.parse(JSON.stringify(flat));
-  }
-
   /* fillRatio: 앞에서부터 몇 비율의 섹션까지 파라미터/샘플링/서명을 모두 채워 진행도를 흉내낼지 */
   function buildMockBatch(id, pmId, code, latest, status, createdAt, fillRatio){
-    const sections = flattenGroups(latest);
-    const values = {}, esignDone = {}, signers = {};
+    const sections = brSectionsFrom(latest);
+    const values = {}, esignDone = {}, signInfo = {};
     const fillCount = Math.round(sections.length * fillRatio);
     for(let i=0;i<fillCount;i++){
       const s = sections[i];
@@ -14070,16 +13771,13 @@ function seedMockMbrAndBr(){
       s.sampling.forEach(sp=>{ values['samp_'+sp.id] = true; });
       s.esign.forEach(e=>{
         esignDone[e.id] = true;
-        const person = DATA.peopleMaster.find(p=>p.permLevel===e.permLevel) || DATA.peopleMaster[0];
-        signers[e.id] = person.id;
+        const lv = e.signRole === 'qa_approved' ? 'QA' : e.permLevel, person = DATA.peopleMaster.find(p=>p.permLevel===lv && !s.esign.some(x=>signInfo[x.id] && signInfo[x.id].by === p.name)) || DATA.peopleMaster[0];
+        signInfo[e.id] = { by: person.name, role: person.permLevel, at: createdAt };
       });
     }
-    const fa = {
-      reviewer: { signerId:'usr_001', signed: fillRatio>=1.0 && (status==='Approved'||status==='Closed'||status==='Under Review'), at: fillRatio>=1.0 ? createdAt : null },
-      approver: { signerId:'usr_004', signed: fillRatio>=1.0 && (status==='Approved'||status==='Closed'), at: (status==='Approved'||status==='Closed') ? createdAt : null },
-      qaApproval: { signerId:'usr_005', signed: (status==='Approved'||status==='Closed'), at: (status==='Approved'||status==='Closed') ? createdAt : null },
-    };
-    return { id, pmId, code, mbrVersion:latest.version, mbrVersionLabel:latest.label, status, createdAt, sections, values, esignDone, signers, finalApproval:fa, supplementalSamples:[] };
+    const done = status==='Approved'||status==='Closed', F = (by, role)=>done && fillRatio>=1.0 ? { signed:true, by, role, at:createdAt } : { signed:false, at:null };
+    const fa = { reviewer: F('Seungeun.Oh', 'Supervisor'), approver: F('박서연', 'Manager'), qaApproval: F('송예린', 'QA') };
+    return { id, pmId, code, mbrVersion:latest.version, mbrVersionLabel:latest.label, status, createdAt, sections, values, esignDone, signInfo, corrections:[], finalApproval:fa, supplementalSamples:[] };
   }
 
   // 3) 5개 Batch Record — 5가지 상태를 각각 다른 진행도로 시연
@@ -14145,106 +13843,378 @@ function generateMBRSectionsForProcessMap(pmId){
   return groups;
 }
 function getMbrVersions(pmId){ return DATA.mbrVersions[pmId] || []; }
-function getLatestMbrVersion(pmId){ const vs = getMbrVersions(pmId); return vs.length ? vs[vs.length-1] : null; }
+
+function isSectionComplete(section, values, esignDone){
+  const paramsOk = !section.parameters || section.parameters.every(p => brFilled(values[p.id]));
+  const signsOk = !esignDone || !(section.esign || []).length || section.esign.every(e => !!esignDone[e.id]);
+  return paramsOk && signsOk;
+}
+const brFilled = v => v !== undefined && v !== null && v !== '' && v !== false;
+function brMissing(b, withSigns){
+  const out = [];
+  (b.sections || []).forEach((s, i)=>{
+    (s.parameters || []).forEach(p=>{ if(!brFilled(b.values[p.id])) out.push({ sec:i, kind:'param', label:p.label }); });
+    (s.sampling || []).forEach(p=>{ if(!b.values['samp_' + p.id]) out.push({ sec:i, kind:'sampling', label:`${p.sampleType} 채취` }); });
+    if(withSigns !== false) (s.esign || []).forEach(e=>{ if(!(b.esignDone || {})[e.id]) out.push({ sec:i, kind:'sign', label:`${signRoleLabel(e.signRole)} 서명` }); });
+  });
+  return out;
+}
+const signRoleLabel = id => (SIGNATURE_ROLES.find(r=>r.id === id) || { label:id }).label;
+function brSignInfo(b, id){
+  const s = (b.signInfo || {})[id]; if(s) return s;
+  if(!(b.esignDone || {})[id]) return null; const p = b.signers && DATA.peopleMaster.find(x=>x.id === b.signers[id]); return { by: p ? p.name : '-', role: p ? p.permLevel : '', at: (b.esignSignedAt || {})[id] || '' };
+}
+const BR_FINAL = [
+  { key:'reviewer', signRole:'reviewed_by', label:'Reviewed By', perm:'Supervisor' },
+  { key:'approver', signRole:'approved_by', label:'Approved By', perm:'Manager' },
+  { key:'qaApproval', signRole:'qa_approved', label:'QA Approved', perm:'QA' },
+];
+function brFinalInfo(b, key){ const f = (b.finalApproval || {})[key]; if(!f || !f.signed) return null; const p = !f.by && DATA.peopleMaster.find(x=>x.id === f.signerId); return { by: f.by || (p ? p.name : '-'), role: f.role || (p ? p.permLevel : ''), at: f.at || '' }; }
+const brSectionSigned = (b, s)=>(s.esign || []).some(e=>(b.esignDone || {})[e.id]);
+const brSame = (a, b)=>String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+function brSignCheck(b, section, e, me, role){
+  const list = section ? section.esign : BR_FINAL.map(f=>({ id:f.key, signRole:f.signRole })), done = {}, info = {};
+  list.forEach(x=>{ const i = section ? brSignInfo(b, x.id) : brFinalInfo(b, x.id); done[x.id] = !!i; info[x.id] = i; });
+  if(!pcsSignLevelOk(role, e.signRole, e.permLevel)) return { ok:false, kind:'level', reason:`${e.signRole === 'qa_approved' ? 'QA' : e.permLevel} 이상만 서명할 수 있습니다 (지금 ${role || '-'})` };
+  const order = domain.canSignEsignEntry(list, e.id, done, SIGNATURE_ROLES); if(!order.ok) return { ok:false, kind:'order', reason:order.reason };
+  if(section && !isSectionComplete(section, b.values)) return { ok:false, kind:'state', reason:'이 단계의 기록을 모두 채운 뒤 서명할 수 있습니다' };
+  const others = list.filter(x=>x.id !== e.id && info[x.id]).map(x=>({ what: signRoleLabel(x.signRole), by: info[x.id].by }));
+  if(!section) (b.sections || []).forEach(s=>(s.esign || []).forEach(x=>{ if(x.signRole === 'performed_by'){ const i = brSignInfo(b, x.id); if(i) others.push({ what:`${s.title} 수행`, by:i.by }); } }));
+  const mine = others.filter(o=>brSame(o.by, me)); if(mine.length && role !== 'Admin') return { ok:false, kind:'same', reason:`이미 ${mine[0].what}에 서명했습니다. 다른 사람이 서명해야 합니다` };
+  return { ok:true, kind:'', reason:'', self: mine.length > 0 };
+}
+
+const MBR_STATUS_BADGE = { 'In Review':'badge-amber', Reviewed:'badge-blue', Approved:'badge-green', Rejected:'badge-red' };
+const mbrStatusOf = v => v.status || 'Approved';   // v148 이전에 발행된 판은 승인된 것으로 본다
+function getLatestMbrVersion(pmId){ const vs = getMbrVersions(pmId).filter(v=>mbrStatusOf(v) === 'Approved'); return vs.length ? vs[vs.length - 1] : null; }
+function mbrPendingVersion(pmId){ return getMbrVersions(pmId).find(v=>['In Review', 'Reviewed'].includes(mbrStatusOf(v))) || null; }
+const mbrPriorOf = v => (v.history || []).map(h=>({ step: h.status === 'In Review' ? '작성' : h.status === 'Reviewed' ? '검토' : '', by:h.by })).filter(p=>p.step);
 function createMasterBatchRecord(pmId){
   const summary = getPmReleaseSummary(pmId);
   if(!summary.allReleased){
-    uiAlert('Process Map이 Approved 상태이고 모든 Unit Operation이 승인되어 있어야 Master Batch Record를 발행할 수 있습니다.\n재작업 중이거나 재검토가 필요한 Unit Operation이 있는지 확인하세요.', { title:'MBR 발행 불가' });
+    uiAlert(mbrBlockText(summary), { title:'MBR을 만들 수 없습니다' });
     return false;
   }
+  if(!pcsMayOrTell('mbr.create')) return false;
+  if(mbrPendingVersion(pmId)){ uiAlert(`검토 중인 판(${mbrPendingVersion(pmId).label})이 있습니다. 승인하거나 반려한 뒤 새 판을 만드세요.`, { title:'MBR을 만들 수 없습니다' }); return false; }
   const groups = withPmBaseline(pmId, ()=>generateMBRSectionsForProcessMap(pmId));
-  if(!groups.length){ uiAlert('작성된 Work Instruction이 없습니다.', { title:'MBR 발행 불가' }); return false; }
-  const versions = DATA.mbrVersions[pmId] || (DATA.mbrVersions[pmId] = []);
-  const versionNo = versions.length + 1;
-  const pm = DATA.processMaps.find(m=>m.id===pmId);
+  if(!groups.length){ uiAlert('작성된 Work Instruction이 없습니다.', { title:'MBR을 만들 수 없습니다' }); return false; }
+  const versions = DATA.mbrVersions[pmId] || (DATA.mbrVersions[pmId] = []), versionNo = versions.length + 1, pm = DATA.processMaps.find(m=>m.id===pmId), label = 'v' + versionNo + '.0';
   versions.push({
-    version: versionNo,
-    label: 'v' + versionNo + '.0',
-    pcsVersion: pm.baseline.version,                     // v80: 어느 Process Map 기준선으로 발행했는지
+    version: versionNo, label, status:'In Review',
+    pcsVersion: pm.baseline.version,                     // v80: 어느 Process Map 기준선으로 만들었는지
     uoVersions: { ...pm.baseline.uoVersions },
-    createdAt: new Date().toISOString().slice(0,16).replace('T',' '),
-    groups: JSON.parse(JSON.stringify(groups)), // 발행 시점 스냅샷 — 이후 WI가 바뀌어도 이 버전엔 영향 없음
+    createdAt: pcsNow(), createdBy: pcsActor(),
+    history: [{ status:'In Review', by:pcsActor(), role:pcsRole(), at:pcsNow() }],
+    groups: JSON.parse(JSON.stringify(groups)), // 만든 시점 스냅샷 — 이후 WI가 바뀌어도 이 판에는 영향 없음
   });
-  logAudit('MBR', 'Publish', `${pm.code} MBR v${versionNo}.0 · 기준선 ${pm.baseline.version} · 섹션 ${groups.reduce((n, g) => n + g.sections.length, 0)}개`, null, 'v' + versionNo + '.0');   // v104 [MBR-004]
+  logAudit('MBR', 'Create', `${pm.code} MBR ${label} · 기준선 ${pm.baseline.version} · 섹션 ${groups.reduce((n, g) => n + g.sections.length, 0)}개`, null, label);   // v104 [MBR-004]
   validateData(DATA);
   render();
   return true;
 }
+function mbrBlockText(summary){
+  const L = [], noWi = summary.nodes.filter(n=>!n.hasWi), notOk = summary.nodes.filter(n=>n.status !== 'released');
+  if(notOk.length) L.push('승인되지 않은 Unit Operation: ' + notOk.map(n=>n.name).join(', '));
+  if(noWi.length) L.push('Work Instruction이 없는 Unit Operation: ' + noWi.map(n=>n.name).join(', '));
+  if(!summary.baselineCurrent && !notOk.length) L.push('Process Map이 승인되지 않았거나, 승인 뒤 바뀐 내용이 있습니다.');
+  return L.join('\n') || 'Unit Operation이 없습니다.';
+}
+function mbrAdvance(pmId, version){
+  const v = getMbrVersions(pmId).find(x=>x.version === version), st = v && mbrStatusOf(v), next = { 'In Review':'Reviewed', Reviewed:'Approved' }[st]; if(!next) return { ok:false, reason:'진행할 단계가 없습니다.' };
+  const m = pcsMay(next === 'Reviewed' ? 'mbr.review' : 'mbr.approve', mbrPriorOf(v)); if(!m.ok || !isTransitionAllowed('MBR', st, next)) return { ok:false, reason:m.reason };
+  const pm = DATA.processMaps.find(x=>x.id === pmId); v.status = next; v.history = (v.history || []).concat({ status:next, by:pcsActor(), role:pcsRole(), at:pcsNow(), ...(m.self ? { note:PCS_SELF_NOTE } : {}) });
+  if(next === 'Approved'){ v.approvedBy = pcsActor(); v.approvedAt = pcsNow(); }
+  logAudit('MBR', next === 'Approved' ? 'Publish' : 'Status Change', `${pm.code} MBR ${v.label}: ${st} → ${next}${m.self ? ' · ' + PCS_SELF_NOTE : ''}`, st, next); validateData(DATA); return { ok:true };
+}
+function mbrReject(pmId, version, reason){
+  const v = getMbrVersions(pmId).find(x=>x.version === version), st = v && mbrStatusOf(v); if(!v || !isTransitionAllowed('MBR', st, 'Rejected') || !pcsMay('mbr.reject').ok || !String(reason || '').trim()) return false;
+  v.status = 'Rejected'; v.history = (v.history || []).concat({ status:'Rejected', by:pcsActor(), role:pcsRole(), at:pcsNow(), note:String(reason).trim() }); const pm = DATA.processMaps.find(x=>x.id === pmId);
+  logAudit('MBR', 'Reject', `${pm.code} MBR ${v.label} 반려 · ${String(reason).trim()}`, st, 'Rejected'); validateData(DATA); return true;
+}
 async function publishMbrFromWi(pmId){
-  const latest = getLatestMbrVersion(pmId);
-  const confirmMsg = latest
-    ? `현재 모든 Unit Operation의 Work Instruction(Released) 내용을 스냅샷으로 캡처하여 MBR ${latest.label} 다음 버전(v${(DATA.mbrVersions[pmId] || []).length + 1}.0)을 새로 발행합니다.\n\n발행된 MBR은 보기 전용 문서이며, 이 시점 이후 Work Instruction을 더 수정해도 이번에 발행되는 버전에는 반영되지 않습니다.\n\n계속하시겠습니까?`
-    : `현재 모든 Unit Operation의 Work Instruction(Released) 내용을 스냅샷으로 캡처하여 첫 MBR 버전(v1.0)을 발행합니다.\n\n발행된 MBR은 보기 전용 문서입니다.\n\n계속하시겠습니까?`;
-  if(!(await uiConfirm(confirmMsg, { title:'Master Batch Record 발행', okLabel:'발행' }))) return;
-  if(createMasterBatchRecord(pmId)){
-    goTo('mbr', { pmId }, { tag:'MBR' });
+  const nextLabel = `v${(DATA.mbrVersions[pmId] || []).length + 1}.0`;
+  if(!(await uiConfirm(`승인된 모든 Unit Operation의 Work Instruction을 스냅샷으로 담아 MBR ${nextLabel}을 만들고 검토에 올립니다.\n\n검토와 QA 승인이 끝나야 이 판으로 Batch Record를 만들 수 있습니다. 이후 Work Instruction을 고쳐도 이 판은 바뀌지 않습니다.`, { title:'Master Batch Record 만들기', okLabel:'만들고 검토 요청' }))) return;
+  if(createMasterBatchRecord(pmId)) goTo('mbr', { pmId, mbrVer: null }, { tag:'MBR' });
+}
+async function mbrAdvanceUi(pmId, version){
+  const v = getMbrVersions(pmId).find(x=>x.version === version), next = mbrStatusOf(v) === 'In Review' ? 'Reviewed' : 'Approved', m = pcsMay(next === 'Reviewed' ? 'mbr.review' : 'mbr.approve', mbrPriorOf(v)); if(!m.ok) return uiToast(m.reason, { kind:'warn', ms:5000 });
+  const sig = await pcsESign({ title:`MBR ${v.label} ${next === 'Reviewed' ? '검토' : 'QA 승인'}`, meaning: next === 'Reviewed' ? '내용을 검토했음' : '배치 제조에 쓰도록 승인함', self:m.self, record:['MBR', pmId, v.label] }); if(!sig) return;
+  const r = mbrAdvance(pmId, version); if(!r.ok) uiAlert(r.reason, { title:'MBR' }); render();
+}
+async function mbrRejectUi(pmId, version){ if(!pcsMayOrTell('mbr.reject')) return; const why = await uiPrompt('', '', { title:'MBR 반려', label:'반려 사유', okLabel:'반려', placeholder:'예: C01 용출 단계 지시문 없음' }); if(why && why.trim()){ mbrReject(pmId, version, why); render(); } }
+function mbrPendingHtml(pm){
+  const v = mbrPendingVersion(pm.id); if(!v) return ''; const st = mbrStatusOf(v), m = pcsMay(st === 'In Review' ? 'mbr.review' : 'mbr.approve', mbrPriorOf(v)), rj = pcsMay('mbr.reject');
+  return `<div class="mbr-pending" data-mbr-pending><span class="badge ${MBR_STATUS_BADGE[st]}"><span class="badge-dot"></span>${st}</span><b>MBR ${escapeXml(v.label)}</b><span>기준선 ${escapeXml(v.pcsVersion || '-')} · ${escapeXml(v.createdBy || '')} ${escapeXml(v.createdAt)}</span><span style="flex:1"></span>
+    <button class="btn btn-sm" data-mbr-view ${pcsOn('click','mbrShow',[v.version])}>내용 보기</button><button class="btn btn-sm" ${rj.ok ? pcsOn('click','mbrRejectUi',[pm.id, v.version]) : `disabled title="${escapeXmlAttr(rj.reason)}"`}>반려</button>
+    <button class="btn btn-sm ${m.ok ? 'btn-primary' : ''}" data-mbr-next ${m.ok ? pcsOn('click','mbrAdvanceUi',[pm.id, v.version]) : `disabled title="${escapeXmlAttr(m.reason)}"`}>${st === 'In Review' ? '검토 완료' : 'QA 승인'}</button>${m.ok ? '' : `<div class="mbr-pending-why">${icon('lock')} ${escapeXml(m.reason)}</div>`}</div>`;
+}
+function mbrCreateBtn(pm, summary, label){ const m = pcsMay('mbr.create'), pend = mbrPendingVersion(pm.id), why = !m.ok ? m.reason : pend ? `검토 중인 판(${pend.label})이 있습니다` : summary.allReleased ? '' : mbrBlockText(summary); return `<button class="btn ${why || getLatestMbrVersion(pm.id) ? '' : 'btn-primary'}" data-mbr-create ${why ? `disabled title="${escapeXmlAttr(why)}"` : pcsOn('click','publishMbrFromWi',[pm.id])}>${icon('plus')}<span style="margin-left:4px;">${label}</span></button>`; }
+function mbrShow(ver){ getActiveTab().ctx.mbrVer = ver; render(); }
+function mbrShownVersion(pmId){ const vs = getMbrVersions(pmId), pick = getActiveTab().ctx.mbrVer; return vs.find(v=>v.version === pick) || getLatestMbrVersion(pmId) || vs[vs.length - 1] || null; }
+function mbrSignTable(v){
+  const H = v.history || []; if(!H.length) return `<p class="view-sub">승인 기록: ${escapeXml(v.createdAt || '')} 발행(이전 방식 — 승인자 기록 없음)</p>`;
+  return `<table class="wi-esign-table" data-mbr-signs><thead><tr><th>단계</th><th>이름(역할)</th><th>시각</th><th>비고</th></tr></thead><tbody>${H.map(h=>`<tr><td>${escapeXml({ 'In Review':'작성·검토 요청', Reviewed:'검토', Approved:'QA 승인', Rejected:'반려' }[h.status] || h.status)}</td><td>${escapeXml(h.by)}${h.role ? ` (${escapeXml(h.role)})` : ''}</td><td class="cell-mono">${escapeXml(h.at)}</td><td>${escapeXml(h.note || '')}</td></tr>`).join('')}</tbody></table>`;
+}
+
+const pcsSignWarn = ()=>pcsServerMode() || pcsSharedMode() ? '' : '이 파일은 계정 없이 쓰는 방식이라 비밀번호를 확인할 수 없습니다. 공유 모드나 서버에서 쓰면 본인 확인이 됩니다.';
+async function pcsVerifyPassword(pw, req){
+  if(pcsServerMode()) return pcsServerSign(Object.assign({ password:pw }, req));
+  if(pcsSharedMode()) await pcsFbSignIn(pcsFb.email, pw);
+  return { signerName: pcsActor(), at: new Date().toISOString() };
+}
+async function pcsESign(o){
+  let error = '';
+  for(;;){
+    const r = await uiForm({ title:o.title, okLabel:'서명', message:`서명 의미: ${o.meaning}\n서명자: ${pcsActor()} (${pcsRole()})${o.self ? '\n앞 단계도 같은 사람이 처리했습니다. Admin 셀프 승인으로 기록됩니다.' : ''}${error ? '\n\n' + error : ''}`, fields:[{ key:'pw', label:'비밀번호', type:'password', required:true, hint:pcsSignWarn() }] });
+    if(!r) return null;
+    try { const s = await pcsVerifyPassword(r.pw, { recordType:o.record[0], recordId:String(o.record[1]), targetId:String(o.record[2]), meaning:o.meaning }); logAudit('E-Signature', 'Sign', `${o.title} · ${o.meaning} · ${pcsActor()} (${pcsRole()})`, null, s.id || null); return s; }
+    catch(e){ error = '⚠ ' + (e.message || '본인 확인에 실패했습니다.'); }
   }
 }
-function openSignModal(kind, batchId, targetId, roleLabel, permLevel, signerName){
-  // v100 서버 모드: 서명자는 로그인한 본인이다(지정 서명자와 다르면 모달에 함께 보여 준다)
-  const designated = signerName;
-  if(pcsServerMode() && pcsServer.user) signerName = pcsServer.user.name;
-  STATE.signModal = { kind, batchId, targetId, roleLabel, permLevel, signerName, designated, password:'', error:'', busy:false };
-  renderSignModal();
+async function uoAdvanceUi(nodeId){
+  const n = uoNode(nodeId), act = n && UO_STEP_ACT(nodeId); if(!act || !pcsMayOrTell(act, uoPriorOf(nodeId))) return;
+  if(act !== 'uo.submit' && !(await pcsESign({ title:`${n.name} — ${PCS_ACT[act].label}`, meaning:{ 'uo.review':'내용을 검토했음', 'uo.approve':'내용을 승인함', 'uo.qa':'QA로 확인함' }[act], self:pcsMay(act, uoPriorOf(nodeId)).self, record:['UnitOperation', nodeId, act] }))) return;
+  advanceUo(nodeId);
+}
+async function pmAdvanceUi(pmId){
+  const pm = DATA.processMaps.find(m=>m.id === pmId), act = pm && PM_STEP_ACT[pm.status]; if(!act || !pcsMayOrTell(act, pmPriorOf(pm))) return;
+  if(act !== 'pm.submit' && pmUoReadiness(pmId).ok && !(await pcsESign({ title:`${pm.code} ${pm.name} — ${PCS_ACT[act].label}`, meaning: act === 'pm.review' ? '구조와 범위를 검토했음' : '공식본으로 승인함', self:pcsMay(act, pmPriorOf(pm)).self, record:['ProcessMap', pmId, act] }))) return;
+  advancePmApproval(pmId);
+}
+
+function brSectionsFrom(mbr){
+  const out = []; mbr.groups.forEach(g=>g.sections.forEach(s=>{ const c = JSON.parse(JSON.stringify(s)); c.nodeName = g.nodeName; c.nodeId = g.nodeId; const pre = x=>`${c.key}::${x}`; (c.parameters || []).forEach(p=>{ p.id = pre(p.id); }); (c.sampling || []).forEach(p=>{ p.id = pre(p.id); }); (c.esign || []).forEach(e=>{ e.id = pre(e.id); }); out.push(c); })); return out;
+}
+function brNew(pm, mbr, code){
+  return { id: genId('br'), pmId: pm.id, code, mbrVersion: mbr.version, mbrVersionLabel: mbr.label, status:'Draft', createdAt: pcsNow(), createdBy: pcsActor(), sections: brSectionsFrom(mbr), values:{}, esignDone:{}, signInfo:{}, corrections:[], supplementalSamples:[],
+    finalApproval:{ reviewer:{ signed:false, at:null }, approver:{ signed:false, at:null }, qaApproval:{ signed:false, at:null } } };
+}
+function createBatch(pmId){
+  const latest = getLatestMbrVersion(pmId), pm = DATA.processMaps.find(m=>m.id===pmId);
+  if(!latest){ uiAlert('승인된 Master Batch Record가 없어 Batch Record를 만들 수 없습니다.', { title:'Batch Record 만들기' }); return; }
+  if(!pcsMayOrTell('br.create')) return;
+  const batch = brNew(pm, latest, brNextCode(pm, DATA.batchRecords, new Date().getFullYear()));   // v104: 지운 배치가 있어도 겹치지 않게 [BR-003]
+  store.addBatchRecord(batch); openBatchRecord(batch.id);
+}
+async function createBatchUi(pmId){
+  const latest = getLatestMbrVersion(pmId), pm = DATA.processMaps.find(m=>m.id===pmId); if(!latest) return createBatch(pmId); if(!pcsMayOrTell('br.create')) return;
+  const code = brNextCode(pm, DATA.batchRecords, new Date().getFullYear()), old = pm.baseline && latest.pcsVersion && latest.pcsVersion !== pm.baseline.version;
+  if(await uiConfirm(`배치 번호: ${code}\n공정: ${pm.code} ${pm.name}\nMBR: ${latest.label}${latest.pcsVersion ? ` (기준선 ${latest.pcsVersion})` : ''}${old ? `\n\n⚠ 공정 기준선은 ${pm.baseline.version}으로 바뀌었습니다. 새 MBR을 만들어 승인받은 뒤 쓰는 것이 맞는지 확인하세요.` : ''}`, { title:'새 Batch Record', okLabel:'만들기', danger:!!old })) createBatch(pmId);
+}
+
+function brCorrectValue(batchId, key, value, reason){
+  const b = DATA.batchRecords.find(x=>x.id === batchId), why = String(reason || '').trim(); if(!b || !why || !['Open'].includes(b.status) || !pcsMay('br.record').ok) return false;
+  const s = b.sections.find(q=>brSectionKeys(q).includes(key)); if(!s) return false; const from = b.values[key]; if(from === value) return false;
+  const voided = (s.esign || []).filter(e=>b.esignDone[e.id]).map(e=>Object.assign({ signRole:e.signRole }, brSignInfo(b, e.id))); (s.esign || []).forEach(e=>{ delete b.esignDone[e.id]; if(b.signInfo) delete b.signInfo[e.id]; });
+  b.values[key] = value; if(!b.corrections) b.corrections = []; b.corrections.push({ id:genId('cor'), key, section:s.key, label:brValueLabel(b, key), from: from === undefined ? '' : from, to:value, reason:why, by:pcsActor(), at:pcsNow(), voided });
+  logAudit('Batch Record', 'Correct Value', `${b.code} · ${brValueLabel(b, key)} · 사유: ${why}${voided.length ? ` · 서명 ${voided.length}개 다시 받음` : ''}`, from === undefined ? null : String(from), String(value)); validateData(DATA); return true;
+}
+const brSectionKeys = s => (s.parameters || []).map(p=>p.id).concat((s.sampling || []).map(p=>'samp_' + p.id));
+function brSignFinalClear(b){ BR_FINAL.forEach(f=>{ b.finalApproval[f.key] = { signed:false, at:null }; }); }
+function brReturn(batchId, reason){
+  const b = DATA.batchRecords.find(x=>x.id === batchId), why = String(reason || '').trim(); if(!b || !why || !pcsMay('br.return').ok || !store.setBatchRecordStatus(batchId, 'Open', why)) return false;
+  if(b.finalApproval) brSignFinalClear(b); b.returns = (b.returns || []).concat({ by:pcsActor(), at:pcsNow(), reason:why }); validateData(DATA); return true;
+}
+function startBatchRecord(batchId){
+  const b = DATA.batchRecords.find(x=>x.id===batchId); if(!b || !pcsMayOrTell('br.record')) return;
+  if(!store.setBatchRecordStatus(batchId, 'Open')){ uiAlert('상태 전이가 허용되지 않습니다.'); return; }
+  b.startedAt = pcsNow(); b.startedBy = pcsActor();
+  // Draft 상태에서 추가된 Supplemental Sample을 각 섹션의 sampling 배열에 합친다(요청 1건에 한 줄)
+  (b.supplementalSamples || []).forEach(ss=>{ const s = b.sections.find(x=>x.title===ss.stepTitle && x.nodeName===ss.nodeName); if(s) brAddSupp(s, { sourceId: ss.sourceId || ss.id, id: ss.id, sampleType: ss.sampleType, qty: ss.qty, test: ss.test }); });
+  b.supplementalSamples = []; render();
+}
+function brAddSupp(section, r){ if(!section.sampling) section.sampling = []; if(section.sampling.some(x=>x.sourceId === r.sourceId)) return false; const q = DATA.supplementalSampleRequests.find(x=>x.id === r.sourceId); section.sampling.push({ id:r.id, sourceId:r.sourceId, ssrNo: q ? q.no : '', sampleType:r.sampleType, qty:r.qty || '-', desc:spTestText(r.test) || '-', supplemental:true }); return true; }
+function completeBatch(batchId){
+  const b = DATA.batchRecords.find(x=>x.id===batchId); if(!b || !pcsMayOrTell('br.record')) return;
+  const miss = brMissing(b); if(miss.length){ STATE.brMissOpen = batchId; render(); uiToast(`아직 ${miss.length}가지가 비어 있습니다.`, { kind:'warn' }); const el = document.querySelector('[data-br-missing]'); if(el && el.scrollIntoView) el.scrollIntoView({ block:'nearest' }); return; }
+  if(!store.setBatchRecordStatus(batchId, 'Under Review')){ uiAlert('상태 전이가 허용되지 않습니다.'); return; }
+  STATE.brMissOpen = null; uiToast('모든 기록과 서명이 끝나 검토를 요청했습니다.', { kind:'success', ms:5000 }); render();
+}
+async function setBatchStatus(batchId, status){
+  if(status === 'Open' && (DATA.batchRecords.find(b=>b.id === batchId) || {}).status === 'Under Review'){ if(!pcsMayOrTell('br.return')) return; const why = await uiPrompt('', '', { title:'작업으로 돌려보내기', label:'사유', okLabel:'돌려보내기', placeholder:'예: 3단계 VCD 재확인' }); if(why && why.trim()) brReturn(batchId, why); return render(); }
+  if(status === 'Closed'){ if(!pcsMayOrTell('br.close')) return; if(!(await uiConfirm('배치를 종료하면 더 고칠 수 없습니다.', { title:'배치 종료', okLabel:'종료' }))) return; }
+  if(status === 'Approved' || !store.setBatchRecordStatus(batchId, status)) uiAlert('이 상태로 바꿀 수 없습니다.'); render();
+}
+
+function openSignModal(kind, batchId, targetId, roleLabel, permLevel){
+  STATE.signModal = { kind, batchId, targetId, roleLabel, permLevel, signerName: pcsServerMode() && pcsServer.user ? pcsServer.user.name : pcsActor(), password:'', error:'', busy:false }; renderSignModal();
 }
 function closeSignModal(){ STATE.signModal = null; renderSignModal(); }
-function setSignModalPassword(v){
-  if(!STATE.signModal) return;
-  STATE.signModal.password = v;
-  STATE.signModal.error = '';
+function setSignModalPassword(v){ if(STATE.signModal){ STATE.signModal.password = v; STATE.signModal.error = ''; } }
+function brSignTarget(m){ const b = DATA.batchRecords.find(x=>x.id === m.batchId); if(!b) return null; if(m.kind === 'final'){ const f = BR_FINAL.find(x=>x.key === m.targetId); return f && { b, section:null, e:{ id:f.key, signRole:f.signRole, permLevel:f.perm } }; } const section = b.sections.find(s=>(s.esign || []).some(e=>e.id === m.targetId)); return section && { b, section, e: section.esign.find(e=>e.id === m.targetId) }; }
+function brSignBlocked(t, kind){
+  const { b, section, e } = t; if(kind === 'final' ? b.status !== 'Under Review' : !['Open'].includes(b.status)) return kind === 'final' ? '검토 요청(Under Review) 뒤에 최종 서명을 합니다.' : `${b.status} 상태의 Batch Record에는 서명할 수 없습니다.`;
+  if(kind === 'final' && brMissing(b).length) return '모든 섹션의 기록 항목과 서명이 끝나야 최종 승인 서명을 할 수 있습니다.';
+  const c = brSignCheck(b, section, e, pcsActor(), pcsRole()); return c.ok ? '' : c.reason;
 }
 async function submitSignModal(){
-  const m = STATE.signModal;
-  if(!m || m.busy) return;
-  if(!m.password || !m.password.trim()){
-    m.error = '비밀번호를 입력해야 합니다.';
-    renderSignModal();
-    return;
-  }
-  const b = DATA.batchRecords.find(x=>x.id===m.batchId);
-  if(!b){ closeSignModal(); return; }
-  // v104: 서명은 진행 중(Open)·검토(Under Review) 배치에서만. 최종 승인 서명은 모든 섹션이 끝난 뒤 [BR-011, BR-014, BR-015]
-  const blocked = !['Open', 'Under Review'].includes(b.status) ? `${b.status} 상태의 Batch Record에는 서명할 수 없습니다.`
-    : (m.kind === 'final' && !b.sections.every(s => isSectionComplete(s, b.values, b.esignDone))) ? '모든 섹션의 기록 항목과 서명이 끝나야 최종 승인 서명을 할 수 있습니다.' : '';
-  if(blocked){ m.error = blocked; renderSignModal(); return; }
-  if(!pcsServerMode()){
-    // 로컬 모드: 지정 서명자의 권한 등급 확인(서버 모드는 서버가 로그인 계정으로 확인한다) [COM-018, INT-017]
-    const person = DATA.peopleMaster.find(p => p.name === (m.designated || m.signerName));
-    if(person && pcsPermRank(person.permLevel) < pcsPermRank(m.permLevel)){ m.error = `${person.name}(${person.permLevel})은 요구 권한 ${m.permLevel}에 못 미쳐 서명할 수 없습니다.`; renderSignModal(); return; }
-  }
-  let manifestation = {
-    signerName: m.signerName, role: m.roleLabel, meaning: m.roleLabel + ' 전자서명',
-    timestamp: new Date().toISOString(), method: 'Electronic Signature (21 CFR Part 11)',
-  };
-  if(pcsServerMode()){
-    // v100: 비밀번호 재확인·권한 등급 검사를 서버가 하고 서명 기록을 발급한다. 실패하면 아무것도 바꾸지 않는다.
-    m.busy = true; m.error = ''; renderSignModal();
-    try {
-      const sig = await pcsServerSign({ recordType:'BatchRecord', recordId:m.batchId, targetId:m.targetId, meaning:manifestation.meaning, requiredLevel:m.permLevel, password:m.password });
-      manifestation = { signerName: sig.signerName, role: m.roleLabel, meaning: sig.meaning, timestamp: sig.signedAt, method: sig.method, signatureId: sig.id, hash: sig.hash };
-      m.signerName = sig.signerName;
-    } catch(e){
-      m.busy = false; m.password = ''; m.error = e.message; renderSignModal();
-      return;
-    }
-    if(STATE.signModal !== m) return;   // 기다리는 동안 창을 닫았다
-  }
-  const at = new Date(manifestation.timestamp).toISOString().slice(0,16).replace('T',' ');
-  if(m.kind==='step'){
-    if(!b.esignDone) b.esignDone = {};
-    if(!b.esignSignedAt) b.esignSignedAt = {};
-    b.esignDone[m.targetId] = true;
-    b.esignSignedAt[m.targetId] = at;
-  } else if(m.kind==='final'){
-    if(!b.finalApproval) { closeSignModal(); return; }
-    const fa = b.finalApproval[m.targetId];
-    if(!fa){ closeSignModal(); return; }
-    fa.signed = true;
-    fa.at = at;
-  }
-  logAudit('E-Signature', 'Sign', `${m.roleLabel} 전자서명 by ${m.signerName}`, null, JSON.stringify(manifestation));
-  STATE.signModal = null;
-  render();
+  const m = STATE.signModal; if(!m || m.busy) return;
+  if(!m.password || !m.password.trim()){ m.error = '비밀번호를 입력해야 합니다.'; renderSignModal(); return; }
+  const t = brSignTarget(m); if(!t){ closeSignModal(); return; }
+  const blocked = brSignBlocked(t, m.kind); if(blocked){ m.error = blocked; renderSignModal(); return; }
+  const self = brSignCheck(t.b, t.section, t.e, pcsActor(), pcsRole()).self, meaning = m.roleLabel + ' 전자서명'; let sig;
+  m.busy = true; m.error = ''; renderSignModal();
+  try { sig = await pcsVerifyPassword(m.password, { recordType:'BatchRecord', recordId:m.batchId, targetId:m.targetId, meaning, requiredLevel: t.e.signRole === 'qa_approved' ? 'QA' : m.permLevel }); }
+  catch(e){ m.busy = false; m.password = ''; m.error = e.message; renderSignModal(); return; }
+  if(STATE.signModal !== m) return;   // 기다리는 동안 창을 닫았다
+  brPutSign(t, m, sig, self); STATE.signModal = null; render();
+}
+function brPutSign(t, m, sig, self){
+  const { b, section, e } = t, info = { by: sig.signerName || pcsActor(), role:pcsRole(), at:pcsNow(sig.signedAt || sig.at), ...(self ? { self:true } : {}), ...(sig.id ? { signatureId:sig.id, hash:sig.hash } : {}) };
+  if(m.kind === 'step'){ b.esignDone[e.id] = true; if(!b.signInfo) b.signInfo = {}; b.signInfo[e.id] = info; } else b.finalApproval[e.id] = Object.assign({ signed:true }, info);
+  logAudit('E-Signature', 'Sign', `${b.code} · ${section ? `${section.nodeName} · ${section.title}` : '최종 승인'} · ${signRoleLabel(e.signRole)} · ${info.by} (${info.role})${self ? ' · ' + PCS_SELF_NOTE : ''}`, null, JSON.stringify({ meaning: signRoleLabel(e.signRole) + ' 전자서명', method:'Electronic Signature (21 CFR Part 11)', ...info }));
+  if(m.kind === 'final' && BR_FINAL.every(f=>b.finalApproval[f.key].signed)) store.setBatchRecordStatus(b.id, 'Approved');
+  validateData(DATA);
+}
+function renderSignModal(){
+  const root = document.getElementById('signModalRoot'); if(!root) return; const m = STATE.signModal; if(!m){ root.innerHTML = ''; return; }
+  const warn = pcsSignWarn();
+  root.innerHTML = `
+    <div class="modal-overlay" data-on-click="if_16ea98">
+      <div class="modal-card" style="max-width:420px;">
+        <div class="modal-header" style="background:var(--teal-50); color:var(--teal-600);">${icon('lock')} 전자서명 — ${escapeXml(m.roleLabel)}</div>
+        <div class="modal-body">
+          <p style="font-size:11.5px; color:var(--ink-500); margin:0 0 14px;">본인 비밀번호를 다시 입력하면 아래 이름으로 서명됩니다. 서명한 뒤 값을 고치려면 정정 사유를 적고 다시 서명해야 합니다.</p>
+          <div class="pfd-detail-field"><div class="pfd-detail-label">서명 의미</div><div style="font-size:13px; font-weight:700; color:var(--burgundy-900); padding:4px 0;">${escapeXml(m.roleLabel)}</div></div>
+          <div class="pfd-detail-field"><div class="pfd-detail-label">서명자</div><div style="font-size:13px; font-weight:600; color:var(--ink-700); padding:4px 0;" data-sign-signer>${escapeXml(m.signerName||'')} (${escapeXml(pcsRole())})${pcsServerMode() ? ' <span style="font-size:11px; font-weight:500; color:var(--ink-500);">(로그인 계정)</span>' : ''}</div></div>
+          <div class="pfd-detail-field">
+            <label class="pfd-detail-label" for="signModalPwInput">비밀번호</label>
+            <input id="signModalPwInput" class="pfd-detail-input" type="password" placeholder="비밀번호 입력" value="${escapeXmlAttr(m.password||'')}" data-on-input="setSignModalPassword_f344be" data-on-keydown="if_6b5799" autofocus>
+            ${m.error ? `<div style="font-size:11.5px; color:var(--red-600); margin-top:6px;">${escapeXml(m.error)}</div>` : ''}
+            ${warn ? `<div style="font-size:11px; color:var(--ink-500); margin-top:6px;" data-sign-warn>${escapeXml(warn)}</div>` : ''}
+          </div>
+        </div>
+        <div class="modal-footer" style="justify-content:flex-end;">
+          <button class="btn" data-on-click="closeSignModal">취소</button>
+          <button class="btn btn-primary" data-on-click="submitSignModal" ${m.busy ? 'disabled' : ''}>${icon('sig')}<span style="margin-left:4px;">${m.busy ? '확인 중…' : '서명'}</span></button>
+        </div>
+      </div>
+    </div>`;
+  document.getElementById('signModalPwInput')?.focus();
+}
+function brSignCard(b, section, e){
+  const info = section ? brSignInfo(b, e.id) : brFinalInfo(b, e.id), label = signRoleLabel(e.signRole), lv = e.signRole === 'qa_approved' ? 'QA' : e.permLevel; let pad;
+  if(info) pad = `<div class="sig-pad signed">${icon('check')}<span>${escapeXml(info.by)}${info.role ? ` (${escapeXml(info.role)})` : ''}${info.at ? ` · ${escapeXml(info.at)}` : ''}${info.self ? ' · 셀프' : ''}</span></div>`;
+  else { const c = brSignCheck(b, section, e, pcsActor(), pcsRole()), why = brSignBlocked({ b, section, e }, section ? 'step' : 'final');
+    pad = why ? `<div class="sig-pad disabled" title="${escapeXmlAttr(why)}">${icon('lock')}<span ${c.kind ? `data-sign-blocked="${c.kind}"` : ''}>${escapeXml(why)}</span></div>`
+      : `<div class="sig-pad" role="button" tabindex="0" ${pcsOn('click', 'openSignModal', [section ? 'step' : 'final', b.id, e.id, label, lv])}>${icon('sig')}<span>${escapeXml(pcsActor())} 이름으로 서명</span></div>`; }
+  return `<div class="sig-card"><div class="sig-role">${escapeXml(label)} · 요구: ${escapeXml(lv)}</div>${pad}</div>`;
+}
+
+function setBatchField(id, value){ const b=getActiveBatch(); if(b) brSetValue(b.id, id, value); render(); }
+function setBatchSamplingDone(spId, checked){ const b=getActiveBatch(); if(b && !brSetValue(b.id, 'samp_'+spId, !!checked)) render(); }
+const BR_REASONS = ['잘못 적음(오기)', '단위 착오', '늦게 적음(지연 기록)', '재측정', '기타'];
+async function brCorrectUi(batchId, key){
+  const b = DATA.batchRecords.find(x=>x.id === batchId); if(!b) return; const s = b.sections.find(q=>brSectionKeys(q).includes(key)), p = s && (s.parameters || []).find(x=>x.id === key), old = b.values[key], chk = !p || p.actualType === 'CHECKBOX', opts = chk ? [{ value:'1', label:'확인함' }, { value:'', label:'확인하지 않음' }] : p.actualType === 'DROPBOX' ? (p.options || 'A,B,C,D').split(',').map(o=>({ value:o, label:o })) : null;
+  const r = await uiForm({ title:'기록 정정', okLabel:'정정', message:`${brValueLabel(b, key)}\n지금 값: ${chk ? (old ? '확인함' : '확인하지 않음') : (old === undefined || old === '' ? '(없음)' : old)}\n\n정정하면 이 단계의 서명을 다시 받아야 합니다.`, fields:[{ key:'v', label:'바른 값', type: opts ? 'select' : 'text', options:opts || undefined, value: chk ? (old ? '1' : '') : old || '', required:!opts }, { key:'why', label:'사유', type:'select', options:BR_REASONS, value:BR_REASONS[0] }, { key:'note', label:'설명', value:'', placeholder:'예: 계측기 화면 재확인 21.6' }] });
+  if(!r) return; if(r.why === '기타' && !(r.note || '').trim()){ uiToast('기타 사유는 설명을 적어 주세요.', { kind:'warn' }); return brCorrectUi(batchId, key); }
+  brCorrectValue(batchId, key, chk ? r.v === '1' : r.v.trim(), r.why + ((r.note || '').trim() ? ` — ${r.note.trim()}` : '')); render();
+}
+function renderField(p, batch, section){
+  const val = batch.values[p.id], signed = section && brSectionSigned(batch, section), can = brCanEditValues(batch) && !signed && pcsMay('br.record').ok, dis = can ? '' : 'disabled';
+  const last = (batch.corrections || []).filter(c=>c.key === p.id).slice(-1)[0], fix = (signed && brCanEditValues(batch) ? `<button class="btn btn-sm" data-br-correct ${pcsOn('click','brCorrectUi',[batch.id, p.id])}>정정</button>` : '') + (last ? `<span class="br-fixed" data-br-fixed>정정됨: ${escapeXml(last.from === true ? '확인함' : last.from === false || last.from === '' ? '(없음)' : String(last.from))} → 지금 값 · ${escapeXml(last.reason)} · ${escapeXml(last.by)} ${escapeXml(last.at)}</span>` : ''), tail = fix ? `<div class="br-fix">${fix}</div>` : '';
+  if(p.actualType === 'CHECKBOX') return `<div class="field-row" style="margin-bottom:12px; flex-wrap:wrap;"><div class="checkbox-row ${dis ? 'is-disabled' : ''}" ${dis ? 'aria-disabled="true"' : `data-on-click="setBatchField_923672" data-a-click="${pcsArgs([String(p.id), !!val])}"`}><div class="checkbox-box ${val?'checked':''}">${val?icon('check'):''}</div><span style="font-size:13px; color:var(--ink-700);">${escapeXml(p.label)}</span></div>${tail}</div>`;
+  const lab = `<label style="font-size:12.5px; color:var(--ink-500); display:block; margin-bottom:6px;">${escapeXml(p.label)}</label>`;
+  if(p.actualType === 'DROPBOX') return `<div style="margin-bottom:14px;">${lab}<select class="field-input" ${dis} aria-label="${escapeXmlAttr(p.label)}" data-on-change="setBatchField_c7e04d" data-a-change="${pcsArgs([String(p.id)])}"><option value="">선택...</option>${(p.options||'A,B,C,D').split(',').map(o=>`<option ${val===o?'selected':''}>${escapeXml(o)}</option>`).join('')}</select>${tail}</div>`;
+  return `<div style="margin-bottom:14px;">${lab}<input class="field-input mono" type="${p.actualType==='TIME'?'time':'text'}" value="${escapeXmlAttr(val||'')}" ${dis} aria-label="${escapeXmlAttr(p.label)}" data-on-change="setBatchField_c7e04d" data-a-change="${pcsArgs([String(p.id)])}" />${tail}</div>`;   // v104: 입력을 마칠 때(change) 한 번 기록 — 글자마다 기록하지 않는다
+}
+function brSamplingHtml(batch, section, idx){
+  const supp = (batch.supplementalSamples||[]).filter(ss=>ss.nodeName===section.nodeName && ss.stepTitle===section.title), isDraft = batch.status==='Draft', signed = brSectionSigned(batch, section), can = brCanEditValues(batch) && !signed;
+  const tag = no=>` <span class="badge badge-amber" style="font-size:10px;"><span class="badge-dot"></span>추가${no ? ' ' + escapeXml(no) : ''}</span>`;
+  return `<div class="field-group"><div class="field-label">${icon('target')}Sampling Point — 채취 확인</div>
+      ${section.sampling.length || supp.length ? `<table class="wi-sampling-table"><thead><tr><th></th><th>Sample Type</th><th>Qty</th><th>Description</th><th></th></tr></thead><tbody>
+        ${section.sampling.map(sp=>`<tr><td><input type="checkbox" class="br-chk" ${batch.values['samp_'+sp.id]?'checked':''} data-on-change="setBatchSamplingDone_965b22" data-a-change="${pcsArgs([String(sp.id)])}" ${can?'':'disabled'} aria-label="${escapeXmlAttr(sp.sampleType)} 채취"></td><td>${escapeXml(sp.sampleType)}${sp.supplemental?tag(sp.ssrNo):''}</td><td>${escapeXml(String(sp.qty))}</td><td>${escapeXml(sp.desc)}</td><td>${signed && brCanEditValues(batch) ? `<button class="btn btn-sm" ${pcsOn('click','brCorrectUi',[batch.id, 'samp_' + sp.id])}>정정</button>` : ''}</td></tr>`).join('')}
+        ${supp.map(ss=>`<tr style="background:#FFF9E6;"><td>${icon('target')}</td><td>${escapeXml(ss.sampleType)}${tag((DATA.supplementalSampleRequests.find(r=>r.id === ss.sourceId) || {}).no)}</td><td>${escapeXml(String(ss.qty||'-'))}</td><td>${escapeXml(spTestText(ss.test)||'-')}</td><td>${isDraft?`<button class="btn btn-sm" aria-label="빼기" data-on-click="removeSupplementalSample" data-a-click="${pcsArgs([String(batch.id), String(ss.id)])}">${icon('close')}</button>`:''}</td></tr>`).join('')}
+      </tbody></table>` : `<p style="font-size:12px; color:var(--ink-400);">등록된 Sampling Point가 없습니다.</p>`}
+      ${isDraft || batch.status === 'Open' ? `<button class="btn btn-sm" style="margin-top:8px;" data-br-supp data-on-click="addSupplementalSample" data-a-click="${pcsArgs([String(batch.id), idx])}">${icon('plus')}<span style="margin-left:4px;">추가 샘플 요청</span></button>` : ''}
+    </div>`;
+}
+function brMissingHtml(b){
+  if(STATE.brMissOpen !== b.id || b.status !== 'Open') return ''; const M = brMissing(b); if(!M.length) return ''; const by = {}; M.forEach(m=>{ (by[m.sec] = by[m.sec] || []).push(m); });
+  return `<div class="br-missing" data-br-missing><b>검토를 요청하기 전에 채울 것 ${M.length}가지</b>${Object.entries(by).map(([i, L])=>`<button class="br-miss-row" data-on-click="goTo_b39199" data-a-click="${pcsArgs([+i, String(b.code)])}"><span>${+i + 1}. ${escapeXml(b.sections[i].nodeName)} · ${escapeXml(b.sections[i].title)}</span><small>${escapeXml(L.map(m=>m.label).join(', '))}</small></button>`).join('')}</div>`;
+}
+const BR_STATE_HINT = { Draft:'시작하면 값을 적을 수 있습니다.', Open:'기록 중', 'Under Review':'최종 서명을 기다립니다. 마지막 단계 아래에서 서명합니다.', Approved:'승인된 기록입니다.', Closed:'종료된 배치입니다.', Deviation:'일탈 처리 중' };
+function renderBatchSection(){
+  const ctx = getActiveTab().ctx, batch = getActiveBatch();
+  if(!batch) return `<p style="color:var(--ink-500);">Batch Record를 찾을 수 없습니다.</p>`;
+  const sections = batch.sections, idx = Math.max(0, Math.min(ctx.sectionIdx||0, sections.length-1)), section = sections[idx], done = i=>isSectionComplete(sections[i], batch.values, batch.esignDone);
+  if(!batch.finalApproval) batch.finalApproval = { reviewer:{ signed:false }, approver:{ signed:false }, qaApproval:{ signed:false } };
+  const btn = (label, fn, args, act, primary, ic)=>{ const m = act ? pcsMay(act) : { ok:true }; return `<button class="btn ${primary && m.ok ? 'btn-primary' : ''}" ${m.ok ? pcsOn('click', fn, args) : `disabled title="${escapeXmlAttr(m.reason)}"`}>${ic ? icon(ic) : ''}<span style="margin-left:4px;">${label}</span></button>`; };
+  const acts = [btn('BR Report', 'openBrReport', [batch.id], null, ['Approved','Closed'].includes(batch.status), 'fileText'),
+    batch.status === 'Draft' ? btn('Start Batch Record', 'startBatchRecord', [batch.id], 'br.record', true, 'check') : '',
+    batch.status === 'Under Review' ? btn('작업으로 돌려보내기', 'setBatchStatus', [batch.id, 'Open'], 'br.return', false) : '',
+    batch.status === 'Deviation' ? btn('다시 기록하기', 'setBatchStatus', [batch.id, 'Open'], 'br.return', true) : '',
+    batch.status === 'Approved' ? btn('배치 종료', 'setBatchStatus', [batch.id, 'Closed'], 'br.close', false) : ''].join('');
+  const training = section.training.length ? `<div class="field-group"><div class="field-label">${icon('graduation')}Training — 필요한 SOP</div>
+      <table class="wi-training-table"><thead><tr><th>SOP Code</th><th>SOP Name</th><th>Role</th></tr></thead><tbody>${section.training.map(t=>`<tr><td class="cell-mono">${escapeXml(t.sopCode)}</td><td>${escapeXml(t.sopName)}</td><td>${escapeXml(t.role)}</td></tr>`).join('')}</tbody></table>
+      <p class="pfd-insp-hint">사람별 이수 여부는 이 툴에 없습니다. 교육 시스템에서 확인하세요.</p></div>` : '';
+  const esign = section.esign.length ? `<div class="field-group"><div class="field-label">${icon('userCheck')}E-Signature — 이 단계</div><div class="sig-grid">${section.esign.map(e=>brSignCard(batch, section, e)).join('')}</div></div>` : '';
+  const final = `<div class="field-group" style="margin-top:24px; padding-top:20px; border-top:2px solid var(--line);"><div class="field-label">${icon('userCheck')}Batch Record 최종 승인</div><p style="font-size:11.5px; color:var(--ink-500); margin:-6px 0 10px;">Reviewed By → Approved By → QA Approved 순서로 서명하면 자동으로 Approved가 됩니다.</p><div class="sig-grid">${BR_FINAL.map(f=>brSignCard(batch, null, { id:f.key, signRole:f.signRole, permLevel:f.perm })).join('')}</div></div>`;
+  return `
+    <div class="view-head">
+      <div><span class="view-eyebrow">${escapeXml(batch.code)} · MBR ${escapeXml(batch.mbrVersionLabel)}</span><h1 class="view-title">${escapeXml(section.nodeName)} · ${escapeXml(section.title)}</h1>
+        <p class="view-sub"><span class="badge ${brStatusBadge(batch.status)}" data-br-status><span class="badge-dot"></span>${batch.status}</span> ${BR_STATE_HINT[batch.status] || ''}</p></div>
+      <div class="view-actions">${acts}</div>
+    </div>
+    ${brMissingHtml(batch)}
+    <div class="mbr-shell">
+      <div class="mbr-nav">${sections.map((s,i)=>`<div class="mbr-nav-item ${i===idx?'active':''} ${done(i)?'done':''}" data-on-click="goTo_b39199" data-a-click="${pcsArgs([i, String(batch.code)])}"><span class="mbr-nav-num">${done(i) && i!==idx ? icon('check') : i+1}</span><span>${escapeXml(s.nodeName)} · ${escapeXml(s.title)}</span></div>`).join('')}</div>
+      <div class="mbr-content">
+        <div class="instr-box">${icon('fileText')}<div><strong>${escapeXml(section.tag)} Instruction</strong><br/>${escapeXml(section.instruction)}</div></div>
+        <div class="field-group"><div class="field-label">${icon('sliders')}Parameter — Actual 입력</div>${section.parameters.map(p=>renderField(p, batch, section)).join('') || '<div style="color:var(--ink-400); font-size:12.5px;">이 단계에는 입력할 Parameter가 없습니다.</div>'}</div>
+        ${brSamplingHtml(batch, section, idx)}${training}${esign}${idx === sections.length-1 ? final : ''}
+        <div class="mbr-footer-actions">
+          <button class="btn" ${idx>0?pcsOn('click','goTo',['batchSection',{sectionIdx:idx-1},{replace:true,tag:batch.code}]):pcsOn('click','goTo',['mbr',{},{replace:true,tag:'MBR'}])}>← 이전</button>
+          <div class="progress-track"><div class="progress-fill" style="width:${sections.filter((_, i)=>done(i)).length/sections.length*100}%"></div></div>
+          ${idx === sections.length-1 ? (batch.status === 'Open' ? `<button class="btn btn-primary" data-on-click="completeBatch" data-a-click="${pcsArgs([String(batch.id)])}">${icon('check')}<span style="margin-left:4px;">Batch Record 완료</span></button>` : '') : `<button class="btn btn-primary" data-on-click="goTo_b39199" data-a-click="${pcsArgs([idx+1, String(batch.code)])}">다음</button>`}
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderBrReport(){
+  const batch = DATA.batchRecords.find(b=>b.id===getActiveTab().ctx.brReportBatchId); if(!batch) return `<p>Batch Record를 찾을 수 없습니다.</p>`;
+  const pm = DATA.processMaps.find(m=>m.id===batch.pmId), product = pm ? DATA.products.find(p=>p.id===pm.productId) : null, official = ['Approved', 'Closed'].includes(batch.status), T = (h, rows, cls)=>rows ? `<table class="pcs-report-table ${cls || ''}"><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>` : '';
+  const signTd = i=>i ? `<td>${escapeXml(i.by)}${i.role ? ` (${escapeXml(i.role)})` : ''}${i.self ? ' · 셀프 서명' : ''}</td><td class="cell-mono">${escapeXml(i.at || '-')}</td>` : '<td>미서명</td><td>-</td>', show = v=>v === true ? '✓ 확인' : v === false || v === undefined || v === '' || v === null ? '—' : escapeXml(String(v));
+  const secs = batch.sections.map((s,i)=>{
+    const fixed = k=>(batch.corrections || []).some(c=>c.key === k) ? ' †' : '';
+    return `<div class="pcs-uo-card"><div class="pcs-uo-title">${i+1}. ${escapeXml(s.nodeName)} · ${escapeXml(s.title)}</div>
+        <div class="instr-box" style="margin:10px 0;">${icon('fileText')}<div>${escapeXml(s.instruction||'-')}</div></div>
+        ${s.parameters.length ? `<div class="pcs-uo-label">기록</div>${T(['항목','기록 값'], s.parameters.map(p=>`<tr><td>${escapeXml(p.label)}</td><td class="cell-mono">${show(batch.values[p.id])}${fixed(p.id)}</td></tr>`).join(''))}` : ''}
+        ${s.sampling.length ? `<div class="pcs-uo-label" style="margin-top:12px;">Sampling</div>${T(['채취','Sample Type','Qty','Description'], s.sampling.map(p=>`<tr><td>${batch.values['samp_'+p.id]?'✓':'—'}</td><td>${escapeXml(p.sampleType)}${p.supplemental ? ` (추가 ${escapeXml(p.ssrNo || '')})` : ''}</td><td>${escapeXml(String(p.qty))}</td><td>${escapeXml(p.desc)}</td></tr>`).join(''))}` : ''}
+        ${s.esign.length ? `<div class="pcs-uo-label" style="margin-top:12px;">서명</div>${T(['의미','서명자','시각'], s.esign.map(e=>`<tr><td>${escapeXml(signRoleLabel(e.signRole))}</td>${signTd(brSignInfo(batch, e.id))}</tr>`).join(''))}` : ''}</div>`; }).join('');
+  const cors = (batch.corrections || []).map(c=>`<tr><td>${escapeXml(c.label)}</td><td class="cell-mono">${show(c.from)}</td><td class="cell-mono">${show(c.to)}</td><td>${escapeXml(c.reason)}</td><td>${escapeXml(c.by)}</td><td class="cell-mono">${escapeXml(c.at)}</td></tr>`).join('');
+  const meta = (k, v)=>`<div class="pm-meta-cell"><div class="pm-meta-label">${k}</div><div class="pm-meta-val">${v}</div></div>`; let n = 1; const H = t=>`<h3 class="pcs-report-h3">${n++}. ${t}</h3>`;
+  return `
+    <div class="view-head no-print"><div><span class="view-eyebrow">Batch Record Report</span><h1 class="view-title">${escapeXml(batch.code)} · Batch Record Report</h1><p class="view-sub">${official ? '승인된 Batch Record의 전체 기록입니다.' : '승인 전 기록입니다. 교대 인계나 검토용으로만 쓰세요.'}</p></div>
+      <div class="view-actions"><button class="btn" data-on-click="downloadBrReport" data-a-click="${pcsArgs([String(batch.id)])}">${icon('download')}<span style="margin-left:4px;">HTML 다운로드</span></button><button class="btn btn-primary" data-on-click="print_b7805e">${icon('fileText')}<span style="margin-left:4px;">인쇄 / PDF로 저장</span></button></div></div>
+    <div class="pcs-report-paper" id="brReportPaper">
+      ${official ? '' : `<div class="br-unofficial" data-br-unofficial>${escapeXml(batch.status)} — 승인본 아님</div>`}
+      <div class="pcs-report-header"><div><div class="pcs-report-eyebrow">BATCH RECORD REPORT</div><h2>${escapeXml(batch.code)}</h2><div class="pcs-report-sub">${pm?escapeXml(pm.code+' · '+pm.name):''} ${product?'· '+escapeXml(product.code):''}</div></div><div class="pcs-report-badge"><span class="badge ${brStatusBadge(batch.status)}"><span class="badge-dot"></span>${batch.status}</span></div></div>
+      <div class="pm-meta-grid" style="margin:18px 0 24px;">${meta('Batch Code', escapeXml(batch.code))}${meta('MBR Version', escapeXml(batch.mbrVersionLabel))}${meta('Status', batch.status)}${meta('Created', escapeXml(`${batch.createdAt}${batch.createdBy ? ' · ' + batch.createdBy : ''}`))}</div>
+      ${H(`SECTION DETAILS (${batch.sections.length} Steps)`)}${secs}
+      ${cors ? `${H('CORRECTIONS († 표시한 값)')}${T(['항목','이전 값','바른 값','사유','정정한 사람','시각'], cors)}` : ''}
+      ${H('FINAL APPROVAL')}${T(['의미','서명자','시각'], BR_FINAL.map(f=>`<tr><td>${escapeXml(f.label)}</td>${signTd(brFinalInfo(batch, f.key))}</tr>`).join(''))}
+      <div class="pcs-report-footer">본 보고서는 PCS Platform에서 ${pcsNowTz()}에 자동 생성되었습니다. · ${escapeXml(batch.code)}</div>
+    </div>`;
+}
+
+function brMigrateSigns(data){
+  (data.batchRecords || []).forEach(b=>{
+    const cnt = {}; (b.sections || []).forEach(s=>(s.esign || []).forEach(e=>{ cnt[e.id] = (cnt[e.id] || 0) + 1; })); const name = id=>(data.peopleMaster || []).find(p=>p.id === id);
+    if(!b.signInfo) b.signInfo = {}; if(!b.corrections) b.corrections = [];
+    (b.sections || []).forEach(s=>{ s.esign = (s.esign || []).map(e=>{ const n = Object.assign({}, e, { id: cnt[e.id] > 1 ? `${s.key}::${e.id}` : e.id }); if((b.esignDone || {})[e.id]){ const p = name((b.signers || {})[e.id]); b.signInfo[n.id] = b.signInfo[n.id] || { by: p ? p.name : '-', role: p ? p.permLevel : '', at: (b.esignSignedAt || {})[e.id] || '' }; b.esignDone[n.id] = true; } return n; }); });
+    Object.keys(cnt).filter(id=>cnt[id] > 1).forEach(id=>{ if(b.esignDone) delete b.esignDone[id]; });
+  });
+  return data;
+}
+function pcsMigrateLocalTimes(data){
+  const U = new Set((data.auditTrail || []).map(a=>String(a.timestamp || '').slice(0, 16).replace('T', ' ')).filter(Boolean)); if(!U.size) return data;
+  const fix = v=>typeof v === 'string' && /^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(v) && U.has(v) ? pcsNow(v.replace(' ', 'T') + ':00Z') : v, walk = o=>{ if(Array.isArray(o)) o.forEach(walk); else if(o && typeof o === 'object') Object.keys(o).forEach(k=>{ if(o[k] && typeof o[k] === 'object') walk(o[k]); else if(/^(at|createdAt|startedAt|closedAt|requestedAt|approvedAt|issuedAt|updatedAt)$/.test(k)) o[k] = fix(o[k]); }); };
+  ['processMaps', 'nodes', 'batchRecords', 'mbrVersions', 'uoSnapshots', 'approvalPackages', 'supplementalSampleRequests'].forEach(k=>walk(data[k]));
+  (data.batchRecords || []).forEach(b=>Object.values(b.signInfo || {}).forEach(i=>{ i.at = fix(i.at); }));
+  return data;
 }
 
 const PFD_SHAPE_CATEGORIES = [
@@ -20590,7 +20560,7 @@ function pfdCreateComponent(nodeId, name, category){
     id: genId('cmp'),
     name: name || `컴포넌트 ${ensurePfdComponents().length+1}`,
     category: category || 'general',
-    createdAt: new Date().toISOString().slice(0,16).replace("T"," "),
+    createdAt: pcsNow(),
     ...snap,
   };
   ensurePfdComponents().push(comp);
@@ -24943,8 +24913,8 @@ function wiStatusOf(nodeId){
   const s = uoStatusOf(nodeId);
   return s === 'Approved' ? 'released' : (s === 'Draft' ? 'draft' : 'review');
 }
-function uoNow(){ return new Date().toISOString().slice(0,16).replace('T',' '); }
-function uoActor(){ return (STATE.auth && STATE.auth.id) || CURRENT_USER_NAME; }
+function uoNow(){ return pcsNow(); }
+function uoActor(){ return pcsActor(); }
 
 function uoStable(v){
   if(v === null || v === undefined || v === '' || v === false) return undefined;
@@ -25167,6 +25137,7 @@ function uoSetStatus(nodeId, next, note){
   pfdBoardUndoStack = []; pfdBoardRedoStack = [];   // 잠긴 내용을 실행 취소로 되돌릴 수 없게 한다
   return true;
 }
+const UO_STEP_ACT = nodeId=>({ 'Draft':'uo.submit', 'In Review':'uo.review', 'Reviewed':'uo.approve', 'QA Review':'uo.qa' })[uoStatusOf(nodeId)] || null;
 function uoNeedsQa(node){
   const pm = DATA.processMaps.find(m=>m.id===node.pmId);
   return !!(pm && pm.status === 'Approved' && pm.baseline);
@@ -25177,6 +25148,7 @@ function advanceUo(nodeId){
   // v108: 결재 묶음에 든 UO는 묶음 화면에서 진행한다
   const pkg = typeof apOpenPackageOf === 'function' && apOpenPackageOf(DATA, nodeId, uoStatusOf);
   if(pkg){ uoLockNotice(`"${n.name}"은(는) 결재 묶음 ${pkg.no}에서 진행 중입니다. 묶음 화면에서 진행하세요.`); return; }
+  const act = UO_STEP_ACT(nodeId); if(act && !pcsMayOrTell(act, uoPriorOf(nodeId))) return;
   const r = uoAdvanceCore(nodeId);   // 21b_approval_package.js — 단일 승인과 결재 묶음이 같은 규칙을 쓴다
   if(!r.ok && r.reason === 'changed'){
     uiAlert('검토 요청 이후 내용이 바뀌었습니다.\n반려해 Draft로 되돌린 뒤 다시 검토를 요청하세요.', { title:'승인을 진행할 수 없습니다' });
@@ -25194,14 +25166,16 @@ async function returnUo(nodeId){
   if(!n) return;
   const cur = uoStatusOf(nodeId);
   if(cur === 'Draft' || cur === 'Approved') return;
-  if(!(await uiConfirm(`"${n.name}"을(를) 반려해 Draft로 되돌릴까요?`, { title:'반려', okLabel:'반려' }))) return;
-  if(!uoSetStatus(nodeId, 'Draft', '반려')) return;
+  if(!pcsMayOrTell('uo.return')) return;
+  const why = await uiPrompt('', '', { title:`"${n.name}" 반려`, label:'반려 사유', okLabel:'반려', placeholder:'예: 압력 상한 근거 필요' }); if(!why || !why.trim()) return;
+  if(!uoSetStatus(nodeId, 'Draft', '반려 · ' + why.trim())) return;
   n.uoSubmittedHash = null;
   render();
 }
 async function reviseUo(nodeId){
   const n = uoNode(nodeId);
   if(!n || uoStatusOf(nodeId) !== 'Approved') return;
+  if(!pcsMayOrTell('uo.revise')) return;
   const pm = DATA.processMaps.find(m=>m.id===n.pmId);
   if(pm && (pm.status === 'In Review' || pm.status === 'Pending Approval')){
     uiAlert('Process Map이 승인 회람 중입니다.\nProcess Map을 이전 단계로 되돌려 Draft로 만든 뒤 Unit Operation 재작업을 시작하세요.', { title:'재작업을 시작할 수 없습니다' });
@@ -25214,8 +25188,8 @@ async function reviseUo(nodeId){
   const effective = pm && pm.status === 'Approved'
     ? `새 버전이 승인될 때까지 보고서와 MBR은 현재 승인본(v${n.uoVersion})을 따릅니다. 승인에는 QA 확인이 필요합니다.`
     : `현재 승인본은 v${n.uoVersion}입니다.`;
-  if(!(await uiConfirm(`${effective}${sharedNote}`, { title:`"${n.name}" 재작업을 시작할까요?`, okLabel:'재작업 시작' }))) return;
-  if(!uoSetStatus(nodeId, 'Draft', '재작업 시작')) return;
+  const why = await uiPrompt(`${effective}${sharedNote}`, '', { title:`"${n.name}" 재작업을 시작할까요?`, label:'개정 사유', okLabel:'재작업 시작', placeholder:'예: 여과 압력 상한 1.5 → 1.2 bar' }); if(!why || !why.trim()) return;
+  if(!uoSetStatus(nodeId, 'Draft', '재작업 시작 · ' + why.trim())) return;
   render();
 }
 
@@ -25230,6 +25204,7 @@ function uoLockNotice(msg){
 }
 function uoGuard(nodeId){
   const n = nodeId && uoNode(nodeId);
+  if(n && !pcsMay('content.edit').ok){ uoLockNotice(pcsMay('content.edit').reason); return false; }   // v148: Operator는 공정 내용을 고치지 않는다
   if(!n || uoEditable(nodeId)) return true;
   const st = uoStatusOf(nodeId);
   uoLockNotice(`"${n.name}"은(는) ${st} 상태라 고칠 수 없습니다. ${st === 'Approved' ? '재작업을 시작한 뒤' : '반려해 Draft로 되돌린 뒤'} 수정하세요.`);
@@ -25237,11 +25212,12 @@ function uoGuard(nodeId){
 }
 function pmStructureGuard(pmId){
   const pm = pmId && DATA.processMaps.find(m=>m.id===pmId);
+  if(pm && !pcsMay('content.edit').ok){ uoLockNotice(pcsMay('content.edit').reason); return false; }
   if(!pm || pm.status === 'Draft') return true;
   uoLockNotice(`Process Map이 ${pm.status} 상태라 구조(Unit Operation 구성·계층·흐름·Scope)를 바꿀 수 없습니다. ${pm.status === 'Approved' ? 'Process Map 재작업을 시작한 뒤' : 'Draft로 되돌린 뒤'} 수정하세요.`);
   return false;
 }
-function pmStructureEditable(pmId){ const pm = DATA.processMaps.find(m=>m.id===pmId); return !pm || pm.status === 'Draft'; }
+function pmStructureEditable(pmId){ const pm = DATA.processMaps.find(m=>m.id===pmId); return !pm || pm.status === 'Draft' && pcsMay('content.edit').ok; }
 function pfdBoardSelectOnly(nodeId, target){
   const shapeG = target.closest('.pfd-shape-g'), tableG = target.closest('[data-table-id]'), edgeEl = target.closest('[data-edge-id]');
   pfdSelectedShapeId = null; pfdSelectedEdgeId = null; pfdSelectedEdgeNodeId = null;
@@ -25463,28 +25439,31 @@ function renderUoApprovalCard(node){
   const st = uoStatusOf(node.id), ver = uoVersionOf(node.id);
   const snap = getUoSnapshot(node.id);
   const needsQa = uoNeedsQa(node);
-  const btn = (label, fn, primary)=>`<button class="btn btn-sm ${primary?'btn-primary':''}" ${pcsOn('click', fn, [node.id])}>${label}</button>`;
+  const prior = uoPriorOf(node.id);
+  let denied = '';
+  const btn = (label, fn, primary, act)=>{ const m = act ? pcsMay(act, prior) : { ok:true }; if(!m.ok && primary) denied = m.reason; return `<button class="btn btn-sm ${primary && m.ok ? 'btn-primary' : ''}" ${m.ok ? pcsOn('click', fn, [node.id]) : `disabled title="${escapeXmlAttr(m.reason)}"`}>${label}</button>`; };
   let actions = '', hint = '';
   const pkg = apOpenPackageOf(DATA, node.id, uoStatusOf);   // v108 결재 묶음
   if(pkg){
     actions = `<button class="btn btn-sm btn-primary" data-on-click="apOpenModal" data-a-click="${pcsArgs([String(pkg.id)])}">결재 묶음 ${escapeXml(pkg.no)} 열기</button>`;
     hint = `결재 묶음 ${escapeXml(pkg.no)}에서 진행 중입니다. 검토·승인·반려는 묶음 화면에서 합니다.`;
   } else if(st === 'Draft'){
-    actions = btn('검토 요청', 'advanceUo', true);
+    actions = btn('검토 요청', 'uoAdvanceUi', true, 'uo.submit');
     hint = '검토를 요청하면 PFD, 리스트, Work Instruction이 잠깁니다.';
   } else if(st === 'In Review'){
-    actions = btn('반려', 'returnUo') + btn('Reviewed', 'advanceUo', true);
+    actions = btn('반려', 'returnUo', false, 'uo.return') + btn('Reviewed', 'uoAdvanceUi', true, 'uo.review');
     hint = '검토자가 내용을 확인한 뒤 Reviewed로 넘깁니다.';
   } else if(st === 'Reviewed'){
-    actions = btn('반려', 'returnUo') + btn('Approved', 'advanceUo', true);
+    actions = btn('반려', 'returnUo', false, 'uo.return') + btn('Approved', 'uoAdvanceUi', true, 'uo.approve');
     hint = needsQa ? '승인된 Process Map의 개정이므로, 승인 뒤 QA 확인을 거쳐야 확정됩니다.' : '승인하면 새 버전으로 확정됩니다.';
   } else if(st === 'QA Review'){
-    actions = btn('반려', 'returnUo') + btn('QA 확인', 'advanceUo', true);
+    actions = btn('반려', 'returnUo', false, 'uo.return') + btn('QA 확인', 'uoAdvanceUi', true, 'uo.qa');
     hint = 'QA가 확인하면 새 버전으로 확정됩니다.';
   } else {
-    actions = btn('재작업 시작', 'reviseUo');
+    actions = btn('재작업 시작', 'reviseUo', false, 'uo.revise');
     hint = '내용을 고치려면 재작업을 시작하세요. 이 Unit Operation만 다시 회람합니다.';
   }
+  const lastH = (node.uoHistory || [])[(node.uoHistory || []).length - 1], returned = st === 'Draft' && lastH && /^반려/.test(lastH.note || '') ? `<div class="uo-alert" data-uo-returned>${icon('info')}<span><b>반려됨</b> — ${escapeXml(lastH.note.replace(/^반려( · )?/, ''))} (${escapeXml(lastH.by || '-')} · ${escapeXml(lastH.at)})</span></div>` : '';
   const drift = uoMasterDrift(node.id);
   const alerts = [
     uoUnapprovedChange(node.id) ? `<div class="uo-alert">${icon('info')}<span>${st === 'Approved' ? '승인본과 내용이 다릅니다. 재작업을 시작해 다시 승인받아야 합니다.' : '검토 요청 이후 내용이 바뀌었습니다. 반려한 뒤 다시 요청하세요.'}</span></div>` : '',
@@ -25505,6 +25484,8 @@ function renderUoApprovalCard(node){
       ${alerts}
       <div class="uo-card-actions">${actions}${(DATA.uoSnapshots[node.id] || []).length ? `<button class="btn btn-sm" data-uo-compare data-on-click="openUoCompare" data-a-click="${pcsArgs([String(node.id)])}">버전 비교</button>` : ''}</div>
       <div class="uo-card-hint">${hint}</div>
+      ${denied && !pkg ? `<div class="uo-card-hint" data-uo-denied>${icon('lock')} ${escapeXml(denied)}</div>` : ''}
+      ${returned}
       ${history ? `<details class="uo-card-history"><summary>승인 이력 (${node.uoHistory.length})</summary><div class="pm-history-list">${history}</div></details>` : ''}
     </div>`;
 }
@@ -25615,6 +25596,8 @@ const AP_STEPS = [
 const AP_STAGE_ORDER = ['In Review', 'Reviewed', 'QA Review', 'Approved'];
 
 function apStage(pkg, statusOf){
+  // v148: 끝난 묶음은 닫힌 때의 모습으로 고정한다 — 그 뒤 UO를 개정해도 이 기록은 바뀌지 않고 UO도 묶이지 않는다
+  if(pkg.closedAt){ const ids = pkg.nodeIds || []; return { stage: ids.length ? 'Approved' : 'Returned', active: ids.map(id => ({ id, status:'Approved' })), approved: ids.length, total: ids.length, step: null }; }
   const active = (pkg.nodeIds || []).map(id => ({ id, status: statusOf(id) }));
   const approved = active.filter(m => m.status === 'Approved').length;
   const pending = active.filter(m => m.status !== 'Approved');
@@ -25639,7 +25622,9 @@ function uoAdvanceCore(nodeId, noteSuffix){
   const n = uoNode(nodeId);
   if(!n) return { ok:false, reason:'missing' };
   const cur = uoStatusOf(nodeId);
-  const sfx = noteSuffix ? ' · ' + noteSuffix : '';
+  const act = UO_STEP_ACT(nodeId), may = act ? pcsMay(act, uoPriorOf(nodeId)) : { ok:true };
+  if(!may.ok) return { ok:false, reason:'denied', message: may.reason };
+  const sfx = (noteSuffix ? ' · ' + noteSuffix : '') + (may.self ? ' · ' + PCS_SELF_NOTE : '');
   if(cur === 'Draft'){
     if(!uoSetStatus(nodeId, 'In Review', '검토 요청' + sfx)) return { ok:false, reason:'transition' };
     n.uoSubmittedHash = uoHash(uoContentOf(nodeId));
@@ -25669,6 +25654,7 @@ function apCreate(pmId, nodeIds, title){
   if(pm.status === 'In Review' || pm.status === 'Pending Approval') return { ok:false, reason:'Process Map이 승인 회람 중이라 Unit Operation을 상신할 수 없습니다.' };
   const bad = ids.filter(id => { const n = uoNode(id); return !n || n.pmId !== pmId || uoStatusOf(id) !== 'Draft' || apOpenPackageOf(DATA, id, apStatusOf); });
   if(bad.length) return { ok:false, reason:'Draft가 아니거나 다른 결재 묶음에 든 Unit Operation이 있습니다: ' + bad.map(id => (uoNode(id) || {}).name || id).join(', ') };
+  const may = pcsMay('uo.submit'); if(!may.ok) return { ok:false, reason: may.reason };
   if(!DATA.approvalPackages) DATA.approvalPackages = [];
   const pkg = { id: genId('ap'), no: apNextNo(DATA.approvalPackages), pmId, title: String(title || '').trim() || `${pm.code} Unit Operation 일괄 승인`,
     nodeIds: ids, removed: [], createdBy: uoActor(), createdAt: uoNow(), history: [] };
@@ -25686,6 +25672,8 @@ function apAdvance(apId){
   if(!st.step) return { ok:false, reason:'진행할 단계가 없습니다.' };
   const targets = st.active.filter(m => m.status === st.step.from).map(m => m.id);
   const changed = targets.filter(id => uoUnapprovedChange(id));
+  const act = { review:'uo.review', approve:'uo.approve', qa:'uo.qa' }[st.step.key], denied = targets.map(id => pcsMay(act, uoPriorOf(id))).find(m => !m.ok);
+  if(denied) return { ok:false, reason: denied.reason };
   if(changed.length) return { ok:false, reason:'상신 이후 내용이 바뀐 Unit Operation이 있습니다. 반려한 뒤 다시 상신하세요:\n' + changed.map(id => '  · ' + uoNode(id).name).join('\n'), changed };
   const issued = [];
   const moved = [];
@@ -25700,6 +25688,7 @@ function apAdvance(apId){
 function apReturn(apId, nodeIds, reason){
   const pkg = (DATA.approvalPackages || []).find(p => p.id === apId);
   if(!pkg) return { ok:false, reason:'결재 묶음이 없습니다.' };
+  const may = pcsMay('uo.return'); if(!may.ok) return { ok:false, reason: may.reason };
   const pool = (nodeIds && nodeIds.length ? nodeIds : pkg.nodeIds).filter(id => pkg.nodeIds.includes(id) && uoStatusOf(id) !== 'Approved' && uoStatusOf(id) !== 'Draft');
   if(!pool.length) return { ok:false, reason:'반려할 Unit Operation이 없습니다.' };
   const note = String(reason || '').trim();
@@ -25796,6 +25785,7 @@ function apRenderModal(){
   const st = apStage(pkg, apStatusOf);
   const open = st.stage !== 'Approved' && st.stage !== 'Returned';
   const targets = st.step ? st.active.filter(m => m.status === st.step.from).length : 0;
+  const denyM = st.step ? st.active.filter(m => m.status === st.step.from).map(m => pcsMay({ review:'uo.review', approve:'uo.approve', qa:'uo.qa' }[st.step.key], uoPriorOf(m.id))).find(m => !m.ok) : null, deny = denyM ? denyM.reason : '';
   const rows = st.active.map(m => { const n = uoNode(m.id); const can = open && m.status !== 'Approved';
     return `<label class="ap-row" data-ap-member="${escapeXmlAttr(m.id)}">
       <input type="checkbox" ${can ? '' : 'disabled'} ${v.checked.has(m.id) ? 'checked' : ''} ${can ? pcsOn('change', 'apToggleMember', [m.id]) : ''}>
@@ -25814,14 +25804,14 @@ function apRenderModal(){
             <div class="pm-meta-cell"><div class="pm-meta-label">상신</div><div class="pm-meta-val">${escapeXml(pkg.createdBy)} · ${escapeXml(pkg.createdAt)}</div></div>
           </div>
           <div class="ap-list" style="max-height:38vh; overflow:auto;">${rows}</div>
-          ${v.error ? `<p class="pcs-import-msg error" style="white-space:pre-line;">${escapeXml(v.error)}</p>` : ''}
+          ${v.error || deny ? `<p class="pcs-import-msg error" style="white-space:pre-line;">${escapeXml(v.error || deny)}</p>` : ''}
           ${hist ? `<details class="uo-card-history" style="margin-top:10px;"><summary>묶음 이력 (${pkg.history.length})</summary><div class="pm-history-list">${hist}</div></details>` : ''}
         </div>
         <div class="modal-actions">
           ${open ? `<button class="btn" id="apReturnSelBtn" ${v.checked.size ? '' : 'disabled'} data-on-click="apReturnFromModal" data-a-click="${pcsArgs([true])}">선택 반려 (${v.checked.size})</button>
           <button class="btn" id="apReturnAllBtn" data-on-click="apReturnFromModal" data-a-click="${pcsArgs([false])}">전체 반려</button>` : ''}
           <button class="btn" data-on-click="closeGlobalModal">닫기</button>
-          ${st.step ? `<button class="btn btn-primary" id="apAdvanceBtn" data-on-click="apAdvanceFromModal">${targets}개 ${escapeXml(st.step.label)}</button>` : ''}
+          ${st.step ? `<button class="btn ${deny ? '' : 'btn-primary'}" id="apAdvanceBtn" ${deny ? `disabled title="${escapeXmlAttr(deny)}"` : 'data-on-click="apAdvanceFromModal"'}>${targets}개 ${escapeXml(st.step.label)}</button>` : ''}
         </div>
       </div>
     </div>`;
@@ -25832,7 +25822,8 @@ async function apAdvanceFromModal(){
   const pkg = DATA.approvalPackages.find(p => p.id === v.id); const st = apStage(pkg, apStatusOf);
   if(!st.step) return;
   const n = st.active.filter(m => m.status === st.step.from).length;
-  if(!(await uiConfirm(`${pkg.no}의 Unit Operation ${n}개를 "${st.step.label}" 처리합니다.\n처리자: ${uoActor()} (${(STATE.auth && STATE.auth.role) || '-'})`, { title: st.step.label, okLabel: st.step.label }))) return;
+  const act = { review:'uo.review', approve:'uo.approve', qa:'uo.qa' }[st.step.key], self = st.active.some(m => m.status === st.step.from && pcsMay(act, uoPriorOf(m.id)).self);
+  if(!(await pcsESign({ title:`${pkg.no} — Unit Operation ${n}개 ${PCS_ACT[act].label}`, meaning:{ review:'내용을 검토했음', approve:'내용을 승인함', qa:'QA로 확인함' }[st.step.key], self, record:['ApprovalPackage', pkg.id, act] }))) return;
   const r = apAdvance(v.id);
   v.error = r.ok ? '' : r.reason; v.checked = new Set();
   if(r.ok) uoLockNotice(`${pkg.no} — ${r.moved.length}개 ${st.step.label}${r.issued && r.issued.length ? ` · Process Map ${r.issued[r.issued.length - 1]} 발행` : ''}`);
@@ -25843,7 +25834,7 @@ async function apReturnFromModal(selectedOnly){
   const pkg = DATA.approvalPackages.find(p => p.id === v.id);
   const ids = selectedOnly ? [...v.checked] : null;
   const reason = await uiPrompt('', '', { title: selectedOnly ? `선택한 ${ids.length}개 반려` : `${pkg.no} 전체 반려`, label:'반려 사유', okLabel:'반려', placeholder:'예: P&ID 태그 확인 필요' });
-  if(reason === null || reason === undefined) return;
+  if(!reason || !reason.trim()) return;
   const r = apReturn(v.id, ids, reason);
   v.error = r.ok ? '' : r.reason; v.checked = new Set();
   render(); apRenderModal();
@@ -26343,7 +26334,7 @@ function pfdBoardSetCallout(nodeId, textId, on){
 }
 
 const PCS_APP_ID = 'pcs-platform';
-const PCS_SCHEMA_VERSION = 3;   // v113: Mass Balance Step의 주인 UO(stream.nodeId), v119: 승인 버전의 구조
+const PCS_SCHEMA_VERSION = 4;   // v148: 배치 서명을 단계마다 따로, 현지 시각 · v113: Mass Balance Step의 주인 UO(stream.nodeId), v119: 승인 버전의 구조
 const PCS_DB_NAME = 'pcs_platform_demo2';
 const PCS_DB_STORE = 'documents';
 const PCS_DOC_KEY = 'main';
@@ -26352,6 +26343,7 @@ const PCS_AUTOSAVE_INTERVAL_MS = 1200;
 const PCS_MIGRATIONS = {
   2: data => mbMigrateStreamOwners(data),   // v113: 주인 없는 Step은 PFD 화살표 연동을 따라 UO를 정한다
   3: data => pmMigrateVersionTrees(data),   // v119: 승인된 Process Map의 마지막 버전에 구조(버전 간 구조 비교)
+  4: data => pcsMigrateLocalTimes(brMigrateSigns(data)),   // v148
 };
 
 function pcsBuildDoc(data, rev, now){
@@ -28230,7 +28222,7 @@ function uiDialogRender(errors){
     } else if(f.type === 'textarea'){
       input = `<textarea id="${id}" data-key="${uiDialogEscape(f.key)}" class="ui-dialog-input" rows="${f.rows||4}" placeholder="${uiDialogEscape(f.placeholder||'')}">${uiDialogEscape(val)}</textarea>`;
     } else {
-      input = `<input id="${id}" data-key="${uiDialogEscape(f.key)}" class="ui-dialog-input" type="${f.type==='number'?'number':'text'}" ${f.step!=null?`step="${f.step}"`:''} value="${uiDialogEscape(val)}" placeholder="${uiDialogEscape(f.placeholder||'')}" autocomplete="off">`;
+      input = `<input id="${id}" data-key="${uiDialogEscape(f.key)}" class="ui-dialog-input" type="${f.type==='number'||f.type==='password'?f.type:'text'}" ${f.step!=null?`step="${f.step}"`:''} value="${uiDialogEscape(val)}" placeholder="${uiDialogEscape(f.placeholder||'')}" autocomplete="off">`;
     }
     return `<label class="ui-dialog-field ${errs[f.key]?'has-error':''}" for="${id}">
       ${f.label ? `<span class="ui-dialog-label">${uiDialogEscape(f.label)}${f.required?' <b>*</b>':''}</span>` : ''}
@@ -28472,7 +28464,7 @@ function pfdDocExport(nodeId){
   const node = DATA.nodes.find(n=>n.id===nodeId) || {};
   const doc = {
     kind: pfdDocKind(), schemaVersion: pfdDocVersion(), app: PCS_APP_ID,
-    exportedAt: new Date().toISOString(), exportedBy: CURRENT_USER_NAME,
+    exportedAt: new Date().toISOString(), exportedBy: pcsActor(),
     source: { nodeId, name: node.name || '', pmId: node.pmId || '', uoVersion: node.uoVersion || null, uoStatus: uoStatusOf(nodeId) },
     slideTitle: node.slideTitle || '',
   };
@@ -30938,7 +30930,7 @@ function renderPfdDrawingFrame(nodeId){
       <line x1="${tbX + tbW/2}" y1="${tbY + 22}" x2="${tbX + tbW/2}" y2="${tbY + tbH}" class="pfd-tb-line"/>
       ${row(tbY + 24, '문서 번호', docNo, tbX, tbW/2)}${row(tbY + 24, '버전', ver, tbX + tbW/2, tbW/2)}
       ${row(tbY + 44, 'Process', pm.name || '', tbX, tbW/2)}${row(tbY + 44, '상태', uoStatusOf(nodeId), tbX + tbW/2, tbW/2)}
-      ${row(tbY + 64, '작성', CURRENT_USER_NAME || '', tbX, tbW/2)}${row(tbY + 64, '승인', lastApproved ? `${lastApproved.by} ${(lastApproved.at || '').slice(0, 10)}` : '—', tbX + tbW/2, tbW/2)}
+      ${row(tbY + 64, '작성', pcsActor(), tbX, tbW/2)}${row(tbY + 64, '승인', lastApproved ? `${lastApproved.by} ${(lastApproved.at || '').slice(0, 10)}` : '—', tbX + tbW/2, tbW/2)}
     </g>`;
   // 범례: 왼쪽 아래
   const items = pfdLegendItems(ensurePfdShapes(nodeId), 10);
@@ -31189,7 +31181,7 @@ function pfdPushInstanceToMaster(nodeId, instanceId){
   }
   Object.assign(comp, snap);
   comp.version = (comp.version || 1) + 1;
-  comp.updatedAt = new Date().toISOString().slice(0,16).replace('T',' ');
+  comp.updatedAt = pcsNow();
   const res = pfdSyncComponentInstancesSafe(comp.id);
   logAudit('PFD', '컴포넌트 원본 갱신', `${comp.name} v${comp.version} · 반영 ${res.updated.length}곳${res.skipped.length ? ` · 잠금으로 보류 ${res.skipped.length}곳` : ''}`);
   validateData(DATA);
@@ -35306,7 +35298,7 @@ function pcsSanitizeHtml(html){
   return tpl.innerHTML;
 }
 const PCS_CALLABLE = new Set([
-  'stuCmd', 'stuPickClose', 'stuPickUse', 'pfdStudioClose', 'pfdStudioSave', 'pfdStudioEdit', 'pfdStudioDeleteUi', 'pfdStudioExport', 'pfdStudioImportPick', 'pfdStudioFromSelection',
+  'uoAdvanceUi', 'pmAdvanceUi', 'mbrAdvanceUi', 'mbrRejectUi', 'mbrShow', 'createBatchUi', 'brCorrectUi', 'setBatchStatus', 'stuCmd', 'stuPickClose', 'stuPickUse', 'pfdStudioClose', 'pfdStudioSave', 'pfdStudioEdit', 'pfdStudioDeleteUi', 'pfdStudioExport', 'pfdStudioImportPick', 'pfdStudioFromSelection',
   'pfdSlotGo', 'pfdExportPptx', 'pfdStraightenUi', 'pfdTidyLabelsUi', 'pfdSlotDrop', 'pfdPipePartUi', 'pfdVentUi', 'pfdNewSet', 'pfdNewPageOpen', 'pfdNewPageClose', 'pfdNewApply', 'pfdNewCopy',
   'pfdEditSlideSubtitle', 'pfdMatPanelKind', 'pfdMatLinkToSelected', 'pfdMatNewUi', 'pfdMatEditUi', 'pfdAutoTableAddUi', 'pfdOpenSampling', 'pfdCloseSampling', 'pfdPrintDeck', 'pfdOpenCheck', 'pfdCloseCheck', 'pfdMaterialExcel', 'pfdPptxPick', 'pfdPptxClose', 'pfdPptxMatsOnly', 'pfdPptxApply',
   'dashboardOpenItem',
@@ -35729,6 +35721,8 @@ const PCS_HANDLERS = {
   pfdMatSearch_h(){ pfdMatPanel.q = this.value; const l = document.getElementById('pfdMatList'); if(l) l.innerHTML = renderPfdMatList(); },
   pfdMatCls_h(){ pfdMatPanel.cls = this.value; const l = document.getElementById('pfdMatList'); if(l) l.innerHTML = renderPfdMatList(); },
   pfdMatDragStart_h(event, a){ pfdMatDragStart(event, a[0], a[1]); },
+  ssrReason_h(event, a){ if(STATE._ssrModal) STATE._ssrModal.draft.reason = this.value; },
+  mbrPick_h(event, a){ mbrShow(Number(this.value)); },
   stuField_h(event, a){ stuField(a[0], this.value, this.checked); },
   stuPickQ_h(){ const g = document.getElementById('stuPickG'); if(g) g.innerHTML = stuPickCards(this.value.trim()); },
   stuLayer_h(event, a){ const f = stuFind(stuS.items, a[0]); if(!f) return; stuS.node = null; stuS.tool = 'sel'; const p = f.path.length ? f.path[f.path.length - 1].id : null; if(event.shiftKey && p === stuS.in) stuS.sel = stuS.sel.includes(a[0]) ? stuS.sel.filter(i=>i !== a[0]) : stuS.sel.concat([a[0]]); else { stuS.in = p; stuS.sel = [a[0]]; } stuDraw(); },
@@ -36456,10 +36450,6 @@ const PCS_HANDLERS = {
   if_16ea98(event, a){
     if(event.target===this) closeSignModal()
   },
-  /* 16_pfd_popups.js · onchange */
-  if_1de636(event, a){
-    if(this.value) uiToast('MBR ' + this.value + '는 이력 보관용입니다. 최신 버전('+a[0]+')이 항상 Batch Record 발행에 사용됩니다.')
-  },
   /* 16_pfd_popups.js · onkeydown */
   if_6b5799(event, a){
     if(event.key==='Enter') submitSignModal()
@@ -36487,18 +36477,6 @@ const PCS_HANDLERS = {
   /* 16_pfd_popups.js · onchange */
   setBatchSamplingDone_965b22(event, a){
     setBatchSamplingDone(a[0],this.checked)
-  },
-  /* 16_pfd_popups.js · onchange */
-  setBatchSigner_3372de(event, a){
-    setBatchSigner(a[0], this.value)
-  },
-  /* 16_pfd_popups.js · onchange */
-  setBatchStatus_897d02(event, a){
-    setBatchStatus(a[0], this.value)
-  },
-  /* 16_pfd_popups.js · onchange */
-  setBrFinalSigner_bced90(event, a){
-    setBrFinalSigner(a[0],a[1],this.value)
   },
   /* 16_pfd_popups.js · oninput */
   setPfdPopupQuery_f32ae7(event, a){
