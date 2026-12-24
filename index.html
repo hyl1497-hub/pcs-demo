@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="pcs-api-base" content="">
 <meta name="pcs-firebase" content="{&quot;apiKey&quot;:&quot;AIzaSyASB4CKv15IwJUp8pIVKXFtOYwKlY7y1es&quot;,&quot;databaseURL&quot;:&quot;https://pcs-demo-18101-default-rtdb.asia-southeast1.firebasedatabase.app&quot;}">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-UiNUlamDwIyP0v+rRxhJqp/amjwrhjyKhFYfU6Kc+uc=' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-mlqU0/2QO0AtMGelmpyAQXSX3jl3ATZJCmEqiw43ZEs=' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>PCS Platform · Process Control System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -2786,6 +2786,9 @@ v131 Process Map — 창 높이에 맞춘 앱 화면(페이지는 스크롤하�
 .dr-issue-list li { margin:2px 0; }
 .dr-go { background:none; border:0; padding:2px 0; font:inherit; color:inherit; text-align:left; cursor:pointer; text-decoration:underline; text-decoration-color:var(--line); text-underline-offset:3px; }
 .dr-go:hover, .dr-go:focus-visible { text-decoration-color:currentColor; }
+.sp-deprecated td { opacity:.55; }
+.sp-warn { display:inline-block; width:15px; height:15px; line-height:15px; text-align:center; border-radius:50%; background:var(--amber-50); color:var(--amber-600); font-weight:700; font-size:11px; }
+tr[data-smp-retain] td:first-child { border-left:3px solid var(--teal-600); }
 </style>
 </head>
 <body>
@@ -3281,6 +3284,7 @@ const DATA = {
   ],
 
   /* ===== Sampling Plan Master — 전사 샘플링 계획 마스터. WI의 Sampling Point 서브섹션에서 요구 항목으로 지정할 수 있다 ===== */
+  testMethodMaster: [],   // v156: 시험법 마스터 — seedTestMethods()가 EDMS 분석법에서 만든다(화면에서 더 넣을 수 있다)
   samplingPlanMaster: [
     { id:'splan_001', pmId:'pm_usp', no:'SP-001', sampleType:'In-process Bioburden', test:'Bioburden (CFU/mL)', qty:'10 mL', container:'50 mL Conical Tube', frequency:'배치당 1회', storage:'2-8°C, 48시간 이내 분석', unitOperationId:'n_flask' },
     { id:'splan_002', pmId:'pm_usp', no:'SP-002', sampleType:'In-process VCD/Viability', test:'Vi-Cell (VCD, Viability)', qty:'1 mL', container:'1.5 mL Microtube', frequency:'매일 1회', storage:'실온, 즉시 분석', unitOperationId:'n_10l' },
@@ -3419,7 +3423,8 @@ const SIGNATURE_ROLES = [
   { id:'qa_approved',  label:'QA Approved',  desc:'품질보증 승인' },
 ];
 
-const MASTER_ID_PREFIX = { material:'m', equipment:'e', parameter:'p', training:'sop', sampling:'splan' };
+const MASTER_ID_PREFIX = { material:'m', equipment:'e', parameter:'p', training:'sop', sampling:'splan', testMethod:'tm' };
+const SMP_DEPTS = ['이화학', '미생물', '기타'];
 const MASTER_FIELD_CONFIG = {
   material: [
     { key:'name', label:'Name', type:'text', required:true },
@@ -3469,11 +3474,28 @@ const MASTER_FIELD_CONFIG = {
   sampling: [
     { key:'no', label:'No.', type:'text_readonly' },
     { key:'sampleType', label:'Sample Type', type:'text', required:true },
-    { key:'test', label:'Test (EDMS 분석법 SOP — 복수 선택 가능)', type:'edms_am_multi', required:true },
-    { key:'qty', label:'Qty', type:'text' },
+    { key:'test', label:'Test (시험법 마스터 — 복수 선택 가능)', type:'test_method_multi', required:true },   // v156: 고정 목록이 아니라 시험법 마스터에서 고른다
+    { key:'unitOperationId', label:'Unit Operation (어느 공정에서 뽑는가)', type:'sp_unit_operation' },   // v156
+    { key:'timepoint', label:'시점 (예: Day 0-13, 배양 종료 — 쉼표로 여러 개)', type:'text' },   // v156
+    { key:'times', label:'배치당 횟수 (비우면 시점 수로 셈)', type:'number' },   // v156: 자재 수량 계산에 쓴다
+    { key:'qtyNum', label:'검체량 (숫자)', type:'number' },   // v156: 글자 Qty는 합계를 낼 수 없었다
+    { key:'qtyUnit', label:'검체량 단위 (예: mL)', type:'text' },
     { key:'container', label:'Container', type:'text' },
-    { key:'frequency', label:'Frequency', type:'text' },
     { key:'storage', label:'Storage', type:'text' },
+    { key:'retain', label:'Retain (보관 검체)', type:'bool' },   // v156
+    { key:'dept', label:'시험 부서', type:'select', options:SMP_DEPTS },   // v156
+    { key:'frequency', label:'Frequency (설명 — 계산은 위 횟수로 한다)', type:'text' },
+    { key:'qty', label:'Qty (예전 글자 칸 — 숫자 칸을 쓰세요)', type:'text' },
+  ],
+  testMethod: [
+    { key:'no', label:'시험법 번호 (예: AM-018)', type:'text', required:true },
+    { key:'name', label:'시험법 이름', type:'text', required:true },
+    { key:'minQty', label:'최소 검체량 (숫자)', type:'number' },
+    { key:'unit', label:'단위 (예: mL)', type:'text' },
+    { key:'container', label:'권장 용기', type:'text' },
+    { key:'storage', label:'보관 조건', type:'text' },
+    { key:'dept', label:'시험 부서', type:'select', options:SMP_DEPTS },
+    { key:'edmsRef', label:'EDMS 분석법 SOP', type:'edms_sop' },
   ],
 };
 
@@ -4084,6 +4106,7 @@ if(_initErrors.length) console.warn(`[초기 시드] validateData: ${_initErrors
 function getMasterArray(listKey){
   if(listKey==='training') return DATA.trainingMaster;
   if(listKey==='sampling') return DATA.samplingPlanMaster;
+  if(listKey==='testMethod') return DATA.testMethodMaster;   // v156
   return DATA.masterLists[listKey];
 }
 function pmDisplayName(pm){
@@ -4102,12 +4125,14 @@ function generateNextMasterId(listKey){
   const next = maxN+1;
   if(listKey==='training') return `sop_${String(next).padStart(3,'0')}`;
   if(listKey==='sampling') return `splan_${String(next).padStart(3,'0')}`;
+  if(listKey==='testMethod') return `tm_${String(next).padStart(3,'0')}`;   // v156
   return `${prefix}_${String(next).padStart(3,'0')}`;
 }
 function generateNextMasterNo(listKey){
   const arr = getMasterArray(listKey) || [];
   if(listKey==='training'){ const maxN = arr.reduce((mx,it)=>{ const m=/(\d+)$/.exec(it.no||''); return m?Math.max(mx,parseInt(m[1],10)):mx; },0); return `SOP${String(maxN+1).padStart(5,'0')}`; }
   if(listKey==='sampling'){ const maxN = arr.reduce((mx,it)=>{ const m=/(\d+)$/.exec(it.no||''); return m?Math.max(mx,parseInt(m[1],10)):mx; },0); return `SP-${String(maxN+1).padStart(3,'0')}`; }
+  if(listKey==='testMethod'){ const maxN = arr.reduce((mx,it)=>{ const m=/(\d+)$/.exec(it.no||''); return m?Math.max(mx,parseInt(m[1],10)):mx; },0); return `TM-${String(maxN+1).padStart(3,'0')}`; }   // v156
   const maxN = arr.reduce((mx,it)=>Math.max(mx, it.no||0), 0);
   return maxN+1;
 }
@@ -5117,6 +5142,7 @@ function labelFor(view, ctx){
     case 'processMap': return `${ctx.pmName||'Process Map'}`;
     case 'pfdMasterList': return 'PFD Master';
     case 'samplingPlanMaster': return 'Sampling Plan Master';
+    case 'batchSamples': return '배치 샘플 목록';
     case 'suppSampleRequest': return 'Supplemental Sample Request';
     case 'auditTrail': return 'Audit Trail';
     case 'settings': return '사용자 설정';
@@ -5142,6 +5168,7 @@ const NAV_ITEMS = [
   { key:'parameterMaster', label:'Parameter Master', icon:'sliders' },
   { key:'trainingMaster', label:'Training Master', icon:'monitor' },
   { key:'samplingMaster', label:'Sampling Plan Master', icon:'target' },
+  { key:'testMethodMaster', label:'시험법 Master', icon:'flask' },   // v156
   { key:'suppSampleReq', label:'Supplemental Sample', icon:'flask' },
   { key:'mbrMaster', label:'MBR Master', icon:'droplet' },
   { key:'brMaster', label:'BR Master', icon:'bottle' },
@@ -5200,7 +5227,8 @@ function navSidebar(key){
     equipmentMaster:{listKey:'equipment',label:'Equipment Master',tag:'EQUIPMENT'},
     materialMaster:{listKey:'material',label:'Material Master',tag:'MATERIAL'},
     parameterMaster:{listKey:'parameter',label:'Parameter Master',tag:'PARAMETER'},
-    trainingMaster:{listKey:'training',label:'Training Master',tag:'TRAINING'}
+    trainingMaster:{listKey:'training',label:'Training Master',tag:'TRAINING'},
+    testMethodMaster:{listKey:'testMethod',label:'시험법 Master',tag:'TESTMETHOD'}   // v156
   };
   let newTab;
   if(key==='samplingMaster'){
@@ -5279,6 +5307,7 @@ function render(){
     case 'massBalanceEdit': html = renderMassBalanceEdit(); break;
     case 'mbCompare': html = renderMbCompare(); break;   // v127 시나리오 비교
     case 'batchDryRun': html = renderDryRun(); break;   // v155 가상 배치
+    case 'batchSamples': html = renderBatchSamples(); break;   // v156 배치 샘플 목록
     case 'mbrMasterList': html = renderMbrMasterList(); break;
     case 'brMasterList': html = renderBrMasterList(); break;
     case 'pfd': html = renderPfdBoard(); break;
@@ -5304,9 +5333,20 @@ function render(){
 }
 
 
-var PCS_APP_VERSION = 'v155';
+var PCS_APP_VERSION = 'v156';
 
 const PCS_RELEASE_NOTES = [
+  { version: 'v156', date: '2026-12-24', title: "QC 샘플링 — 시험법 마스터, 시점·횟수, 배치 샘플 목록과 라벨",
+    items: [
+      "Sampling Plan의 '수정'이 열리지 않던 것을 고쳤습니다. 등록 때와 같은 창이 값이 채워진 채 열립니다.",
+      "계획에 Unit Operation·시점·배치당 횟수·검체량(숫자+단위)·Retain·시험 부서 칸이 생겼습니다. 같은 줄을 복제해 시점만 바꿀 수 있습니다.",
+      "시험법 Master가 생겼습니다 — 번호·이름·최소 검체량·용기·보관 조건·시험 부서. 고정 목록이 아니라 여기서 고르고, 필요한 시험법을 직접 등록합니다('보관용', '시험법 미정'도 있습니다).",
+      "PFD SAMPLING 장의 필요 자재 수량이 배치당 횟수를 곱해 나옵니다. 횟수를 모르면 '빈도 미반영'이라고 적습니다(지어내지 않습니다).",
+      "쓰이는 계획은 지우지 않고 '사용 중지'합니다 — 쓰이는 곳(UO·WI·PFD)을 보여 주고 사유를 받습니다. 이미 발행된 문서는 그대로 남고 새 배치·계산에서만 빠집니다.",
+      "Batch Record에 '샘플 목록'이 생겼습니다 — 공정·시점별 샘플 번호, 검체량 합계, 용기별 준비 수량, Excel 내보내기, 라벨 인쇄.",
+      "시험 결과는 LIMS에서 봅니다. 여기에는 LIMS 번호와 판정(적합·부적합·시험 중)만 적습니다.",
+    ],
+    try: ["Sampling Plan Master → 수정 / 복제 / 중지", "시험법 Master → 신규 등록 → Sampling Plan에서 고르기", "Batch Record → 샘플 목록 → LIMS 번호·판정, 라벨 인쇄"] },
   { version: 'v155', date: '2026-12-24', title: "가상 배치 돌려 보기 — 실제로 걸기 전에 막힐 곳 찾기",
     items: [
       "Mass Balance 화면에 '가상 배치 돌려 보기'가 생겼습니다. Step을 시간 순서로 늘어놓은 시간표가 나오고, 운전 시간을 그 자리에서 고칠 수 있습니다.",
@@ -7265,6 +7305,7 @@ function renderPcsReport(){
       <h3 class="pcs-report-h3">7. MASS BALANCE SUMMARY</h3>
       ${pcsReportMbSummaryHtml(pm)}
       ${pcsReportSolutionHtml(pm)}
+      ${pcsReportSamplingHtml(pm)}
       ${rptAfterSection(pm, 7)}
 
       <h3 class="pcs-report-h3">8. APPROVAL HISTORY</h3>
@@ -12135,6 +12176,14 @@ function masterLockedUsers(listKey, itemId){   /* v150: masterUsage 하나로 �
   return masterUsage(listKey, itemId).nodes.filter(n=>n.status !== 'Draft').map(n=>uoNode(n.id));
 }
 async function deleteMasterItem(listKey, itemId){
+  if(listKey === 'sampling'){   /* v156 F-2: 지우면 PFD SAMPLING 장·WI에서 조용히 빠졌다 */
+    const u = smpPlanUsage(itemId), p = getMasterItem('sampling', itemId);
+    if(u.count){
+      const where = [u.nodes.length?`Unit Operation 목록 ${u.nodes.length}곳(${u.nodes.slice(0,4).join(', ')})`:'', u.wis.length?`Work Instruction ${u.wis.length}곳`:'', u.decks.length?`PFD SAMPLING 장 ${u.decks.length}곳`:''].filter(Boolean).join('\n  · ');
+      await uiAlert(`"${(p&&p.no)||itemId} ${(p&&p.sampleType)||''}"은(는) 이미 쓰이고 있어 지우지 않습니다:\n  · ${where}\n\n지우면 이 곳들에서 말없이 빠집니다. 대신 "중지"를 눌러 사용 중지하세요 — 이미 발행된 문서는 그대로 남고 새 배치·계산에서만 빠집니다.`, { title:'Sampling Plan 삭제' });
+      return;
+    }
+  }
   const locked = masterLockedUsers(listKey, itemId);
   if(locked.length){ uiAlert(`잠긴 Unit Operation ${locked.length}개가 이 항목을 씁니다:\n${locked.slice(0, 8).map(n => `  · ${n.name} (${uoStatusOf(n.id)})`).join('\n')}${locked.length > 8 ? '\n  · …' : ''}\n\n그 Unit Operation의 재작업을 시작해 리스트·PFD에서 뺀 뒤 지우세요.`, { title: 'Master 항목을 지울 수 없습니다' }); return; }
   const name = masterItemName(listKey, getMasterItem(listKey, itemId)), u = masterUsage(listKey, itemId);
@@ -12205,6 +12254,28 @@ function renderMasterEditorPanel(){
       return `<div class="pm-note-label">${escapeXml(f.label)}${f.required?' *':''} (${selected.length}개 선택)</div>
         <input id="${searchKey}" class="pfd-detail-input" style="margin-bottom:6px;" placeholder="SOP# 또는 Title로 검색…" value="${escapeXmlAttr(STATE[searchKey]||'')}" data-on-input="render_8e2eb6" data-a-input="${pcsArgs([String(searchKey), String(searchKey)])}">
         <div style="max-height:180px; overflow-y:auto; border:1px solid var(--line); border-radius:8px; padding:8px 10px; margin-bottom:12px;">${checkboxes || '<div style="color:var(--ink-400); font-size:12px; padding:8px;">검색 결과 없음</div>'}</div>`;
+    }
+    if(f.type==='test_method_multi'){
+      /* v156 F-3: 고정 17개가 아니라 시험법 마스터에서 고른다(마스터에서 더 넣을 수 있다). 값은 시험법 이름을 담는다 */
+      const methods = DATA.testMethodMaster || [];
+      const selected = Array.isArray(val) ? val : (val ? [val] : []);
+      const searchKey = '_tmSearch_'+f.key, sq = (STATE[searchKey]||'').toLowerCase();
+      const shown = sq ? methods.filter(m=>`${m.no} ${m.name}`.toLowerCase().includes(sq)) : methods;
+      const checks = shown.map(m=>`<label style="display:flex; align-items:center; gap:6px; padding:4px 0; font-size:12.5px; cursor:pointer;">
+        <input type="checkbox" ${selected.includes(m.name)?'checked':''} ${pcsOn('change','masterMulti_h',[String(f.key), String(m.name)])}>
+        <span class="mono">${escapeXml(m.no||'')}</span> ${escapeXml(m.name)}
+        <span class="mb-uo-sub">${escapeXml([m.minQty?`${m.minQty} ${m.unit||''}`.trim():'', m.dept||''].filter(Boolean).join(' · '))}</span></label>`).join('');
+      const orphan = selected.filter(n=>!smpMethodByName(n));
+      return `<div class="pm-note-label">${escapeXml(f.label)}${f.required?' *':''} (${selected.length}개 선택)</div>
+        <input id="${searchKey}" class="pfd-detail-input" style="margin-bottom:6px;" placeholder="시험법 번호·이름으로 검색…" value="${escapeXmlAttr(STATE[searchKey]||'')}" data-on-input="render_8e2eb6" data-a-input="${pcsArgs([String(searchKey)])}">
+        <div data-tm-list style="max-height:180px; overflow-y:auto; border:1px solid var(--line); border-radius:8px; padding:8px 10px; margin-bottom:${orphan.length?'4px':'12px'};">${checks || '<div style="color:var(--ink-400); font-size:12px;">검색 결과가 없습니다 — 시험법 Master에서 새 시험법을 등록하세요.</div>'}</div>
+        ${orphan.length?`<div data-tm-orphan class="mb-uo-sub" style="margin-bottom:12px; color:var(--amber-600);">마스터에 없는 시험법: ${escapeXml(orphan.join(', '))} — 시험법 Master에 등록하면 검체량·용기가 함께 보입니다.</div>`:''}`;
+    }
+    if(f.type==='bool'){
+      return `<div class="pm-note-label">${escapeXml(f.label)}</div>
+        <label style="display:flex; align-items:center; gap:7px; margin-bottom:12px; font-size:12.5px; cursor:pointer;">
+          <input type="checkbox" data-mf-bool="${escapeXmlAttr(f.key)}" ${val?'checked':''} ${pcsOn('change','masterBool_h',[String(f.key)])}> 예
+        </label>`;
     }
     if(f.type==='bom_class_dynamic'){
       const bt = ed.draft['bomType'] || '';
@@ -12286,6 +12357,7 @@ function renderMasterListFull(){
     equipment: [['No.','no','mono'],['Name','name'],['Tag ID','tag','mono'],['Class 1','class1'],['Class 2','class2'],['Vendor','vendor'],['Model No.','modelNo','mono'],['Manufacturer','manufacturer'],['사양','_spec','spec'],['Area','area'],['Parameter','linkedParams'],['Calibration','cal','badge-green']],
     parameter: [['No.','no','mono'],['Parameter','name'],['중요도','criticality','crit'],['Unit','unit','mono'],['기본 Set Point','target','mono'],['Low Limit','low','mono'],['High Limit','high','mono']],
     training: [['SOP No.','no','mono'],['Title','title'],['Version','version','mono']],
+    testMethod: [['No.','no','mono'],['시험법','name'],['최소 검체량','minQty','mono'],['단위','unit','mono'],['권장 용기','container'],['보관 조건','storage'],['시험 부서','dept']],
     sampling: [['No.','no','mono'],['Sample Type','sampleType'],['Test','test'],['Qty','qty','mono'],['Container','container'],['Frequency','frequency'],['Storage','storage'],['Unit Operation','unitOperationId']],
   };
   const cols = titleColsMap[listKey];
@@ -12430,11 +12502,24 @@ function renderSamplingPlanMaster(){
     const items = DATA.samplingPlanMaster.filter(s=>s.pmId===activePmId);
     const query = (STATE.masterSearch['sp_'+activePmId]||'').trim().toLowerCase();
     const filtered = query ? items.filter(s=>Object.values(s).some(v=>typeof v==='string'&&v.toLowerCase().includes(query))) : items;
-    const editorPanel = (STATE.masterEditor && STATE.masterEditor.listKey==='sampling' && STATE.masterEditor.draft._pmId===activePmId) ? renderMasterEditorPanel() : '';
-    const rows = filtered.map(s=>`<tr>
-      <td class="cell-mono">${s.no}</td><td>${escapeXml(s.sampleType)}</td><td>${escapeXml(Array.isArray(s.test)?s.test.join(', '):s.test)}</td><td class="cell-mono">${s.qty||'-'}</td><td>${escapeXml(s.container||'-')}</td><td>${escapeXml(s.frequency||'-')}</td><td>${escapeXml(s.storage||'-')}</td>
-      <td><div class="master-row-actions"><button class="btn btn-sm" data-on-click="openMasterEditor" data-a-click="${pcsArgs(['sampling', String(s.id)])}">${icon('edit')}<span style="margin-left:3px;">수정</span></button><button class="btn btn-sm" data-on-click="deleteMasterItem" data-a-click="${pcsArgs(['sampling', String(s.id)])}">${icon('trash')}</button></div></td>
-    </tr>`).join('');
+    const editorPanel = (STATE.masterEditor && STATE.masterEditor.listKey==='sampling' && (STATE.masterEditor.draft._pmId||STATE.masterEditor.draft.pmId)===activePmId) ? renderMasterEditorPanel() : ''   /* v156 F-1: 기존 항목을 고칠 때는 _pmId가 없어 창이 열리지 않았다 */;
+    const rows = filtered.map(s=>{
+      const q = smpQtyOf(s), t = smpTimesOf(s), node = s.unitOperationId ? uoNode(s.unitOperationId) : null, bad = smpPlanIssues(s);
+      return `<tr data-sp-row="${escapeXmlAttr(s.id)}"${s.deprecated?' data-sp-deprecated':''} class="${s.deprecated?'sp-deprecated':''}">
+      <td class="cell-mono">${escapeXml(s.no||'')}${s.deprecated?' <span class="lane-count-tag">사용 중지</span>':''}</td>
+      <td>${escapeXml(s.sampleType||'')}${bad.length?` <span class="sp-warn" title="${escapeXmlAttr(bad.join(', '))}">!</span>`:''}</td>
+      <td>${escapeXml(spTestText(s.test)||'-')}</td>
+      <td>${escapeXml(node?node.name:'-')}</td>
+      <td>${escapeXml(s.timepoint||'-')}</td>
+      <td class="cell-mono" data-sp-times="${t.has?t.n:''}">${t.has?t.n:'–'}</td>
+      <td class="cell-mono">${escapeXml(q.has?`${q.num} ${q.unit}`:(q.text||'–'))}</td>
+      <td>${escapeXml(s.container||'-')}</td><td>${escapeXml(s.storage||'-')}</td>
+      <td>${s.retain?'Y':''}</td><td>${escapeXml(s.dept||'-')}</td>
+      <td><div class="master-row-actions"><button class="btn btn-sm" data-on-click="openMasterEditor" data-a-click="${pcsArgs(['sampling', String(s.id)])}">${icon('edit')}<span style="margin-left:3px;">수정</span></button>
+        <button class="btn btn-sm" data-sp-dup ${pcsOn('click','smpDuplicateUi',[String(s.id)])} title="시점만 다른 계획을 만들 때">${icon('copy')}</button>
+        <button class="btn btn-sm" data-sp-dep ${pcsOn('click','smpDeprecateUi',[String(s.id)])} title="${s.deprecated?'다시 사용':'쓰이는 계획은 지우지 않고 사용 중지한다'}">${escapeXml(s.deprecated?'재개':'중지')}</button>
+        <button class="btn btn-sm" data-on-click="deleteMasterItem" data-a-click="${pcsArgs(['sampling', String(s.id)])}">${icon('trash')}</button></div></td>
+    </tr>`;}).join('');
     const pmLabel = pm?._virtual ? 'Supplemental Sample' : `${pm?.code||''} · ${pm?.name||''}`;
     spTableHtml = `
       <div style="margin-top:22px; padding-top:18px; border-top:2px solid var(--line);">
@@ -12443,8 +12528,8 @@ function renderSamplingPlanMaster(){
           <div class="view-actions"><button class="btn btn-primary" data-on-click="openSpEditorForPm" data-a-click="${pcsArgs([String(activePmId)])}">${icon('plus')}<span style="margin-left:4px;">신규 등록</span></button></div>
         </div>
         <div class="search-bar" style="max-width:360px; margin-bottom:14px;">${icon('search')}<input id="spSearchInput" placeholder="검색…" value="${query||''}" data-on-input="render_84383a" data-a-input="${pcsArgs([String(activePmId)])}"></div>
-        <div class="pm-container"><div class="data-table-wrap" style="flex:1; min-width:0;"><table class="data-table"><thead><tr><th>No.</th><th>Sample Type</th><th>Test (분석법)</th><th>Qty</th><th>Container</th><th>Frequency</th><th>Storage</th><th>Action</th></tr></thead>
-          <tbody>${rows||`<tr><td colspan="8" style="text-align:center; color:var(--ink-400); padding:24px;">${query?'검색 결과가 없습니다.':'등록된 Sampling Plan이 없습니다.'}</td></tr>`}</tbody>
+        <div class="pm-container"><div class="data-table-wrap" style="flex:1; min-width:0;"><table class="data-table"><thead><tr><th>No.</th><th>Sample Type</th><th>Test (시험법)</th><th>Unit Operation</th><th>시점</th><th>횟수</th><th>검체량</th><th>Container</th><th>Storage</th><th>Retain</th><th>부서</th><th>Action</th></tr></thead>
+          <tbody>${rows||`<tr><td colspan="12" style="text-align:center; color:var(--ink-400); padding:24px;">${query?'검색 결과가 없습니다.':'등록된 Sampling Plan이 없습니다.'}</td></tr>`}</tbody>
         </table></div></div>
         ${editorPanel}
       </div>`;
@@ -13204,6 +13289,382 @@ function seedSolutionPreps(){
   validateData(DATA);
   DATA.auditTrail.length = auditLen;
 }
+
+const SMP_JUDGES = [['', '-'], ['pending', '시험 중'], ['pass', '적합'], ['fail', '부적합'], ['na', '해당 없음']];
+const SMP_JUDGE_CLASS = { pass: 'ok', fail: 'bad', pending: 'warn', na: '' };
+
+function smpParseQty(text){
+  const m = /^\s*([\d.,]+)\s*([^\s].*)?$/.exec(String(text == null ? '' : text));
+  if(!m) return { num: null, unit: String(text || '').trim() };
+  const n = Number(String(m[1]).replace(/,/g, ''));
+  return { num: Number.isFinite(n) ? n : null, unit: String(m[2] || '').trim() };
+}
+function smpQtyOf(p){
+  const num = pfdNumOrNull(p && p.qtyNum), unit = String((p && p.qtyUnit) || '').trim();
+  if(num != null && num > 0) return { num, unit: unit || 'mL', text: `${num} ${unit || 'mL'}`.trim(), has: true };
+  const parsed = smpParseQty(p && p.qty);
+  return { num: parsed.num, unit: parsed.unit || (parsed.num != null ? 'mL' : ''), text: String((p && p.qty) || '').trim(),
+    has: parsed.num != null };
+}
+function smpTimesOf(p){
+  const n = pfdNumOrNull(p && p.times);
+  if(n != null && n >= 1) return { n: Math.round(n), has: true, why: '' };
+  const pts = pfdSmpPoints((p && p.timepoint) || '');
+  if(pts.length > 1) return { n: pts.length, has: true, why: `시점 ${pts.length}곳` };
+  if(pts.length === 1) return { n: 1, has: true, why: '시점 1곳' };
+  return { n: 1, has: false, why: '횟수가 없어 1회로 봅니다' };
+}
+function smpPlanIssues(p){
+  const out = [];
+  if(!smpQtyOf(p).has) out.push('검체량이 숫자가 아닙니다');
+  if(!smpTimesOf(p).has) out.push('배치당 횟수가 없습니다');
+  if(!String((p && p.container) || '').trim()) out.push('용기가 없습니다');
+  if(!String((p && p.storage) || '').trim()) out.push('보관 조건이 없습니다');
+  if(!p || !p.unitOperationId) out.push('Unit Operation이 연결되지 않았습니다');
+  return out;
+}
+
+function smpActivePlans(pmId){
+  return (DATA.samplingPlanMaster || []).filter(p => p.pmId === pmId && !p.deprecated);
+}
+function smpPlanUsage(planId){
+  const nodes = [], wis = [], decks = [];
+  Object.entries(DATA.nodeLists || {}).forEach(([nodeId, b]) => {
+    if((b.sampling || []).includes(planId)){ const n = uoNode(nodeId); nodes.push((n && n.name) || nodeId); }
+  });
+  Object.entries(DATA.workInstructions || {}).forEach(([nodeId, wi]) => {
+    if((wi.steps || []).some(s => (s.sampling || []).some(x => x.sourceId === planId))){ const n = uoNode(nodeId); wis.push((n && n.name) || nodeId); }
+  });
+  Object.entries(DATA.pfdTables || {}).forEach(([nodeId, ts]) => {
+    if((ts || []).some(t => t.page === 'sampling' && ((t.source || {}).groups || []).some(g => (g.planIds || []).includes(planId)))){
+      const n = uoNode(nodeId); decks.push((n && n.name) || nodeId);
+    }
+  });
+  return { nodes, wis, decks, count: nodes.length + wis.length + decks.length };
+}
+function smpMethodByName(name){
+  const key = String(name || '').trim().toLowerCase();
+  return (DATA.testMethodMaster || []).find(m => String(m.name || '').trim().toLowerCase() === key) || null;
+}
+
+function smpRowsOfPlan(batch, p, seq){
+  const q = smpQtyOf(p), t = smpTimesOf(p), pts = pfdSmpPoints(p.timepoint || '');
+  const node = p.unitOperationId ? uoNode(p.unitOperationId) : null;
+  return Array.from({ length: t.n }, (_, i) => ({
+    id: `smp_${p.id}_${i + 1}`,
+    no: `${batch.code || batch.id}-S${String(seq).padStart(2, '0')}-${String(i + 1).padStart(2, '0')}`,
+    planId: p.id, planNo: p.no || '', nodeId: p.unitOperationId || '', nodeName: (node && node.name) || '',
+    sampleType: p.sampleType || '', point: pts[i] || (t.n > 1 ? `${i + 1}회차` : ''),
+    qtyNum: q.num, qtyUnit: q.unit, qtyText: q.text, container: p.container || '', storage: p.storage || '',
+    tests: Array.isArray(p.test) ? p.test.slice() : (p.test ? [p.test] : []),
+    retain: !!p.retain, dept: p.dept || '', timesKnown: t.has,
+  }));
+}
+function smpBatchRows(batch){
+  if(!batch) return [];
+  if((batch.samples || []).length) return batch.samples.slice();
+  return smpPlanRows(batch);
+}
+function smpPlanRows(batch){
+  const out = [];
+  smpActivePlans(batch.pmId).forEach((p, i) => out.push(...smpRowsOfPlan(batch, p, i + 1)));
+  return out;
+}
+function smpTotals(rows){
+  const byUnit = {}, byContainer = {};
+  (rows || []).forEach(r => {
+    if(r.qtyNum != null){ const u = r.qtyUnit || 'mL'; byUnit[u] = Math.round(((byUnit[u] || 0) + r.qtyNum) * 1000) / 1000; }
+    const c = String(r.container || '').trim() || '(용기 없음)';
+    byContainer[c] = (byContainer[c] || 0) + 1;
+  });
+  return { count: (rows || []).length, byUnit, byContainer,
+    retain: (rows || []).filter(r => r.retain).length,
+    unknown: (rows || []).filter(r => r.qtyNum == null).length };
+}
+function smpTotalText(totals){
+  const vols = Object.entries(totals.byUnit).map(([u, v]) => `${v} ${u}`).join(' · ');
+  return `샘플 ${totals.count}개${vols ? ` · ${vols}` : ''}${totals.retain ? ` · Retain ${totals.retain}개` : ''}`;
+}
+function smpOpenItems(batch){
+  const rows = smpBatchRows(batch);
+  return { noLims: rows.filter(r => !String(r.limsNo || '').trim()).length,
+    fail: rows.filter(r => r.judge === 'fail').length,
+    pending: rows.filter(r => r.judge === 'pending').length };
+}
+
+function smpLabelLines(row, batch){
+  return [`${batch.code || ''}`, row.no, [row.nodeName, row.point].filter(Boolean).join(' · '),
+    row.sampleType, [row.qtyText, row.container].filter(Boolean).join(' / '),
+    row.storage ? `보관 ${row.storage}` : '', (row.tests || []).join(', ')].filter(Boolean);
+}
+function smpLabelPrintHtml(batch, rows){
+  const cells = rows.map(r => `<div class="lb"><div class="lb-qr">${escapeXml(r.no)}</div>${
+    smpLabelLines(r, batch).map((l, i) => `<div class="${i === 1 ? 'lb-no' : 'lb-l'}">${escapeXml(l)}</div>`).join('')}</div>`).join('');
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeXml(batch.code || '')} 샘플 라벨</title><style>
+    body{font-family:'Malgun Gothic',sans-serif; margin:8mm;}
+    .wrap{display:grid; grid-template-columns:repeat(3, 1fr); gap:4mm;}
+    .lb{border:1px solid #333; border-radius:2mm; padding:3mm; break-inside:avoid; font-size:9pt; line-height:1.35;}
+    .lb-no{font-weight:700; font-size:10pt; margin-bottom:1mm;}
+    .lb-l{color:#333;}
+    .lb-qr{float:right; font-size:6pt; border:1px dashed #999; padding:1mm; margin-left:2mm; max-width:26mm; word-break:break-all;}
+    @page{size:A4; margin:8mm;}
+  </style></head><body><div class="wrap">${cells}</div></body></html>`;
+}
+
+function smpSetPlanDeprecated(planId, on, reason){
+  const p = (DATA.samplingPlanMaster || []).find(x => x.id === planId);
+  if(!p) return false;
+  if(on && !String(reason || '').trim()) return false;
+  const old = !!p.deprecated;
+  if(old === !!on) return false;
+  if(on){ p.deprecated = true; p.deprecatedReason = String(reason).trim(); } else { delete p.deprecated; delete p.deprecatedReason; }
+  logAudit('Master Data', on ? 'Sampling Plan 사용 중지' : 'Sampling Plan 사용 재개', `${p.no || planId}${on ? ` · ${String(reason).trim()}` : ''}`, old, !!on);
+  validateData(DATA);
+  return true;
+}
+function smpDuplicatePlan(planId){
+  const p = (DATA.samplingPlanMaster || []).find(x => x.id === planId);
+  if(!p) return null;
+  const copy = JSON.parse(JSON.stringify(p));
+  copy.id = generateNextMasterId('sampling');
+  copy.no = generateNextMasterNo('sampling');
+  delete copy.deprecated; delete copy.deprecatedReason;
+  DATA.samplingPlanMaster.push(copy);
+  logAudit('Master Data', 'Sampling Plan 복제', `${p.no || planId} → ${copy.no}`, null, copy.no);
+  validateData(DATA);
+  return copy.id;
+}
+function smpGenerateBatchSamples(batchId){
+  const b = (DATA.batchRecords || []).find(x => x.id === batchId);
+  if(!b) return 0;
+  const rows = smpPlanRows(b);
+  if(!rows.length) return 0;
+  const keep = {};
+  (b.samples || []).forEach(s => { keep[s.id] = { limsNo: s.limsNo, judge: s.judge, takenAt: s.takenAt }; });
+  b.samples = rows.map(r => Object.assign(r, keep[r.id] || {}));
+  logAudit('Batch Record', '샘플 목록 생성', `${b.code || batchId} · ${rows.length}개`, null, rows.length, { batchId });
+  validateData(DATA);
+  pcsSaveSoon();
+  return rows.length;
+}
+function smpSetSampleField(batchId, sampleId, field, value){
+  const b = (DATA.batchRecords || []).find(x => x.id === batchId);
+  if(!b || !['limsNo', 'judge', 'takenAt'].includes(field)) return false;
+  if(!brCanEditValues(b)) return false;
+  const s = (b.samples || []).find(x => x.id === sampleId);
+  if(!s) return false;
+  const v = String(value == null ? '' : value).trim();
+  if(field === 'judge' && v && !SMP_JUDGES.some(j => j[0] === v)) return false;
+  if(field === 'takenAt' && v && !/^\d{4}-\d{2}-\d{2}([ T]\d{2}:\d{2})?$/.test(v)) return false;
+  const old = s[field];
+  if((old ?? '') === v) return false;
+  if(v === '') delete s[field]; else s[field] = v;
+  logAudit('Batch Record', '샘플 기록', `${b.code || batchId} · ${s.no} · ${field === 'limsNo' ? 'LIMS 번호' : field === 'judge' ? '판정' : '채취 시각'}`, old, v, { batchId });
+  validateData(DATA);
+  pcsSaveSoon();
+  return true;
+}
+
+function smpMigrateQty(data){
+  if(!data.testMethodMaster) data.testMethodMaster = [];
+  (data.samplingPlanMaster || []).forEach(p => {
+    if(p.qtyNum !== undefined) return;
+    const q = smpParseQty(p.qty);
+    if(q.num != null){ p.qtyNum = q.num; p.qtyUnit = q.unit || 'mL'; }
+  });
+  (data.batchRecords || []).forEach(b => { if(!b.samples) b.samples = []; });
+  return data;
+}
+
+function seedTestMethods(){
+  if((DATA.testMethodMaster || []).length) return;
+  const auditLen = DATA.auditTrail.length;
+  const vol = { 'Bioburden': 45, 'Endotoxin': 5, 'Mycoplasma': 100, 'Sterility': 100 };
+  const guess = title => Object.entries(vol).find(([k]) => title.includes(k));
+  (DATA.edmsSopMaster || []).filter(d => d.category === 'Analytical Method').forEach((d, i) => {
+    const g = guess(d.title || ''), micro = /bioburden|endotoxin|mycoplasma|steril|adventitio/i.test(d.title || '');
+    DATA.testMethodMaster.push({ id: `tm_${String(i + 1).padStart(3, '0')}`, no: d.no, name: d.title,
+      minQty: g ? g[1] : 10, unit: 'mL', container: micro ? 'Novaseptum Bag/Bottle' : '15 mL Conical Tube',
+      storage: micro ? '2-8°C' : '-20°C 이하', dept: micro ? '미생물' : '이화학', edmsRef: d.id });
+  });
+  DATA.testMethodMaster.push({ id: 'tm_900', no: 'AM-RET', name: '보관용 (분석 없음)', minQty: 45, unit: 'mL',
+    container: 'Novaseptum Bag', storage: '-70°C 이하', dept: '기타', edmsRef: '' });
+  DATA.testMethodMaster.push({ id: 'tm_901', no: 'AM-TBD', name: '시험법 미정', minQty: 10, unit: 'mL',
+    container: '', storage: '', dept: '', edmsRef: '' });
+  DATA.auditTrail.length = auditLen;
+}
+function seedSamplingPlanFields(){
+  const auditLen = DATA.auditTrail.length;
+  const uoOf = name => (DATA.nodes || []).find(n => n.name === name);
+  const pick = p => {
+    if(/VCD|Glucose|Lactate/i.test(spTestText(p.test))) return { uo: 'Production Bioreactor', timepoint: 'Day 0-13', dept: '이화학' };
+    if(/Bioburden|Endotoxin|Steril/i.test(spTestText(p.test))) return { uo: 'Production Bioreactor', timepoint: '배양 종료', dept: '미생물' };
+    return { uo: 'Production Bioreactor', timepoint: 'Harvest', dept: '이화학' };
+  };
+  (DATA.samplingPlanMaster || []).forEach(p => {
+    if(p.qtyNum === undefined){ const q = smpParseQty(p.qty); if(q.num != null){ p.qtyNum = q.num; p.qtyUnit = q.unit || 'mL'; } }
+    if(p.timepoint === undefined){ const g = pick(p); p.timepoint = g.timepoint; if(!p.dept) p.dept = g.dept; }
+    if(p.times === undefined){ const t = pfdSmpPoints(p.timepoint || ''); if(t.length > 1) p.times = String(t.length); }
+    if(p.retain === undefined && /retain|보관/i.test(`${p.sampleType} ${spTestText(p.test)}`)) p.retain = true;
+    if(!p.unitOperationId){ const n = uoOf(pick(p).uo); if(n && n.pmId === p.pmId) p.unitOperationId = n.id; }
+  });
+  DATA.auditTrail.length = auditLen;
+}
+function seedBatchSamples(){
+  const auditLen = DATA.auditTrail.length;
+  (DATA.batchRecords || []).filter(b => b.status !== 'Draft' && !(b.samples || []).length).forEach(b => {
+    smpGenerateBatchSamples(b.id);
+    (b.samples || []).forEach((s, i) => {
+      if(i % 3 === 2) return;   // 일부는 아직 LIMS 번호가 없는 상태로 둔다
+      s.limsNo = `LIMS-${String(b.code || '').replace(/[^0-9]/g, '').slice(-3) || '000'}-${String(i + 1).padStart(3, '0')}`;
+      s.judge = i % 7 === 5 ? 'pending' : 'pass';
+    });
+  });
+  DATA.auditTrail.length = auditLen;
+}
+
+function openBatchSamples(batchId){
+  const b = (DATA.batchRecords || []).find(x => x.id === batchId);
+  if(!b) return;
+  goTo('batchSamples', { batchId }, { label: '샘플 목록', tag: 'SMP' });
+}
+function smpJudgeBadge(judge){
+  if(!judge) return '';
+  const label = (SMP_JUDGES.find(j => j[0] === judge) || [])[1] || judge;
+  return `<span class="br-judge ${SMP_JUDGE_CLASS[judge] || ''}" data-smp-judge="${escapeXmlAttr(judge)}">${escapeXml(label)}</span>`;
+}
+function smpUiSetSample(batchId, sampleId, field, v){ if(smpSetSampleField(batchId, sampleId, field, v)) render(); }
+function smpGenerateUi(batchId){
+  const n = smpGenerateBatchSamples(batchId);
+  if(!n) uiAlert('이 PCS에 쓸 수 있는 Sampling Plan이 없습니다. Sampling Plan Master에서 먼저 등록하세요.', { title: '샘플 목록' });
+  render();
+}
+function smpDuplicateUi(planId){
+  const id = smpDuplicatePlan(planId);
+  if(id){ STATE.masterEditor = { listKey: 'sampling', itemId: id, draft: JSON.parse(JSON.stringify((DATA.samplingPlanMaster || []).find(x => x.id === id))) }; }
+  render();
+}
+async function smpDeprecateUi(planId){
+  const p = (DATA.samplingPlanMaster || []).find(x => x.id === planId);
+  if(!p) return;
+  if(p.deprecated){ smpSetPlanDeprecated(planId, false); render(); return; }
+  const u = smpPlanUsage(planId);
+  const reason = await uiPrompt(`"${p.no || ''} ${p.sampleType || ''}"을(를) 사용 중지합니다.\n쓰이는 곳: ${u.count ? `${u.count}곳(발행된 문서는 그대로 남습니다)` : '없음'}\n새 배치·PFD 계산에서만 빠집니다.\n\n사유를 적어 주세요.`,
+    '', { title: 'Sampling Plan 사용 중지', okLabel: '사용 중지' });
+  if(reason == null || !String(reason).trim()) return;
+  smpSetPlanDeprecated(planId, true, String(reason).trim());
+  render();
+}
+function smpPrintLabels(batchId){
+  const b = (DATA.batchRecords || []).find(x => x.id === batchId), rows = smpBatchRows(b);
+  if(!rows.length){ uiAlert('인쇄할 샘플이 없습니다.', { title: '샘플 라벨' }); return; }
+  const w = window.open('', '_blank');
+  if(!w){ uiAlert('새 창이 막혔습니다. 브라우저에서 팝업을 허용한 뒤 다시 눌러 주세요.', { title: '샘플 라벨' }); return; }
+  w.document.open(); w.document.write(smpLabelPrintHtml(b, rows)); w.document.close();
+  logAudit('Batch Record', '샘플 라벨 인쇄', `${b.code || batchId} · ${rows.length}장`, null, rows.length, { batchId });
+  setTimeout(() => { try { w.focus(); w.print(); } catch(_){} }, 400);
+}
+function smpSamplesSheet(batch, rows){
+  const head = ['Sample No.', 'Unit Operation', '시점', 'Sample Type', '검체량', '단위', 'Container', 'Storage', 'Test', 'Retain', '시험 부서', '채취 시각', 'LIMS No.', '판정'];
+  return [[`${batch.code || ''} 샘플 목록`, '', `${pcsLocalTimeText ? pcsLocalTimeText(new Date().toISOString()) : ''}`], [], head,
+    ...rows.map(r => [r.no, r.nodeName, r.point, r.sampleType, r.qtyNum == null ? r.qtyText : r.qtyNum, r.qtyUnit,
+      r.container, r.storage, (r.tests || []).join(', '), r.retain ? 'Y' : '', r.dept, r.takenAt || '', r.limsNo || '',
+      (SMP_JUDGES.find(j => j[0] === r.judge) || [])[1] || ''])];
+}
+function smpTotalsSheet(totals){
+  return [['합계'], [], ['샘플 개수', totals.count], ['Retain', totals.retain], ['검체량 모름', totals.unknown], [],
+    ['단위', '합계'], ...Object.entries(totals.byUnit), [], ['Container', '개수'], ...Object.entries(totals.byContainer)];
+}
+function smpExportSamples(batchId){
+  const b = (DATA.batchRecords || []).find(x => x.id === batchId), rows = smpBatchRows(b);
+  if(!window.XLSX){ uiAlert('Excel 라이브러리(SheetJS)를 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 다시 눌러 주세요.', { title: '샘플 목록' }); return; }
+  if(!rows.length){ uiAlert('내보낼 샘플이 없습니다.', { title: '샘플 목록' }); return; }
+  const wb = XLSX.utils.book_new();
+  const add = (aoa, name, widths) => { const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = widths.map(w => ({ wch: w })); XLSX.utils.book_append_sheet(wb, ws, name); };
+  add(smpSamplesSheet(b, rows), '샘플 목록', [22, 20, 12, 22, 9, 6, 20, 14, 28, 7, 10, 16, 18, 9]);
+  add(smpTotalsSheet(smpTotals(rows)), '합계', [26, 12]);
+  XLSX.writeFile(wb, `샘플목록_${String(b.code || batchId).replace(/[^\w가-힣.-]+/g, '_')}.xlsx`);
+  logAudit('Batch Record', '샘플 목록 Excel', `${b.code || batchId} · ${rows.length}개`, null, rows.length, { batchId });
+}
+function smpRowHtml(b, r, editable){
+  const inp = (field, value, ph, width) => `<input class="field-input mono" style="width:${width}px;" value="${escapeXmlAttr(value || '')}" placeholder="${escapeXmlAttr(ph)}"
+    data-smp-${field}="${escapeXmlAttr(r.id)}" ${editable ? pcsOn('change', 'pcsCallWithValue', ['smpUiSetSample', b.id, r.id, field]) : 'disabled'}>`;
+  const sel = `<select class="pfd-detail-select" data-smp-judge-sel="${escapeXmlAttr(r.id)}" ${editable ? pcsOn('change', 'pcsCallWithValue', ['smpUiSetSample', b.id, r.id, 'judge']) : 'disabled'}>
+    ${SMP_JUDGES.map(([v, l]) => `<option value="${v}" ${r.judge === v || (!r.judge && !v) ? 'selected' : ''}>${escapeXml(l)}</option>`).join('')}</select>`;
+  return `<tr data-smp-row="${escapeXmlAttr(r.id)}"${r.retain ? ' data-smp-retain' : ''}>
+    <td class="mono">${escapeXml(r.no)}</td>
+    <td>${escapeXml(r.nodeName || '-')}<br><span class="mb-uo-sub">${escapeXml(r.point || '')}</span></td>
+    <td>${escapeXml(r.sampleType)}${r.retain ? ' <span class="lane-count-tag">Retain</span>' : ''}</td>
+    <td class="mono">${escapeXml(r.qtyNum == null ? (r.qtyText || '–') : `${r.qtyNum} ${r.qtyUnit}`)}</td>
+    <td>${escapeXml(r.container || '-')}</td><td>${escapeXml(r.storage || '-')}</td>
+    <td>${escapeXml((r.tests || []).join(', ') || '-')}<br><span class="mb-uo-sub">${escapeXml(r.dept || '')}</span></td>
+    <td>${inp('takenAt', r.takenAt, 'YYYY-MM-DD', 108)}</td>
+    <td>${inp('limsNo', r.limsNo, 'LIMS 번호', 120)}</td>
+    <td>${sel}${smpJudgeBadge(r.judge)}</td></tr>`;
+}
+function renderBatchSamples(){
+  const ctx = getActiveTab().ctx, b = (DATA.batchRecords || []).find(x => x.id === ctx.batchId);
+  if(!b) return `<p>Batch Record를 찾을 수 없습니다.</p>`;
+  const rows = smpBatchRows(b), totals = smpTotals(rows), open = smpOpenItems(b);
+  const saved = (b.samples || []).length > 0, editable = brCanEditValues(b);
+  const planIssues = smpActivePlans(b.pmId).map(p => [p, smpPlanIssues(p)]).filter(([, x]) => x.length);
+  return `
+    <div class="view-header">
+      <div>
+        <span class="view-eyebrow">배치 샘플 목록 · ${escapeXml(b.code || '')}</span>
+        <h1 class="view-title">${escapeXml(b.productName || b.code || '')}</h1>
+        <p class="view-sub">Sampling Plan으로 만든 채취 목록입니다. 시험 결과는 LIMS에서 보고, 여기에는 LIMS 번호와 판정만 적습니다.</p>
+      </div>
+      <div class="view-actions">
+        <button class="btn" data-smp-gen ${pcsOn('click', 'smpGenerateUi', [b.id])} title="지금 Sampling Plan으로 목록을 다시 만듭니다(적어 둔 LIMS 번호·판정은 남습니다)">${icon('refresh')} ${saved ? '목록 다시 만들기' : '목록 만들기'}</button>
+        <button class="btn" data-smp-xlsx ${pcsOn('click', 'smpExportSamples', [b.id])}>${icon('download')} Excel</button>
+        <button class="btn" data-smp-label ${pcsOn('click', 'smpPrintLabels', [b.id])}>${icon('fileText')} 라벨 인쇄</button>
+        <button class="btn" ${pcsOn('click', 'openBatchRecord', [b.id])}>${icon('bottle')} Batch Record</button>
+      </div>
+    </div>
+    <div class="card" style="padding:14px 16px; margin-bottom:16px;" data-smp-summary>
+      <div class="dr-kpis">
+        <span class="dr-kpi" data-smp-total>${escapeXml(smpTotalText(totals))}</span>
+        <span class="dr-kpi ${open.fail ? 'bad' : 'good'}" data-smp-fail="${open.fail}">부적합 ${open.fail}</span>
+        <span class="dr-kpi ${open.pending ? 'warn' : 'good'}" data-smp-pending="${open.pending}">시험 중 ${open.pending}</span>
+        <span class="dr-kpi ${open.noLims ? 'warn' : 'good'}" data-smp-nolims="${open.noLims}">LIMS 번호 없음 ${open.noLims}</span>
+      </div>
+      ${!saved && rows.length ? `<p class="mb-uo-sub" data-smp-preview>아직 기록으로 굳히지 않은 미리 보기입니다 — "목록 만들기"를 누르면 이 배치의 기록이 됩니다.</p>` : ''}
+      ${!rows.length ? `<p class="mb-uo-sub" data-smp-empty>이 PCS에 등록된 Sampling Plan이 없습니다. Sampling Plan Master에서 먼저 등록하세요.</p>` : ''}
+      ${totals.unknown ? `<p class="mb-uo-sub" data-smp-unknown style="color:var(--amber-600);">검체량이 숫자가 아닌 샘플 ${totals.unknown}개는 합계에서 빠졌습니다.</p>` : ''}
+      ${!editable && rows.length ? `<p class="mb-uo-sub" data-smp-locked>이 배치는 지금 기록을 고칠 수 없는 상태입니다.</p>` : ''}
+    </div>
+    ${planIssues.length ? `<div class="dr-issue-group warn" data-smp-plan-issues>
+      <div class="dr-issue-head">⚠ Sampling Plan에서 빠진 것 <span class="dr-n">${planIssues.length}</span>
+        <span class="mb-uo-sub">검체량·횟수·용기·보관 조건이 없으면 합계와 준비 수량이 맞지 않습니다</span></div>
+      <ul class="dr-issue-list">${planIssues.map(([p, x]) => `<li data-smp-plan-issue="${escapeXmlAttr(p.id)}">${escapeXml(`${p.no || ''} ${p.sampleType || ''}: ${x.join(', ')}`)}</li>`).join('')}</ul></div>` : ''}
+    <div class="card" style="padding:14px 16px;">
+      <div class="field-label">${icon('target')}샘플 ${rows.length}개</div>
+      <table class="wi-sampling-table" data-smp-table>
+        <thead><tr><th>Sample No.</th><th>Unit Operation · 시점</th><th>Sample Type</th><th>검체량</th><th>Container</th><th>Storage</th><th>Test · 부서</th><th>채취 시각</th><th>LIMS No.</th><th>판정</th></tr></thead>
+        <tbody>${rows.map(r => smpRowHtml(b, r, editable && saved)).join('') || `<tr><td colspan="10" class="mb-uo-sub">샘플이 없습니다.</td></tr>`}</tbody></table>
+      <p class="mb-uo-sub" style="margin-top:8px;">용기별 준비 수량: ${escapeXml(Object.entries(totals.byContainer).map(([c, n]) => `${c} ${n}개`).join(' · ') || '-')}</p>
+    </div>`;
+}
+
+function pcsReportSamplingHtml(pm){
+  const plans = smpActivePlans(pm.id);
+  if(!plans.length) return '';
+  const rows = plans.map((p, i) => {
+    const q = smpQtyOf(p), t = smpTimesOf(p), node = p.unitOperationId ? uoNode(p.unitOperationId) : null;
+    return `<tr data-report-smp-row="${escapeXmlAttr(p.id)}"><td class="mono">${escapeXml(p.no || String(i + 1))}</td>
+      <td>${escapeXml(p.sampleType || '-')}</td><td>${escapeXml((node && node.name) || '-')}</td>
+      <td>${escapeXml(p.timepoint || '-')}</td><td class="mono">${t.has ? t.n : '–'}</td>
+      <td class="mono">${escapeXml(q.has ? `${q.num} ${q.unit}` : (q.text || '–'))}</td>
+      <td>${escapeXml(p.container || '-')}</td><td>${escapeXml(p.storage || '-')}</td>
+      <td>${escapeXml(spTestText(p.test) || '-')}</td><td>${p.retain ? 'Y' : ''}</td><td>${escapeXml(p.dept || '-')}</td></tr>`;
+  }).join('');
+  const miss = plans.filter(p => smpPlanIssues(p).length).length;
+  return `<div class="pcs-table-caption">Table 4 — Sampling Plan (공정·시점·횟수·검체량)</div>
+    <table class="pcs-report-table" data-report-smp><thead><tr><th>No</th><th>Sample Type</th><th>Unit Operation</th><th>시점</th><th>횟수</th><th>검체량</th><th>Container</th><th>Storage</th><th>Test</th><th>Retain</th><th>부서</th></tr></thead>
+      <tbody>${rows}</tbody></table>
+    ${miss ? `<p class="pcs-report-p" data-report-smp-missing style="color:#B45309;">빠진 칸이 있는 계획 ${miss}건 — 검체량·횟수·용기·보관 조건을 채우세요.</p>` : ''}`;
+}
 function closeSSRModal(){ STATE._ssrModal = null; renderSSRModal(); }
 function toggleSSRTest(title, checked){
   if(!STATE._ssrModal?.draft) return;
@@ -13867,8 +14328,8 @@ function renderWiSamplingModal(m){
         <div class="wi-modal-body">
           <div class="wi-modal-search"><input type="text" placeholder="Search" value="${escapeXmlAttr(m.query||'')}" data-on-input="setWiModalQuery_f29c79">${icon('search')}</div>
           ${!master.length ? `<div style="padding:18px; text-align:center; color:var(--ink-400); font-size:12.5px;">이 Unit Operation에 등록된 Sampling Point가 없습니다.<br>Process Map에서 먼저 Sampling Point List에 항목을 가져오세요.</div>` : ''}
-          <table class="wi-modal-table"><thead><tr><th></th><th>No.</th><th>Sample Type</th><th>Test</th><th>Qty</th></tr></thead><tbody>
-            ${items.map(r=>`<tr data-on-click="toggleWiModalCheck" data-a-click="${pcsArgs([String(r.id)])}" style="cursor:pointer;"><td><input type="checkbox" class="wi-modal-checkbox" ${m.checked.has(r.id)?'checked':''} data-on-click="stopPropagation_b3bf1c" data-a-click="${pcsArgs([String(r.id)])}"></td><td class="cell-mono">${r.no}</td><td>${escapeXml(r.sampleType)}</td><td>${escapeXml(spTestText(r.test)||'-')}</td><td>${escapeXml(r.qty||'-')}</td></tr>`).join('') || `<tr><td colspan="5" style="text-align:center; padding:16px; color:var(--ink-400);">검색 결과가 없습니다.</td></tr>`}
+          <table class="wi-modal-table"><thead><tr><th></th><th>No.</th><th>Sample Type</th><th>Test</th><th>시점</th><th>횟수</th><th>검체량</th><th>Storage</th></tr></thead><tbody>
+            ${items.map(r=>`<tr data-on-click="toggleWiModalCheck" data-a-click="${pcsArgs([String(r.id)])}" style="cursor:pointer;"><td><input type="checkbox" class="wi-modal-checkbox" ${m.checked.has(r.id)?'checked':''} data-on-click="stopPropagation_b3bf1c" data-a-click="${pcsArgs([String(r.id)])}"></td><td class="cell-mono">${r.no}</td><td>${escapeXml(r.sampleType)}</td><td>${escapeXml(spTestText(r.test)||'-')}</td><td>${escapeXml(r.timepoint||'-')}</td><td class="cell-mono">${smpTimesOf(r).has?smpTimesOf(r).n:'–'}</td><td class="cell-mono">${escapeXml(smpQtyOf(r).has?`${smpQtyOf(r).num} ${smpQtyOf(r).unit}`:(r.qty||'–'))}</td><td>${escapeXml(r.storage||'-')}</td></tr>`).join('') || `<tr><td colspan="8" style="text-align:center; padding:16px; color:var(--ink-400);">검색 결과가 없습니다.</td></tr>`}
           </tbody></table>
         </div>
         <div class="wi-modal-footer">
@@ -14698,6 +15159,7 @@ function renderBatchSection(){
   if(!batch.finalApproval) batch.finalApproval = { reviewer:{ signed:false }, approver:{ signed:false }, qaApproval:{ signed:false } };
   const btn = (label, fn, args, act, primary, ic)=>{ const m = act ? pcsMay(act) : { ok:true }; return `<button class="btn ${primary && m.ok ? 'btn-primary' : ''}" ${m.ok ? pcsOn('click', fn, args) : `disabled title="${escapeXmlAttr(m.reason)}"`}>${ic ? icon(ic) : ''}<span style="margin-left:4px;">${label}</span></button>`; };
   const acts = [btn('BR Report', 'openBrReport', [batch.id], null, ['Approved','Closed'].includes(batch.status), 'fileText'),
+    btn('샘플 목록', 'openBatchSamples', [batch.id], null, false, 'target'),   // v156: QC 샘플링
     batch.status === 'Draft' ? btn('Start Batch Record', 'startBatchRecord', [batch.id], 'br.record', true, 'check') : '',
     batch.status === 'Under Review' ? btn('작업으로 돌려보내기', 'setBatchStatus', [batch.id, 'Open'], 'br.return', false) : '',
     batch.status === 'Deviation' ? btn('다시 기록하기', 'setBatchStatus', [batch.id, 'Open'], 'br.return', true) : '',
@@ -27741,7 +28203,7 @@ function pfdBoardSetCallout(nodeId, textId, on){
 }
 
 const PCS_APP_ID = 'pcs-platform';
-const PCS_SCHEMA_VERSION = 5;   // v154: 기록 칸의 기준(Set Point·범위·CPP), 자재 Lot·날짜별 기록·Deviation · v148: 배치 서명을 단계마다 따로, 현지 시각 · v113: Mass Balance Step의 주인 UO(stream.nodeId), v119: 승인 버전의 구조
+const PCS_SCHEMA_VERSION = 6;   // v156: Sampling Plan 검체량을 숫자로(qtyNum·qtyUnit), 시험법 마스터, 배치 샘플 목록 · v154: 기록 칸의 기준(Set Point·범위·CPP), 자재 Lot·날짜별 기록·Deviation · v148: 배치 서명을 단계마다 따로, 현지 시각 · v113: Mass Balance Step의 주인 UO(stream.nodeId), v119: 승인 버전의 구조
 const PCS_DB_NAME = 'pcs_platform_demo2';
 const PCS_DB_STORE = 'documents';
 const PCS_DOC_KEY = 'main';
@@ -27752,6 +28214,7 @@ const PCS_MIGRATIONS = {
   3: data => pmMigrateVersionTrees(data),   // v119: 승인된 Process Map의 마지막 버전에 구조(버전 간 구조 비교)
   4: data => pcsMigrateLocalTimes(brMigrateSigns(data)),   // v148
   5: data => brMigrateSpecs(data),   // v154: 예전 판의 기록 칸에 기준을 채운다
+  6: data => smpMigrateQty(data),   // v156: 글자 검체량("10 mL")을 숫자로 옮긴다
 };
 
 function pcsSaveSoon(){ const p = pcsPersist; if(!p || !p.adapter) return; if(p.soon) clearTimeout(p.soon); p.soon = setTimeout(()=>{ p.soon = null; pcsSaveNow().catch(()=>{}); }, 60); }
@@ -31750,31 +32213,38 @@ function pfdSmpPoints(text){
   return out;
 }
 function pfdSmpRows(g, code, plans){
-  if(g.plan) return (plans || []).map(p=>({ desc: p.sampleType || '', vol: p.qty || '', container: p.container || '', test: spTestText(p.test) || '', kind: g.kind || 'master' }));
+  /* v156 F-5: 계획 묶음은 계획에 적은 배치당 횟수(times)를 함께 준다 — 전에는 빈도를 무시해 자재 수량이 적게 나왔다 */
+  if(g.plan) return (plans || []).map(p=>{ const q = smpQtyOf(p), t = smpTimesOf(p);
+    return { desc: [p.sampleType || '', p.timepoint ? `(${p.timepoint})` : ''].filter(Boolean).join(' '), vol: q.has ? `${q.num} ${q.unit}` : (p.qty || ''),
+      container: p.container || '', test: spTestText(p.test) || '', kind: g.kind || 'master', times: t.n, timesKnown: t.has };
+  });
   const rows = [];
   pfdSmpPoints(g.points).forEach(pt=>(g.tests || []).filter(t=>String(t.t || '').trim()).forEach(t=>{
-    const base = { desc: [g.name, pt].filter(Boolean).join(' ') + (code ? `_${code}` : ''), vol: t.vol || '', container: g.container || '', kind: g.kind || 'master' };
+    const base = { desc: [g.name, pt].filter(Boolean).join(' ') + (code ? `_${code}` : ''), vol: t.vol || '', container: g.container || '', kind: g.kind || 'master', times: 1, timesKnown: true };
     rows.push(Object.assign({}, base, { test: t.t })); if(t.retain) rows.push(Object.assign({}, base, { test: `${t.t} (Retain)` }));
   }));
   return rows;
 }
-function pfdSmpQty(g, nRows, nPoints){
+function pfdSmpQty(g, nRows, nPoints, unknown){
   const margin = Math.max(0, Math.round(pfdNumOrNull(g.margin) || 0)), pack = Math.max(1, Math.round(pfdNumOrNull(g.pack) || 1));
+  const tail = unknown ? ' · 빈도 미반영' : '';
   if(g.plan && !nRows) return { qty: 0, note: '' };
-  if(g.rule === 'point') return { qty: nPoints + margin, note: nPoints ? `시점 ${nPoints}회${margin ? ` + 여유 ${margin}` : ''}` : margin ? '직접 적은 수량' : '' };
-  return { qty: Math.ceil((nRows + margin) / pack), note: `검체 ${nRows}개${margin ? ` + 여유 ${margin}개` : ''}${pack > 1 ? ` ÷ ${pack}` : ''}` };
+  if(g.rule === 'point') return { qty: nPoints + margin, note: (nPoints ? `시점 ${nPoints}회${margin ? ` + 여유 ${margin}` : ''}` : margin ? '직접 적은 수량' : '') + (nPoints || margin ? tail : '') };
+  return { qty: Math.ceil((nRows + margin) / pack), note: `검체 ${nRows}개${margin ? ` + 여유 ${margin}개` : ''}${pack > 1 ? ` ÷ ${pack}` : ''}${tail}` };
 }
+function pfdSmpCount(rows){ return (rows || []).reduce((a, r) => a + Math.max(1, Math.round(r.times || 1)), 0); }
 function pfdSmpMaterials(groups, code, planOf){
   const by = new Map();
   (groups || []).forEach(g=>{
     if(!g.matId) return;
     const rows = pfdSmpRows(g, code, planOf ? planOf(g) : []), k = (g.kind || 'master') + '|' + g.matId, e = by.get(k) || { kind: g.kind || 'master', matId: g.matId, rowN:0, margin:0, pack:1, pts:0, ptMargin:0 };
-    if(g.rule === 'point'){ e.pts += g.plan ? rows.length : pfdSmpPoints(g.points).length; e.ptMargin += Math.max(0, Math.round(pfdNumOrNull(g.margin) || 0)); }
-    else { e.rowN += rows.length; e.margin += Math.max(0, Math.round(pfdNumOrNull(g.margin) || 0)); e.pack = Math.max(e.pack, Math.round(pfdNumOrNull(g.pack) || 1)); }
+    if(rows.some(r => r.timesKnown === false)) e.unknown = true;   // v156
+    if(g.rule === 'point'){ e.pts += g.plan ? pfdSmpCount(rows) : pfdSmpPoints(g.points).length; e.ptMargin += Math.max(0, Math.round(pfdNumOrNull(g.margin) || 0)); }
+    else { e.rowN += pfdSmpCount(rows); e.margin += Math.max(0, Math.round(pfdNumOrNull(g.margin) || 0)); e.pack = Math.max(e.pack, Math.round(pfdNumOrNull(g.pack) || 1)); }
     by.set(k, e);
   });
   return [...by.values()].map(e=>{
-    const a = e.pts || e.ptMargin ? pfdSmpQty({ rule:'point', margin:e.ptMargin }, 0, e.pts) : { qty:0, note:'' }, b = e.rowN ? pfdSmpQty({ rule:'row', margin:e.margin, pack:e.pack }, e.rowN, 0) : { qty:0, note:'' };
+    const a = e.pts || e.ptMargin ? pfdSmpQty({ rule:'point', margin:e.ptMargin }, 0, e.pts, e.unknown) : { qty:0, note:'' }, b = e.rowN ? pfdSmpQty({ rule:'row', margin:e.margin, pack:e.pack }, e.rowN, 0, e.unknown) : { qty:0, note:'' };
     return { kind:e.kind, matId:e.matId, qty:a.qty + b.qty, note:[a.note, b.note].filter(Boolean).join(' / ') };
   }).filter(e=>e.qty > 0);
 }
@@ -35536,6 +36006,9 @@ seedMbFormulas();       // v123: 17d_mb_formula.js — Step 값을 Parameter Mas
 seedMbVessels();        // v127: 17e_mb_compare.js — 참고 PCS Step의 회수 탱크(용량)
 seedReferenceBomRules();   // v113: 17b_uo_mass_balance.js — v133: 시나리오 복제 전에(예전에는 복제 뒤라 시나리오 PCS에 규칙이 없었다)
 brMigrateSpecs(DATA);   // v154: 시드로 만든 MBR·BR 기록 칸에도 기준(Set Point·범위·CPP)을 채운다
+seedTestMethods();      // v156: 09f_sampling.js — 시험법 마스터(EDMS 분석법에서)
+seedSamplingPlanFields();   // v156: 예시 계획에 공정·시점·횟수·숫자 검체량
+seedBatchSamples();     // v156: 시작한 배치의 샘플 목록(계획 칸을 채운 뒤에 만든다)
 seedSolutionPreps();    // v152: 09e_solution.js — 조제 공정(배지·버퍼 조성과 조제 Step)
 seedMbBomLink();        // v133: 17c_mb_model.js — 용출 버퍼 추가 투입 줄 → BOM Material
 seedTiterScenario();    // v127: 07k_pm_scenario.js — Titer 10 g/L 시나리오 PCS(참고 PDF 3쪽)
@@ -36723,6 +37196,7 @@ const PCS_CALLABLE = new Set([
   'wiUiSetParamMaster', 'wiUiSetImageCaption', 'wiPickStepImage', 'wiRemoveStepImage',   // v153: WI
   'brUiSetLot', 'brUiSetDaily', 'brUiAddDailyDate', 'brAddDeviationUi', 'brDeviationNextUi',   // v154: BR
   'openDryRun', 'drSetSite', 'drUiSetDuration', 'drOpenIssue',   // v155: 가상 배치 돌려 보기
+  'openBatchSamples', 'smpUiSetSample', 'smpGenerateUi', 'smpExportSamples', 'smpPrintLabels', 'smpDuplicateUi', 'smpDeprecateUi',   // v156: QC 샘플링
   'dashboardOpenItem',
   'globalSearchOpen',
   'globalSearchSetQuery',
@@ -37192,6 +37666,7 @@ const PCS_HANDLERS = {
   pxSkip_h(event, a){ if(this.checked) pxUi.skip.delete(a[0]); else pxUi.skip.add(a[0]); renderPfdPptx(); },
   pxMat_h(event, a){ if(pfdKeepFocusBusy) return; pxUi.plan.mats[a[0]][a[1]] = this.value.trim(); },
   masterMulti_h(event, a){ toggleMasterEditorMulti(a[0], a[1], this.checked); },
+  masterBool_h(event, a){ setMasterEditorField(a[0], this.checked); },   // v156: Retain 같은 예·아니오 칸
   /* v138 PFD: 채움 높이·같은 것 개수·16:9 틀 */
   pfdBoardSetFill(event, a){ pfdSetFillPct(a[0], a[1], this.value); renderPfdBoardCanvas(); refreshPfdBoardRightPanel(); },
   pfdBoardSetMulti(event, a){ pfdSetMulti(a[0], a[1], this.value); renderPfdBoardCanvas(); refreshPfdBoardRightPanel(); },
