@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="pcs-api-base" content="">
 <meta name="pcs-firebase" content="{&quot;apiKey&quot;:&quot;AIzaSyASB4CKv15IwJUp8pIVKXFtOYwKlY7y1es&quot;,&quot;databaseURL&quot;:&quot;https://pcs-demo-18101-default-rtdb.asia-southeast1.firebasedatabase.app&quot;}">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-s1/JPeHaWuEM4jCWMz9cm19WmCo4pEZDd7yAIz0a2R8=' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-UiNUlamDwIyP0v+rRxhJqp/amjwrhjyKhFYfU6Kc+uc=' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>PCS Platform · Process Control System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -2766,6 +2766,26 @@ v131 Process Map — 창 높이에 맞춘 앱 화면(페이지는 스크롤하�
 .br-judge.bad{background:#FDECEA; color:#B3261E;}
 .br-judge.warn{background:#FFF8EA; color:#8A5A00;}
 .br-oos-n{color:#B3261E; font-weight:700;}
+.dr-kpis { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+.dr-kpi { font-size:12px; font-weight:600; padding:4px 10px; border-radius:999px; background:var(--line-soft); color:var(--ink-700); border:1px solid var(--line); }
+.dr-kpi.good { background:var(--teal-50); color:var(--teal-600); border-color:var(--teal-600); }
+.dr-kpi.warn { background:var(--amber-50); color:var(--amber-600); border-color:var(--amber-600); }
+.dr-kpi.bad  { background:var(--pink-50);   color:var(--red-700);   border-color:var(--red-600); }
+.dr-track { position:relative; height:20px; background:var(--line-soft); border-radius:4px; overflow:hidden; }
+.dr-bar { position:absolute; top:0; height:20px; border-radius:4px; font-size:10px; line-height:20px; color:#fff; text-align:center; white-space:nowrap; overflow:hidden; background:var(--blue-600); }
+.dr-bar.prep { background:var(--amber-600); }
+.dr-bar.expand { background:var(--teal-600); }
+.dr-bar.produce { background:var(--burgundy-700); }
+.dr-nodur { font-size:11px; color:var(--red-600); padding-left:4px; line-height:20px; }
+.dr-issue-group { border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin-bottom:10px; }
+.dr-issue-group.error { border-color:var(--red-600); background:var(--pink-50); }
+.dr-issue-group.warn  { border-color:var(--amber-600); background:var(--amber-50); }
+.dr-issue-head { font-size:13px; font-weight:700; display:flex; gap:8px; align-items:baseline; flex-wrap:wrap; }
+.dr-issue-head .dr-n { font-size:11px; background:var(--card); border:1px solid var(--line); border-radius:999px; padding:1px 7px; }
+.dr-issue-list { margin:6px 0 0; padding-left:18px; font-size:12px; color:var(--ink-700); }
+.dr-issue-list li { margin:2px 0; }
+.dr-go { background:none; border:0; padding:2px 0; font:inherit; color:inherit; text-align:left; cursor:pointer; text-decoration:underline; text-decoration-color:var(--line); text-underline-offset:3px; }
+.dr-go:hover, .dr-go:focus-visible { text-decoration-color:currentColor; }
 </style>
 </head>
 <body>
@@ -5258,6 +5278,7 @@ function render(){
     case 'massBalanceList': html = renderPmExplorer(); break;   // v121: Mass Balance 목록은 Process Map 목록의 "누적 수율" 열로 옮겼다(예전 탭)
     case 'massBalanceEdit': html = renderMassBalanceEdit(); break;
     case 'mbCompare': html = renderMbCompare(); break;   // v127 시나리오 비교
+    case 'batchDryRun': html = renderDryRun(); break;   // v155 가상 배치
     case 'mbrMasterList': html = renderMbrMasterList(); break;
     case 'brMasterList': html = renderBrMasterList(); break;
     case 'pfd': html = renderPfdBoard(); break;
@@ -5283,9 +5304,17 @@ function render(){
 }
 
 
-var PCS_APP_VERSION = 'v154';
+var PCS_APP_VERSION = 'v155';
 
 const PCS_RELEASE_NOTES = [
+  { version: 'v155', date: '2026-12-24', title: "가상 배치 돌려 보기 — 실제로 걸기 전에 막힐 곳 찾기",
+    items: [
+      "Mass Balance 화면에 '가상 배치 돌려 보기'가 생겼습니다. Step을 시간 순서로 늘어놓은 시간표가 나오고, 운전 시간을 그 자리에서 고칠 수 있습니다.",
+      "조제가 늦거나 모자람, 유효시간 지남, 용기 넘침·겹침, 장비 겹침, 지시서·기록 칸·소요량이 빠진 곳을 한 번에 찾아 '막는 문제'와 '볼 것'으로 나눠 보여 줍니다.",
+      "문제 줄을 누르면 고칠 곳(Mass Balance Step, 지시서, 자재 목록)이 바로 열립니다.",
+      "예시 PCS의 운전 시간은 화면을 보여 주기 위한 가상 값입니다.",
+    ],
+    try: ["Mass Balance → 가상 배치 돌려 보기", "시간표에서 운전 시간을 바꿔 전체 시간 보기", "찾은 문제를 눌러 고칠 곳 열기"] },
   { version: 'v154', date: '2026-12-23', title: "Batch Record — 기준으로 판정하고, Lot을 남기고, 일탈을 기록",
     items: [
       "기록 칸에 기준과 판정이 나옵니다. Parameter Master에 연결된 항목은 Set Point·기준 범위·CPP가 함께 보이고, 적어 넣으면 적합·기준 밖·숫자 아님을 바로 알려 줍니다.",
@@ -13167,6 +13196,11 @@ function seedSolutionPreps(){
   prep('nt_media_prep', 'Production Medium Prep', 'mat_prod_medium', 'eq_media_vessel', 5);
   prep('nt_buffer_prep', 'PBS Prep', 'mat_pbs', 'eq_10kl_vessel', 10);
   prep('nt_buffer_prep', 'Equilibration Buffer Prep', 'mat_naoh', 'eq_10kl_vessel', 10);
+  /* v155: 운전 시간(h) — 가상 배치 일정을 보여 주기 위한 예시 값(실제 공정 값이 아니다) */
+  const HOURS = { 'Production Medium Prep': 8, 'PBS Prep': 6, 'Equilibration Buffer Prep': 6, 'Cell Expansion (Flask/Cell Stack)': 72,
+    'Wave Bioreactor (Cellbag 50L)': 72, 'N-1 Seed Bioreactor (200L)': 72, 'Production Bioreactor (2000L)': 240, 'Protein A Capture': 24,
+    'Low pH VI': 4, 'Depth Filtration': 6, 'MMC Polishing': 20, 'CEX Polishing': 20, 'Viral Filtration': 8, 'UF/DF': 10 };
+  DATA.processMaps.forEach(pm => mbOrderedStreams(pm.id).forEach(s => { if(HOURS[s.stepName] && s.durationH == null) s.durationH = String(HOURS[s.stepName]); }));
   validateData(DATA);
   DATA.auditTrail.length = auditLen;
 }
@@ -15284,6 +15318,245 @@ function seedBrGmpRecords(){
   }
   validateData(DATA);
   DATA.auditTrail.length = auditLen;
+}
+
+const DR_ISSUE_KINDS = {
+  'no-duration':  { label: '운전 시간 없음',   level: 'warn',  hint: 'Step에 운전 시간(h)을 넣어야 일정을 세울 수 있습니다' },
+  'supply-late':  { label: '조제가 늦음',      level: 'error', hint: '쓰는 Step보다 조제가 늦게 끝납니다 — 조제 순서를 앞으로 옮기세요' },
+  'supply-short': { label: '조제량 모자람',    level: 'error', hint: '만드는 양이 쓰는 양보다 적습니다' },
+  'supply-none':  { label: '조제 공정 없음',   level: 'warn',  hint: '조제하는 Step이 없습니다 — 만들어 쓰면 조제 Step을 넣고, 완제품을 사서 쓰면 그대로 두세요' },
+  'hold-expired': { label: '유효시간 지남',    level: 'error', hint: '조제 완료부터 마지막 사용까지가 유효시간(hold time)보다 깁니다 — 조제 Step을 하나 더 넣어 나눠 만드세요' },
+  'hold-unknown': { label: '유효시간 없음',    level: 'warn',  hint: '용액 조성에 유효시간(h)이 없어 기한을 볼 수 없습니다' },
+  'vessel-over':  { label: '용기 넘침',        level: 'error', hint: '회수량이 용기 용량보다 큽니다' },
+  'vessel-clash': { label: '용기 겹침',        level: 'error', hint: '같은 용기를 시간이 겹치는 두 Step이 씁니다' },
+  'equip-clash':  { label: '장비 겹침',        level: 'warn',  hint: '같은 장비를 시간이 겹치는 두 Step이 씁니다' },
+  'no-wi':        { label: '지시서 없음',      level: 'error', hint: 'Unit Operation에 Work Instruction 단계가 없습니다' },
+  'no-record':    { label: '기록 칸 없음',     level: 'warn',  hint: '지시서에 기록할 Parameter가 없습니다' },
+  'no-qty':       { label: '소요량 모름',      level: 'warn',  hint: 'BOM 소요량 규칙이 없어 자재를 얼마나 쓰는지 모릅니다' },
+};
+const DR_LEVEL_RANK = { error: 0, warn: 1, info: 2 };
+
+function drDurationOf(s){
+  const n = mbNum(s && s.durationH);
+  return (n != null && !Number.isNaN(n) && n > 0) ? { h: n, has: true } : { h: 0, has: false };
+}
+
+function drSchedule(pmId, site){
+  const pfx = site === 'receiving' ? 'r_' : 's_';
+  const list = mbOrderedStreams(pmId);
+  const rowOf = s => {
+    const d = drDurationOf(s), node = (getProcessNodes(pmId) || []).find(n => n.id === s.nodeId) || {};
+    const bucket = s.nodeId ? ensureNodeListBucket(s.nodeId) : { equipment: [] };
+    return { s, id: s.id, nodeId: s.nodeId, nodeName: node.name || s.nodeId || '', name: s.stepName || 'Step',
+      kind: mbStepKind(s), durH: d.h, hasDur: d.has, vessel: s[pfx + 'vessel'] || '',
+      equip: (bucket.equipment || []).slice(), out: mbTotalNum(s, s[pfx + 'output']) };
+  };
+  const rows = list.map(rowOf);
+  /* 1) 제품 흐름(조제가 아닌 Step)을 이어 붙인다 */
+  let t = 0;
+  rows.forEach(r => { if(r.kind === 'prep') return; r.startH = t; r.endH = t + r.durH; t = r.endH; });
+  /* 2) 조제 Step은 그 용액을 처음 쓰는 제품 Step 직전에 끝나게 둔다 */
+  const placed = [], groups = {};
+  rows.forEach(r => { if(r.kind === 'prep'){ const k = r.s.solutionId || r.id; (groups[k] = groups[k] || []).push(r); } });
+  Object.values(groups).forEach(preps => {
+    const sid = preps[0].s.solutionId;
+    const uses = sid ? rows.filter(x => x.kind !== 'prep' && drUsesSolution(x.s, sid)) : [];
+    drSplitUses(uses, preps.length, sid ? solRecipeOf(getMasterItem('material', sid) || {}).holdH : null).forEach((covers, i) => {
+      const r = preps[i];
+      r.covers = covers;
+      r.endH = covers.length ? covers[0].startH : (uses.length ? uses[0].startH : 0);
+      r.startH = r.endH - r.durH;
+      /* 같은 용기를 쓰는 다른 조제가 있으면 그 앞으로 당긴다(도구가 스스로 만든 겹침을 문제로 세지 않는다) */
+      for(let guard = 0; r.vessel && r.durH > 0 && guard < rows.length; guard++){
+        const hit = placed.find(x => x.vessel === r.vessel && x.startH < r.endH - 1e-9 && r.startH < x.endH - 1e-9);
+        if(!hit) break;
+        r.endH = hit.startH; r.startH = r.endH - r.durH;
+      }
+      placed.push(r);
+    });
+  });
+  return { rows, totalH: t, pfx };
+}
+function drSplitUses(uses, n, holdH){
+  const out = Array.from({ length: n }, () => []);
+  let i = 0;
+  uses.forEach(u => {
+    if(out[i].length && holdH != null && i < n - 1 && drLastDrawH(u) - out[i][0].startH > holdH) i++;
+    out[i].push(u);
+  });
+  return out;
+}
+function drUsesSolution(s, materialId){
+  if(!s || !s.nodeId || !materialId) return false;
+  const bucket = ensureNodeListBucket(s.nodeId);
+  return (bucket.material || []).includes(materialId);
+}
+
+function drLastDrawH(r){ return (r.kind === 'expand' || r.kind === 'produce') ? r.startH : r.endH; }
+
+function drSolutionNeeds(pmId, site, batches){
+  const sch = drSchedule(pmId, site);
+  const used = new Set();
+  sch.rows.forEach(r => { if(r.kind === 'prep') return; (ensureNodeListBucket(r.nodeId || '').material || []).forEach(id => { if(solIsSolution(getMasterItem('material', id))) used.add(id); }); });
+  sch.rows.forEach(r => { if(r.kind === 'prep' && r.s.solutionId) used.add(r.s.solutionId); });
+  return [...used].map(materialId => {
+    const prepSteps = sch.rows.filter(r => r.kind === 'prep' && r.s.solutionId === materialId);
+    const useSteps = sch.rows.filter(r => r.kind !== 'prep' && drUsesSolution(r.s, materialId));
+    const vessel = prepSteps.length ? prepSteps[0].vessel : '';
+    const plan = solPlan(pmId, materialId, site, batches, vessel, prepSteps.length ? prepSteps[0].s.overage : undefined);
+    const readyH = prepSteps.length ? Math.min(...prepSteps.map(p => p.endH)) : null;
+    const spans = prepSteps.filter(p => p.covers.length).map(p => Math.max(...p.covers.map(drLastDrawH)) - p.endH);
+    const firstUseH = useSteps.length ? Math.min(...useSteps.map(u => u.startH)) : null;
+    return { materialId, item: plan.item, plan, prepSteps, useSteps, readyH, firstUseH,
+      holdH: plan.holdH, spanH: spans.length ? Math.round(Math.max(...spans) * 10) / 10 : null };
+  }).sort((a, b) => String((a.item || {}).name || '').localeCompare(String((b.item || {}).name || '')));
+}
+
+function drRun(pmId, site, batches){
+  const sch = drSchedule(pmId, site), issues = [];
+  const add = (kind, row, msg, extra) => issues.push(Object.assign({ kind, level: DR_ISSUE_KINDS[kind].level,
+    nodeId: row ? row.nodeId : '', streamId: row ? row.id : '', step: row ? row.name : '', msg }, extra || {}));
+  /* 1) 운전 시간 */
+  sch.rows.forEach(r => { if(!r.hasDur) add('no-duration', r, `${r.nodeName} · ${r.name}: 운전 시간이 없습니다`); });
+  /* 2) 용기 — 넘침과 겹침 */
+  sch.rows.forEach(r => {
+    if(!r.vessel) return;
+    const f = mbVesselFillOf(r.out, mbEquipCapacity(r.vessel)), eq = getMasterItem('equipment', r.vessel) || {};
+    if(f.level === 'over') add('vessel-over', r, `${r.name}: 회수 ${mbFmt(r.out, 0)} L가 ${eq.tag || ''} ${eq.name || ''}의 ${f.pct}%`);
+  });
+  drOverlaps(sch.rows, r => r.vessel ? [r.vessel] : []).forEach(([a, b, id]) => {
+    const eq = getMasterItem('equipment', id) || {};
+    add('vessel-clash', a, `${eq.tag || id} ${eq.name || ''}: "${a.name}"(${drHM(a.startH)}~${drHM(a.endH)})와 "${b.name}"(${drHM(b.startH)}~${drHM(b.endH)})가 겹칩니다`, { otherStreamId: b.id });
+  });
+  /* 3) 장비 겹침 — UO 장비 목록 */
+  drOverlaps(sch.rows, r => r.equip).forEach(([a, b, id]) => {
+    const eq = getMasterItem('equipment', id) || {};
+    add('equip-clash', a, `${eq.tag || id} ${eq.name || ''}: "${a.nodeName} · ${a.name}"와 "${b.nodeName} · ${b.name}"가 같은 때 씁니다`, { otherStreamId: b.id });
+  });
+  /* 4) 조제·공급·유효시간 */
+  drSolutionNeeds(pmId, site, batches).forEach(n => {
+    const nm = (n.item || {}).name || n.materialId;
+    const first = n.useSteps[0] || null;
+    if(!n.prepSteps.length){ if(n.useSteps.length) add('supply-none', first, `${nm}: 쓰는 공정은 있는데 조제하는 Step이 없습니다`, { materialId: n.materialId }); return; }
+    if(n.firstUseH != null && n.readyH != null && n.readyH > n.firstUseH + 1e-9)
+      add('supply-late', n.prepSteps[0], `${nm}: 조제가 ${drHM(n.readyH)}에 끝나는데 ${drHM(n.firstUseH)}부터 씁니다`, { materialId: n.materialId });
+    if(n.plan.makeQty != null && n.plan.useQty != null && n.plan.makeQty + 1e-9 < n.plan.useQty)
+      add('supply-short', n.prepSteps[0], `${nm}: 만드는 양 ${mbFmt(n.plan.makeQty, 0)} ${n.plan.unit}가 쓰는 양 ${mbFmt(n.plan.useQty, 0)} ${n.plan.unit}보다 적습니다`, { materialId: n.materialId });
+    if(n.holdH == null) add('hold-unknown', n.prepSteps[0], `${nm}: 조성에 유효시간이 없습니다`, { materialId: n.materialId });
+    else if(n.spanH != null && n.spanH > n.holdH)
+      add('hold-expired', n.prepSteps[0], `${nm}: 조제 뒤 ${drHM(n.spanH)} 동안 쓰는데 유효시간은 ${n.holdH} h입니다`, { materialId: n.materialId });
+  });
+  /* 5) 기록 — UO마다 한 번 */
+  const seen = new Set();
+  sch.rows.forEach(r => {
+    if(!r.nodeId || seen.has(r.nodeId)) return;
+    seen.add(r.nodeId);
+    const wi = ensureWorkInstruction(r.nodeId), steps = (wi.steps || []);
+    if(!steps.length){ add('no-wi', r, `${r.nodeName}: 지시서 단계가 없습니다`); return; }
+    if(!steps.some(st => (st.parameters || []).length)) add('no-record', r, `${r.nodeName}: 지시서에 기록할 Parameter가 없습니다`);
+  });
+  /* 6) 소요량을 모르는 자재 */
+  const byNode = {};
+  (bomRequirementRowsForPm(pmId, site, batches) || []).forEach(x => {
+    if(bomRowState(x) === 'ok' || bomRowState(x) === 'warn') return;
+    const id = (x.node || {}).id || '';
+    (byNode[id] = byNode[id] || []).push(x);
+  });
+  Object.entries(byNode).forEach(([nodeId, list]) => {
+    const row = sch.rows.find(r => r.nodeId === nodeId);
+    const node = (getProcessNodes(pmId) || []).find(n => n.id === nodeId) || {};
+    add('no-qty', row || null, `${node.name || nodeId}: 소요량을 계산하지 못한 자재 ${list.length}개 (${list.slice(0, 3).map(x => (x.material || {}).name || '').filter(Boolean).join(', ')}${list.length > 3 ? ' 외' : ''})`, { nodeId });
+  });
+  issues.sort((a, b) => (DR_LEVEL_RANK[a.level] - DR_LEVEL_RANK[b.level]) || String(a.kind).localeCompare(String(b.kind)));
+  const counts = { error: issues.filter(i => i.level === 'error').length, warn: issues.filter(i => i.level === 'warn').length };
+  return { schedule: sch.rows, totalH: sch.totalH, issues, counts };
+}
+function drOverlaps(rows, keyOf){
+  const out = [], by = {};
+  rows.forEach(r => (keyOf(r) || []).forEach(k => { if(k) (by[k] = by[k] || []).push(r); }));
+  Object.entries(by).forEach(([k, list]) => {
+    /* 이웃끼리만 보면 긴 Step이 그다음다음 Step과 겹치는 것을 놓친다 — 모든 짝을 본다 */
+    const sorted = list.filter(r => r.durH > 0).sort((a, b) => a.startH - b.startH);
+    sorted.forEach((a, i) => sorted.slice(i + 1).forEach(b => { if(b.startH < a.endH - 1e-9) out.push([a, b, k]); }));
+  });
+  return out;
+}
+function drHM(h){
+  if(h == null || Number.isNaN(Number(h))) return '–';
+  const v = Math.round(Number(h) * 10) / 10, neg = v < 0, a = Math.abs(v);
+  const d = Math.floor(a / 24), r = Math.round((a - d * 24) * 10) / 10;
+  return `${neg ? '−' : ''}${d ? `${d}일 ` : ''}${r}h`;
+}
+
+function openDryRun(pmId){
+  goTo('batchDryRun', { mbPmId: pmId }, { label: '가상 배치', tag: 'DRY' });
+}
+function drSetSite(v){ const t = getActiveTab(); t.ctx.drSite = v === 'receiving' ? 'receiving' : 'sending'; render(); }
+function drOpenIssue(pmId, kind, nodeId, streamId){
+  if((kind === 'no-wi' || kind === 'no-record') && nodeId){ openProcessMapInNewTab(pmId); openPmPanelWi(nodeId); return; }
+  if(kind === 'no-qty' && nodeId){ openProcessMapInNewTab(pmId); openPmPanelList(nodeId, 'material'); return; }
+  openMassBalance(pmId);
+  if(streamId && getMbStreamById(pmId, streamId)) mbOpenStep(pmId, streamId, 'values');
+}
+function drUiSetDuration(pmId, sid, v){ if(mbSetStreamField(pmId, sid, 'durationH', v)){ pcsSaveSoon(); render(); } }
+
+function renderDryRun(){
+  const ctx = getActiveTab().ctx, pmId = ctx.mbPmId;
+  const pm = DATA.processMaps.find(p => p.id === pmId);
+  if(!pm) return `<p>Process Map을 찾을 수 없습니다.</p>`;
+  const site = ctx.drSite === 'receiving' ? 'receiving' : 'sending';
+  const r = drRun(pmId, site);
+  const span = Math.max(r.totalH, ...r.schedule.map(x => x.endH), 1);
+  const left = Math.min(0, ...r.schedule.map(x => x.startH));
+  const width = span - left || 1;
+  const bar = x => { const a = (x.startH - left) / width * 100, w = Math.max(0.6, (x.endH - x.startH) / width * 100); return `left:${a.toFixed(2)}%; width:${w.toFixed(2)}%;`; };
+  const byKind = {};
+  r.issues.forEach(i => { (byKind[i.kind] = byKind[i.kind] || []).push(i); });
+  const kindCard = ([kind, list]) => {
+    const k = DR_ISSUE_KINDS[kind];
+    return `<div class="dr-issue-group ${k.level}" data-dr-group="${kind}">
+      <div class="dr-issue-head">${k.level === 'error' ? '⛔' : '⚠'} ${escapeXml(k.label)} <span class="dr-n">${list.length}</span>
+        <span class="mb-uo-sub">${escapeXml(k.hint)}</span></div>
+      <ul class="dr-issue-list">${list.map(i => `<li data-dr-issue="${escapeXmlAttr(i.kind)}"${i.streamId ? ` data-dr-stream="${escapeXmlAttr(i.streamId)}"` : ''}><button type="button" class="dr-go" title="고칠 곳 열기" ${pcsOn('click', 'drOpenIssue', [pmId, i.kind, i.nodeId || '', i.streamId || ''])}>${escapeXml(i.msg)}</button></li>`).join('')}</ul></div>`;
+  };
+  return `
+    <div class="view-header">
+      <div>
+        <span class="view-eyebrow">가상 배치 돌려 보기 · ${escapeXml(pm.code || '')}</span>
+        <h1 class="view-title">${escapeXml(pm.name)}</h1>
+        <p class="view-sub">Step을 시간 순서로 늘어놓고 조제·공급·유효시간·용기·장비·기록을 한 번에 봅니다. 실제 배치를 걸기 전에 막힐 곳을 찾습니다.</p>
+      </div>
+      <div class="view-actions">
+        <button class="btn" data-dr-back ${pcsOn('click', 'openMassBalance', [pmId])}>${icon('activity')} Mass Balance</button>
+      </div>
+    </div>
+    <div class="card" style="padding:14px 16px; margin-bottom:16px;" data-dr-summary>
+      <div class="mb-seg" role="group" aria-label="기준 사이트">
+        ${['sending', 'receiving'].map(v => `<button class="mb-seg-btn" data-dr-site="${v}" aria-pressed="${site === v}" ${pcsOn('click', 'drSetSite', [v])}>${v === 'sending' ? 'Sending' : 'Receiving'}</button>`).join('')}
+      </div>
+      <div class="dr-kpis">
+        <span class="dr-kpi" data-dr-total>전체 ${drHM(r.totalH)}</span>
+        <span class="dr-kpi ${r.counts.error ? 'bad' : 'good'}" data-dr-errors="${r.counts.error}">막는 문제 ${r.counts.error}</span>
+        <span class="dr-kpi ${r.counts.warn ? 'warn' : 'good'}" data-dr-warns="${r.counts.warn}">볼 것 ${r.counts.warn}</span>
+        <span class="dr-kpi" data-dr-steps>Step ${r.schedule.length}</span>
+      </div>
+      ${!r.schedule.length ? `<p class="mb-uo-sub" data-dr-empty>Mass Balance Step이 없어 돌려 볼 일정이 없습니다. Mass Balance에서 Step을 먼저 만드세요.</p>` : ''}
+      ${r.schedule.length && !r.issues.length ? `<div class="wi-check ok" data-dr-clean">✓ 이 PCS는 지금 값으로 배치를 끝까지 돌릴 수 있습니다.</div>` : ''}
+    </div>
+    <div class="card" style="padding:14px 16px; margin-bottom:16px;">
+      <div class="field-label">${icon('history')}시간표</div>
+      <table class="wi-sampling-table" data-dr-gantt><thead><tr><th style="width:230px;">Unit Operation · Step</th><th style="width:92px;">운전 시간</th><th>${drHM(left)} → ${drHM(span)}</th></tr></thead>
+        <tbody>${r.schedule.map(x => `<tr data-dr-row="${escapeXmlAttr(x.id)}" data-dr-kind="${x.kind}">
+          <td><strong>${escapeXml(x.name)}</strong><br><span class="mb-uo-sub">${escapeXml(x.nodeName)}${x.kind !== 'step' ? ` · ${escapeXml((MB_STEP_KINDS.find(k => k[0] === x.kind) || [])[1] || x.kind)}` : ''}</span></td>
+          <td><input class="field-input mono" style="width:72px;" value="${escapeXmlAttr(x.s.durationH == null ? '' : x.s.durationH)}" placeholder="h" aria-label="${escapeXmlAttr(x.name)} 운전 시간(h)"
+            data-dr-dur="${escapeXmlAttr(x.id)}" ${pcsOn('change', 'pcsCallWithValue', ['drUiSetDuration', pmId, x.id])}></td>
+          <td><div class="dr-track">${x.hasDur ? `<div class="dr-bar ${x.kind}" style="${bar(x)}" data-dr-bar title="${escapeXmlAttr(`${drHM(x.startH)} ~ ${drHM(x.endH)}`)}">${escapeXml(drHM(x.durH))}</div>`
+            : `<span class="dr-nodur" data-dr-nodur>운전 시간 없음</span>`}</div></td></tr>`).join('')}</tbody></table>
+    </div>
+    <div class="card" style="padding:14px 16px;">
+      <div class="field-label">${icon('info')}찾은 문제 (${r.issues.length})</div>
+      ${r.issues.length ? Object.entries(byKind).map(kindCard).join('') : `<p class="mb-uo-sub">없습니다.</p>`}
+    </div>`;
 }
 
 const PFD_SHAPE_CATEGORIES = [
@@ -24898,6 +25171,7 @@ function renderMassBalanceEdit(){
       </div>
       <div class="view-actions">
         ${mbCompareCandidates(pm.id).length ? `<button class="btn" id="mbCompareBtn" ${pcsOn('click', 'openMbCompare', [pm.id])} title="같은 공정의 다른 PCS(시나리오)와 수율·용기 여유 비교">⇄ 시나리오 비교</button>` : ''}
+        <button class="btn" id="mbDryRunBtn" ${pcsOn('click', 'openDryRun', [pm.id])} title="Step을 시간 순서로 늘어놓고 조제·공급·유효시간·용기·장비·기록을 한 번에 본다">${icon('history')} 가상 배치 돌려 보기</button>
         <button class="btn" id="mbOpenPmBtn" ${pcsOn('click', 'mbBackToPm', [pm.id])}>${icon('workflow')} Process Map 열기</button>
       </div>
     </div>
@@ -35197,17 +35471,18 @@ function mbUnlinkEdge(pmId, sid, nodeId, edgeId){
 }
 function mbSetStreamField(pmId, sid, field, value){
   const s = getMbStreamById(pmId, sid);
-  if(!s || !(MB_NUM_FIELDS.includes(field) || MB_TEXT_FIELDS.includes(field) || ['stepOrder', 'cycles', 'perCycle', 'scale', 's_vessel', 'r_vessel', 'kind', 'colIdCm', 'colHeightCm', 'colCapGL', 'solutionId', 'overage'].includes(field))) return false;
+  if(!s || !(MB_NUM_FIELDS.includes(field) || MB_TEXT_FIELDS.includes(field) || ['stepOrder', 'cycles', 'perCycle', 'scale', 's_vessel', 'r_vessel', 'kind', 'colIdCm', 'colHeightCm', 'colCapGL', 'solutionId', 'overage', 'durationH'].includes(field))) return false;
   if((field === 's_vessel' || field === 'r_vessel') && value && !getMasterItem('equipment', value)) return false;   // v127: 회수 용기 = Equipment ID
   // v122: 사이클(1 이상 정수)·사이클당 여부·Step Scale(비우면 Process Map 값)
   if(field === 'scale' && String(value).trim() !== '' && !(parseFloat(value) > 0)) return false;
   if(field === 'kind' && !MB_STEP_KINDS.some(k => k[0] === value)) return false;   // v151
   if(/^col/.test(field) && String(value).trim() !== '' && !(parseFloat(value) > 0)) return false;
+  if(field === 'durationH' && String(value).trim() !== '' && !(parseFloat(value) > 0)) return false;   // v155: 운전 시간(h)
   if(field === 'solutionId' && value && !solIsSolution(getMasterItem('material', value))) return false;   // v152: 용액(Buffer·Media·Solution)만
   if(field === 'overage' && String(value).trim() !== '' && !(parseFloat(value) >= 0)) return false;
   const v = field === 'stepOrder' ? (parseInt(value, 10) || 1) : field === 'cycles' ? Math.max(1, parseInt(value, 10) || 1) : field === 'perCycle' ? !!value : String(value == null ? '' : value).trim();
   if((s[field] ?? (field === 'cycles' ? 1 : field === 'perCycle' ? false : '')) === v) return false;
-  if((field === 'cycles' && v === 1) || (field === 'perCycle' && !v) || (field === 'kind' && v === 'step') || ((field === 'scale' || field === 's_vessel' || field === 'r_vessel' || /^col/.test(field) || field === 'solutionId' || field === 'overage') && v === '')) delete s[field]; else s[field] = v;
+  if((field === 'cycles' && v === 1) || (field === 'perCycle' && !v) || (field === 'kind' && v === 'step') || ((field === 'scale' || field === 's_vessel' || field === 'r_vessel' || /^col/.test(field) || field === 'solutionId' || field === 'overage' || field === 'durationH') && v === '')) delete s[field]; else s[field] = v;
   logAudit('Mass Balance', 'Step 값 변경', `${pmId} · ${s.stepName || sid} · ${field} = ${v}`);
   validateData(DATA);
   return true;
@@ -36447,6 +36722,7 @@ const PCS_CALLABLE = new Set([
   'solUiSetField', 'solUiSetComp',   // v152: 용액 조성
   'wiUiSetParamMaster', 'wiUiSetImageCaption', 'wiPickStepImage', 'wiRemoveStepImage',   // v153: WI
   'brUiSetLot', 'brUiSetDaily', 'brUiAddDailyDate', 'brAddDeviationUi', 'brDeviationNextUi',   // v154: BR
+  'openDryRun', 'drSetSite', 'drUiSetDuration', 'drOpenIssue',   // v155: 가상 배치 돌려 보기
   'dashboardOpenItem',
   'globalSearchOpen',
   'globalSearchSetQuery',
