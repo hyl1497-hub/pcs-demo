@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="pcs-api-base" content="">
 <meta name="pcs-firebase" content="{&quot;apiKey&quot;:&quot;AIzaSyASB4CKv15IwJUp8pIVKXFtOYwKlY7y1es&quot;,&quot;databaseURL&quot;:&quot;https://pcs-demo-18101-default-rtdb.asia-southeast1.firebasedatabase.app&quot;}">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-qISDSP4Tu0cGe6kXO6u2GPItla+LlWIgXQkf2qrMLNo=' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-a0Hu2EN2FzxEWgAA/5ZZ6vdX8/u3A//ZTIdnyA3hDyQ=' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>PCS Platform · Process Control System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -2807,6 +2807,12 @@ tr[data-smp-retain] td:first-child { border-left:3px solid var(--teal-600); }
 .rpt-diff-tag.rpt-cmp-in { background:var(--teal-50); color:var(--teal-600); }
 .rpt-diff-tag.rpt-cmp-out { background:var(--pink-50); color:var(--red-700); font-weight:700; }
 .rpt-diff-tag.rpt-cmp-diff { background:var(--amber-50); color:var(--amber-600); }
+.rs-block { margin-bottom:16px; }
+.rs-pfd { overflow:auto; border:1px solid var(--line); border-radius:8px; padding:8px; background:#fff; }
+.rs-pfd svg { max-width:100%; height:auto; }
+.rs-step { border-left:3px solid var(--line); padding:4px 0 4px 10px; margin:6px 0; }
+.rs-step-head { font-size:12.5px; }
+.rs-step-body { font-size:12px; color:var(--ink-700); white-space:pre-wrap; margin:3px 0; }
 </style>
 </head>
 <body>
@@ -5187,6 +5193,7 @@ function labelFor(view, ctx){
     case 'pfdMasterList': return 'PFD Master';
     case 'samplingPlanMaster': return 'Sampling Plan Master';
     case 'batchSamples': return '배치 샘플 목록';
+    case 'uoReviewSheet': { const n = DATA.nodes.find(x => x.id === ctx.nodeId); return n ? `검토 시트 · ${n.name}` : '검토 시트'; }
     case 'suppSampleRequest': return 'Supplemental Sample Request';
     case 'auditTrail': return 'Audit Trail';
     case 'settings': return '사용자 설정';
@@ -5353,6 +5360,7 @@ function render(){
     case 'mbCompare': html = renderMbCompare(); break;   // v127 시나리오 비교
     case 'batchDryRun': html = renderDryRun(); break;   // v155 가상 배치
     case 'batchSamples': html = renderBatchSamples(); break;   // v156 배치 샘플 목록
+    case 'uoReviewSheet': html = renderUoReviewSheet(); break;   // v159 검토 시트
     case 'mbrMasterList': html = renderMbrMasterList(); break;
     case 'brMasterList': html = renderBrMasterList(); break;
     case 'pfd': html = renderPfdBoard(); break;
@@ -5379,9 +5387,17 @@ function render(){
 }
 
 
-var PCS_APP_VERSION = 'v158';
+var PCS_APP_VERSION = 'v159';
 
 const PCS_RELEASE_NOTES = [
+  { version: 'v159', date: '2026-12-25', title: "검토 시트 — 한 Unit Operation의 검토 자료를 한 화면에",
+    items: [
+      "결재 묶음에서 Unit Operation 줄의 '검토 시트'를 누르면 검토에 필요한 자료가 한 화면에 모여 나옵니다 — PFD 도면, Parameter, Material, Equipment, Sampling Plan, Mass Balance, 지시서 본문, PFD 점검, 검토 의견.",
+      "맨 위에 '볼 것'이 뜹니다 — 미해결 검토 의견, PFD 점검 오류, 상신 이후 바뀐 내용, 지시서·Parameter가 비어 있음. 반려된 UO는 사유도 함께 보입니다.",
+      "PCS Report에 'PROCESS FLOW DIAGRAMS' 절이 생겨 Unit Operation마다 도면이 Figure로 들어갑니다. 전에는 보고서만 봐서는 도면을 알 수 없었습니다.",
+      "PCS Report에 'WORK INSTRUCTIONS' 절이 생겨 단계·지시문·기록 칸·서명이 표로 들어갑니다.",
+    ],
+    try: ["결재 묶음 → UO 줄의 '검토 시트'", "PCS Report 8·9장(도면·지시서)"] },
   { version: 'v158', date: '2026-12-25', title: "검토 의견과 반려 전달 — 위치에 남기고, 해결해야 승인",
     items: [
       "Unit Operation 패널에 '검토 의견' 탭이 생겼습니다. 어디에 대한 의견인지(파라미터·지시서 단계·PFD 도형·자재 목록·Mass Balance Step) 고르고 남기면, 답변 → 해결까지 추적됩니다.",
@@ -7235,7 +7251,9 @@ const PCS_REPORT_TOC = [
   { num:'5', label:'UNIT OPERATION DETAIL' },
   { num:'6', label:'CRITICAL PROCESS PARAMETERS (Table 1)' },
   { num:'7', label:'MASS BALANCE SUMMARY (Table 2)' },   // v123
-  { num:'8', label:'APPROVAL HISTORY' },
+  { num:'8', label:'PROCESS FLOW DIAGRAMS' },   // v159
+  { num:'9', label:'WORK INSTRUCTIONS' },   // v159
+  { num:'10', label:'APPROVAL HISTORY' },
 ];
 function pcsReportSetPointText(nodeId, p){
   const vals = [...new Set(((DATA.pfdLinks || {})[nodeId] || []).filter(l => l.listType === 'parameter' && l.masterItemId === p.id)
@@ -7379,17 +7397,27 @@ function renderPcsReport(){
       ${pcsReportCompareHtml(pm)}
       ${rptAfterSection(pm, 7)}
 
-      <h3 class="pcs-report-h3">8. APPROVAL HISTORY</h3>
+      ${pcsReportTailHtml(pm, approvalRows, generatedAt)}
+    </div>
+  `;
+}
+function pcsReportTailHtml(pm, approvalRows, generatedAt){
+  return `
+      <h3 class="pcs-report-h3">8. PROCESS FLOW DIAGRAMS</h3>
+      ${pcsReportPfdHtml(pm) || '<p class="pcs-report-p">아직 도면이 없습니다.</p>'}
+      ${rptAfterSection(pm, 8)}
+      <h3 class="pcs-report-h3">9. WORK INSTRUCTIONS</h3>
+      ${pcsReportWiHtml(pm) || '<p class="pcs-report-p">아직 지시서가 없습니다.</p>'}
+      ${rptAfterSection(pm, 9)}
+      <h3 class="pcs-report-h3">10. APPROVAL HISTORY</h3>
       <table class="pcs-report-table">
         <thead><tr><th>Status</th><th>By</th><th>At</th></tr></thead>
         <tbody>${approvalRows || '<tr><td colspan="3" style="color:var(--ink-400);">이력 없음</td></tr>'}</tbody>
       </table>
-      ${rptAfterSection(pm, 8)}
+      ${rptAfterSection(pm, 10)}
       ${rptSectionsHtml(pm, 'end')}
 
-      <div class="pcs-report-footer">본 보고서는 PCS Platform에서 ${generatedAt}에 자동 생성되었습니다. · ${escapeXml(pm.code)} ${escapeXml(pm.name)} ${pm.version}</div>
-    </div>
-  `;
+      <div class="pcs-report-footer">본 보고서는 PCS Platform에서 ${generatedAt}에 자동 생성되었습니다. · ${escapeXml(pm.code)} ${escapeXml(pm.name)} ${pm.version}</div>`;
 }
 
 const REPORT_STATUS_BADGE = { 'Draft':'badge-gray', 'Under Review':'badge-amber', 'Pending Approval':'badge-blue', 'Approved':'badge-green' };
@@ -11333,6 +11361,135 @@ function masterUsage(listKey, itemId){
   return { nodes, count: nodes.length, locked: nodes.filter(n=>n.status !== 'Draft').map(n=>n.name), approved: nodes.filter(n=>n.status === 'Approved').map(n=>n.name) };
 }
 function masterUsageText(u){ return u.nodes.map(n=>`  · ${n.name} (${n.status}) — ${n.where.join(', ')}`).join('\n'); }
+
+function rsChecksOf(pmId, nodeId){
+  try {
+    const page = (pfdDeckModel(pmId).pages || []).find(p => p.nodeId === nodeId);
+    return (page && page.checks) || [];
+  } catch(e){ return []; }
+}
+function rsModel(nodeId){
+  const node = uoNode(nodeId);
+  if(!node) return null;
+  const pm = DATA.processMaps.find(m => m.id === node.pmId) || {};
+  const bucket = ensureNodeListBucket(nodeId);
+  const wi = ensureWorkInstruction(nodeId);
+  const item = (type, id) => getMasterItem(type, id) || null;
+  return {
+    node, pm,
+    status: uoStatusOf(nodeId), version: uoVersionOf(nodeId),
+    changed: typeof uoUnapprovedChange === 'function' ? !!uoUnapprovedChange(nodeId) : false,
+    params: (bucket.parameter || []).map(id => item('parameter', id)).filter(Boolean),
+    materials: (bucket.material || []).map(id => item('material', id)).filter(Boolean),
+    equipment: (bucket.equipment || []).map(id => item('equipment', id)).filter(Boolean),
+    sampling: (bucket.sampling || []).map(id => (DATA.samplingPlanMaster || []).find(s => s.id === id)).filter(Boolean),
+    steps: (wi.steps || []).map(s => ({ id: s.id, title: s.title || s.tag || '', instruction: String(s.instruction || ''),
+      params: (s.parameters || []).map(p => ({ label: p.label || p.name || '', spec: typeof pfdParamRangeText === 'function' && (p.low != null || p.high != null)
+        ? pfdParamRangeText({ low: p.low, high: p.high }, p.unit || '') : (p.setPoint == null ? '' : String(p.setPoint)) })),
+      esign: (s.esign || []).map(e => e.signRole || e.role || '').filter(Boolean), image: !!s.image })),
+    streams: mbStreamsOfUo(nodeId).map(s => ({ name: s.stepName || 'Step', kind: mbStepKind(s),
+      input: mbTotalNum(s, s.s_input), output: mbTotalNum(s, s.s_output), unit: s.s_unit || 'L', yld: mbYieldOf(s, 's_') })),
+    checks: rsChecksOf(node.pmId, nodeId),
+    comments: typeof rcOf === 'function' ? rcOf(nodeId) : [],
+    returned: typeof uoReturnInfo === 'function' ? uoReturnInfo(nodeId) : null,
+  };
+}
+function rsAlerts(m){
+  const out = [];
+  if(!m) return out;
+  const open = typeof rcOpen === 'function' ? rcOpen(m.comments) : [];
+  if(open.length) out.push(`미해결 검토 의견 ${open.length}건`);
+  const err = (m.checks || []).filter(c => c.level === 'error' || c.kind === 'error').length;
+  if(err) out.push(`PFD 점검 오류 ${err}건`);
+  if(m.changed) out.push('상신 이후 내용이 바뀌었습니다');
+  if(!m.steps.length) out.push('지시서 단계가 없습니다');
+  if(!m.params.length) out.push('Parameter가 연결되지 않았습니다');
+  return out;
+}
+
+function openUoReviewSheet(nodeId){
+  const n = uoNode(nodeId);
+  if(!n) return;
+  goTo('uoReviewSheet', { nodeId, pmId: n.pmId }, { label: '검토 시트', tag: 'REV' });
+}
+function rsTable(caption, head, rows){
+  if(!rows.length) return `<div class="rs-block"><div class="field-label">${escapeXml(caption)}</div><p class="mb-uo-sub">없습니다.</p></div>`;
+  return `<div class="rs-block"><div class="field-label">${escapeXml(caption)} <span class="lane-count-tag">${rows.length}</span></div>
+    <table class="wi-sampling-table"><thead><tr>${head.map(h => `<th>${escapeXml(h)}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map(r => `<tr>${r.map(c => `<td>${escapeXml(c == null ? '' : String(c))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function renderUoReviewSheet(){
+  const ctx = getActiveTab().ctx, m = rsModel(ctx.nodeId);
+  if(!m) return `<p>Unit Operation을 찾을 수 없습니다.</p>`;
+  const alerts = rsAlerts(m);
+  const svg = (() => { try { return pfdBuildExportSvg(m.node.id, null).svg; } catch(e){ return ''; } })();
+  const n = v => v == null || Number.isNaN(v) ? '–' : mbFmt(v, 0);
+  return `
+    <div class="view-header">
+      <div>
+        <span class="view-eyebrow">검토 시트 · ${escapeXml(m.pm.code || '')} · ${escapeXml(m.status)} v${m.version}</span>
+        <h1 class="view-title">${escapeXml(m.node.name)}</h1>
+        <p class="view-sub">이 Unit Operation을 검토하는 데 필요한 자료를 한 화면에 모았습니다 — 도면·파라미터·자재·설비·지시서·Mass Balance·점검·검토 의견.</p>
+      </div>
+      <div class="view-actions">
+        <button class="btn" data-rs-pm ${pcsOn('click', 'openProcessMapInNewTab', [m.pm.id])}>${icon('workflow')} Process Map</button>
+        <button class="btn" data-rs-review ${pcsOn('click', 'rcTodoOpen', [m.pm.id, m.node.id])}>${icon('info')} 검토 의견</button>
+      </div>
+    </div>
+    ${m.returned ? `<div class="rc-returned" data-rs-returned><b>반려됨</b> — ${escapeXml(m.returned.reason)}<span class="mb-uo-sub"> · ${escapeXml(m.returned.by)} ${escapeXml(m.returned.at)}</span></div>` : ''}
+    ${alerts.length ? `<div class="dr-issue-group warn" data-rs-alerts><div class="dr-issue-head">⚠ 볼 것 <span class="dr-n">${alerts.length}</span></div>
+      <ul class="dr-issue-list">${alerts.map(a => `<li>${escapeXml(a)}</li>`).join('')}</ul></div>` : `<div class="wi-check ok" data-rs-clean">✓ 지금 보기에서 막는 것은 없습니다.</div>`}
+    <div class="card" style="padding:14px 16px; margin-bottom:16px;">
+      <div class="field-label">${icon('image')}PFD</div>
+      ${svg ? `<div class="rs-pfd" data-rs-pfd>${svg}</div>` : `<p class="mb-uo-sub" data-rs-no-pfd>이 Unit Operation에는 아직 도면이 없습니다.</p>`}
+    </div>
+    <div class="card" style="padding:14px 16px;">
+      ${rsTable('Parameter', ['Parameter', 'Unit', 'Set Point', '범위', '중요도'],
+        m.params.map(p => [p.name, p.unit || '', p.target == null ? '' : p.target,
+          typeof pfdParamRangeText === 'function' ? pfdParamRangeText(p, p.unit || '') : '', p.criticality || '']))}
+      ${rsTable('Material', ['Material', '규격', 'Material Code', 'BOM Class'], m.materials.map(x => [x.name, x.size || '', x.code || 'TBD', x.bomClass || '']))}
+      ${rsTable('Equipment', ['Tag ID', 'Name', 'Class 2'], m.equipment.map(x => [x.tag || '', x.name, x.class2 || '']))}
+      ${rsTable('Sampling Plan', ['No.', 'Sample Type', '시점', '검체량'], m.sampling.map(x => [x.no || '', x.sampleType || '', x.timepoint || '',
+        typeof smpQtyOf === 'function' ? (smpQtyOf(x).has ? `${smpQtyOf(x).num} ${smpQtyOf(x).unit}` : (x.qty || '')) : (x.qty || '')]))}
+      ${rsTable('Mass Balance', ['Step', '종류', '투입', '회수', '수율'],
+        m.streams.map(s => [s.name, s.kind, `${n(s.input)} ${s.unit}`, `${n(s.output)} ${s.unit}`, s.yld == null ? '–' : s.yld + '%']))}
+      <div class="rs-block"><div class="field-label">${icon('fileText')}Work Instruction <span class="lane-count-tag">${m.steps.length}</span></div>
+        ${m.steps.length ? m.steps.map((s, i) => `<div class="rs-step" data-rs-step="${escapeXmlAttr(s.id)}">
+          <div class="rs-step-head"><b>${i + 1}. ${escapeXml(s.title)}</b>${s.image ? ` <span class="lane-count-tag">그림</span>` : ''}${s.esign.length ? ` <span class="lane-count-tag">서명 ${escapeXml(s.esign.join(', '))}</span>` : ''}</div>
+          <div class="rs-step-body">${escapeXml(s.instruction || '(지시문 없음)')}</div>
+          ${s.params.length ? `<div class="mb-uo-sub">기록 칸: ${escapeXml(s.params.map(p => [p.label, p.spec].filter(Boolean).join(' ')).join(' · '))}</div>` : `<div class="mb-uo-sub">기록 칸이 없습니다.</div>`}
+        </div>`).join('') : `<p class="mb-uo-sub">지시서 단계가 없습니다.</p>`}
+      </div>
+      ${(m.checks || []).length ? rsTable('PFD 점검', ['상태', '내용'], m.checks.map(c => [c.level || c.kind || '', c.msg || c.text || ''])) : ''}
+    </div>`;
+}
+
+function pcsReportPfdHtml(pm){
+  const nodes = getProcessNodes(pm.id).filter(n => pmNodeKind(n) === 'uo' && (DATA.pfdShapes[n.id] || []).some(s => !s.hidden));
+  if(!nodes.length) return '';
+  return nodes.map((n, i) => {
+    let svg = '';
+    try { svg = pfdBuildExportSvg(n.id, null).svg; } catch(e){ svg = ''; }
+    if(!svg) return '';
+    return `<div class="pcs-figure" data-report-pfd="${escapeXmlAttr(n.id)}">
+      <div class="pcs-table-caption">Figure ${i + 2} — ${escapeXml(n.slideTitle || n.name)} PFD</div>
+      <div class="rs-pfd">${svg}</div></div>`;
+  }).join('');
+}
+function pcsReportWiHtml(pm){
+  const nodes = getProcessNodes(pm.id).filter(n => pmNodeKind(n) === 'uo' && ((DATA.workInstructions[n.id] || {}).steps || []).length);
+  if(!nodes.length) return '';
+  return nodes.map(n => {
+    const steps = (ensureWorkInstruction(n.id).steps || []);
+    return `<div data-report-wi="${escapeXmlAttr(n.id)}">
+      <p class="pcs-report-p"><b>${escapeXml(n.name)}</b> — 단계 ${steps.length}개</p>
+      <table class="pcs-report-table"><thead><tr><th>No</th><th>단계</th><th>지시문</th><th>기록 칸</th><th>서명</th></tr></thead>
+        <tbody>${steps.map((s, i) => `<tr><td class="mono">${i + 1}</td><td>${escapeXml(s.title || s.tag || '')}</td>
+          <td>${escapeXml(String(s.instruction || '').slice(0, 300) || '(없음)')}</td>
+          <td>${escapeXml((s.parameters || []).map(p => p.label || p.name || '').filter(Boolean).join(', ') || '없음')}</td>
+          <td>${escapeXml((s.esign || []).map(e => e.signRole || e.role || '').filter(Boolean).join(', '))}</td></tr>`).join('')}</tbody></table></div>`;
+  }).join('');
+}
 
 function openPfdFromNode(nodeId){
   const node = DATA.nodes.find(n=>n.id===nodeId);
@@ -27878,7 +28035,7 @@ function apRenderModal(){
   const rows = st.active.map(m => { const n = uoNode(m.id); const can = open && m.status !== 'Approved';
     return `<label class="ap-row" data-ap-member="${escapeXmlAttr(m.id)}">
       <input type="checkbox" ${can ? '' : 'disabled'} ${v.checked.has(m.id) ? 'checked' : ''} ${can ? pcsOn('change', 'apToggleMember', [m.id]) : ''}>
-      <span class="ap-row-name">${escapeXml(n ? n.name : m.id)}</span>${uoBadge(m.status)}${rcOpen(rcOf(m.id)).length ? `<span class="badge badge-amber" data-ap-rc="${escapeXmlAttr(m.id)}" title="미해결 검토 의견 — 해결해야 승인됩니다"><span class="badge-dot"></span>의견 ${rcOpen(rcOf(m.id)).length}</span>` : ''}<span class="ap-row-note">v${uoVersionOf(m.id)}${uoUnapprovedChange(m.id) ? ' · <b style="color:var(--red-600);">상신 후 변경됨</b>' : ''}</span></label>`; }).join('')
+      <span class="ap-row-name">${escapeXml(n ? n.name : m.id)}</span>${uoBadge(m.status)}${rcOpen(rcOf(m.id)).length ? `<span class="badge badge-amber" data-ap-rc="${escapeXmlAttr(m.id)}" title="미해결 검토 의견 — 해결해야 승인됩니다"><span class="badge-dot"></span>의견 ${rcOpen(rcOf(m.id)).length}</span>` : ''}<button class="btn btn-sm" data-ap-sheet="${escapeXmlAttr(m.id)}" ${pcsOn('click','openUoReviewSheet',[String(m.id)])} title="검토 자료를 한 화면에">검토 시트</button><span class="ap-row-note">v${uoVersionOf(m.id)}${uoUnapprovedChange(m.id) ? ' · <b style="color:var(--red-600);">상신 후 변경됨</b>' : ''}</span></label>`; }).join('')
     + (pkg.removed || []).map(r => { const n = uoNode(r.nodeId);
       return `<div class="ap-row disabled" data-ap-removed="${escapeXmlAttr(r.nodeId)}"><span style="width:16px;"></span><span class="ap-row-name">${escapeXml(n ? n.name : r.nodeId)}</span><span class="badge badge-gray"><span class="badge-dot"></span>반려됨</span><span class="ap-row-note">${escapeXml(r.at)}${r.reason ? ' · ' + escapeXml(r.reason) : ''}</span></div>`; }).join('');
   const hist = (pkg.history || []).slice().reverse().map(h => `<div class="pm-history-row"><span class="badge badge-gray">${escapeXml(h.action)}</span><span class="pm-history-by">${escapeXml(h.by || '-')}${h.role ? ' (' + escapeXml(h.role) + ')' : ''} · UO ${(h.nodeIds || []).length}개 → ${escapeXml(h.to || '')}${h.note ? ' · ' + escapeXml(h.note) : ''}</span><span class="pm-history-at mono">${escapeXml(h.at)}</span></div>`).join('');
@@ -37637,6 +37794,7 @@ const PCS_CALLABLE = new Set([
   'wiUiSetParamMaster', 'wiUiSetImageCaption', 'wiPickStepImage', 'wiRemoveStepImage',   // v153: WI
   'brUiSetLot', 'brUiSetDaily', 'brUiAddDailyDate', 'brAddDeviationUi', 'brDeviationNextUi',   // v154: BR
   'openDryRun', 'drSetSite', 'drUiSetDuration', 'drOpenIssue',   // v155: 가상 배치 돌려 보기
+  'openUoReviewSheet',   // v159: 검토 시트
   'rcSetTarget', 'rcSetFilter', 'rcAddUi', 'rcReplyUi', 'rcResolveUi', 'rcReopenUi', 'rcTodoOpen',   // v158: 검토 의견
   'masterSortBy',   // v157: 표 정렬
   'openBatchSamples', 'smpUiSetSample', 'smpGenerateUi', 'smpExportSamples', 'smpPrintLabels', 'smpDuplicateUi', 'smpDeprecateUi',   // v156: QC 샘플링
