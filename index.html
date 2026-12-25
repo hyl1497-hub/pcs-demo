@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="pcs-api-base" content="">
 <meta name="pcs-firebase" content="{&quot;apiKey&quot;:&quot;AIzaSyASB4CKv15IwJUp8pIVKXFtOYwKlY7y1es&quot;,&quot;databaseURL&quot;:&quot;https://pcs-demo-18101-default-rtdb.asia-southeast1.firebasedatabase.app&quot;}">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-pOakNnYKg/f2QyxWrKL1porfN71/yqGL9R0Bb/8Wbjc=' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-2h4xRWhd97yEG6nHl8JxUOEtUHKo68nWQvmqS9ghIwk=' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>PCS Platform · Process Control System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -2619,6 +2619,20 @@ v131 Process Map — 창 높이에 맞춘 앱 화면(페이지는 스크롤하�
 .bom-stat.error{background:#FDECEC; color:#A12A2A; border-color:#F2C2C2;}
 .bom-stat.warn{background:#FFF8EA; color:#8A5A00; border-color:#F3E1B8;}
 .bom-stat.ok{background:#EAF5EE; color:#1F5C3A; border-color:#C7E3D1;}
+.qa-release{border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin:16px 0; background:#fff;}
+.qa-release.hold{border-color:#F1C7C7; background:#FFF8F8;} .qa-release.ready{border-color:#BFE3CB; background:#F6FCF8;}
+.qa-release-head{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;}
+.qa-release-list{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:4px 16px; font-size:12.5px;}
+.qa-release-list li{display:flex; gap:6px; align-items:baseline;} .qa-release-list li.block{color:#9B1C1C; font-weight:600;} .qa-release-list li.ok{color:var(--ink-700);} .qa-release-list li.info{color:var(--ink-500);}
+.qa-mark{width:12px; flex:none; text-align:center;}
+.dev-log-chips{display:flex; gap:6px; flex-wrap:wrap; margin:0 0 10px;} .dev-log-row{cursor:pointer;} .dev-log-row.open td:first-child{font-weight:700;} .dev-overdue{color:#9B1C1C; font-weight:700;} .dev-log-table td[data-dev-days], .dev-log-table th{white-space:nowrap;}
+.audit-rec-chip{display:inline-flex; align-items:center; gap:4px; font-size:12px; font-weight:600; background:var(--burgundy-50,#FBEFF1); border:1px solid #E8C6CC; color:var(--burgundy-900,#3D0C16); border-radius:999px; padding:3px 4px 3px 10px;}
+.audit-rec-chip button{border:0; background:transparent; cursor:pointer; font-size:14px; line-height:1; padding:0 6px; color:inherit;}
+.ap-route{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:6px;} .ap-route-cell{display:flex; flex-direction:column; gap:3px; font-size:11.5px; color:var(--ink-500);}
+.ap-route-cell.now span{color:var(--burgundy-900,#3D0C16); font-weight:700;} .ap-route-wrap{margin:0 0 12px;}
+.pm-prog-row{flex-wrap:wrap; gap:6px 8px;} .pm-prog-name{flex:1 1 220px; min-width:0;} .pm-prog-bar{flex:0 0 90px; height:6px; background:var(--ink-100,#EFEAE9); border-radius:4px; overflow:hidden;} .pm-prog-bar i{display:block; height:100%; background:#2F855A;}
+.pm-prog-chip{font-size:11px; padding:2px 7px; border-radius:6px; background:var(--ink-50,#F6F3F2); border:1px solid #E2DBD9; color:var(--ink-700); white-space:nowrap;}
+.pm-prog-chip.ok{background:#F0FAF3; border-color:#BFE3CB; color:#22543D;} .pm-prog-chip.warn{background:#FFF7E6; border-color:#F0D49A; color:#8A5A00;} .pm-prog-chip.bad{background:#FDECEC; border-color:#F1C7C7; color:#9B1C1C;}
 .br-nowrap{white-space:nowrap;}
 .audit-tz{font-size:10px; font-weight:500; color:var(--ink-500); margin-left:4px;}
 .bom-tag{display:inline-block; font-size:10.5px; font-weight:600; color:var(--ink-700); background:var(--ink-50,#F6F3F2); border:1px solid #E2DBD9; border-radius:6px; padding:1px 6px; white-space:nowrap;}
@@ -4114,6 +4128,7 @@ function generateNextMasterNo(listKey){
   return maxN+1;
 }
 
+function nodeListRead(nodeId){ const b = (DATA.nodeLists || {})[nodeId] || {}; return { material: b.material || [], equipment: b.equipment || [], parameter: b.parameter || [], sampling: b.sampling || [], training: b.training || [] }; }
 function ensureNodeListBucket(nodeId){
   if(!DATA.nodeLists[nodeId]){
     DATA.nodeLists[nodeId] = { material:[], equipment:[], parameter:[], sampling:[], training:[] };
@@ -5211,6 +5226,7 @@ function labelFor(view, ctx){
     case 'uoReviewSheet': { const n = DATA.nodes.find(x => x.id === ctx.nodeId); return n ? `검토 시트 · ${n.name}` : '검토 시트'; }
     case 'suppSampleRequest': return 'Supplemental Sample Request';
     case 'auditTrail': return 'Audit Trail';
+    case 'deviationLog': return 'Deviation 대장';
     case 'settings': return '사용자 설정';
     case 'masterListFull': return ctx.masterListLabel || 'Master List';
     case 'mbrMasterList': return 'MBR Master';
@@ -5238,6 +5254,7 @@ const NAV_ITEMS = [
   { key:'suppSampleReq', label:'Supplemental Sample', icon:'flask' },
   { key:'mbrMaster', label:'MBR Master', icon:'droplet' },
   { key:'brMaster', label:'BR Master', icon:'bottle' },
+  { key:'deviationLog', label:'Deviation 대장', icon:'target' },   // v163
   { key:'auditTrail', label:'Audit Trail', icon:'fileText' },
 ];
 
@@ -5294,6 +5311,8 @@ function navSidebar(key){
   let newTab;
   if(key==='samplingMaster'){
     newTab = { id:tabId, title:'Sampling Plan', path:[{view:'samplingPlanMaster',label:'Sampling Plan Master',tag:'SAMPLING'}], ctx:{navKey:key, spSelectedClient:null, spSelectedProduct:null, spSelectedPm:null}, isEditingList:false, isEditingProcessMap:false };
+  } else if(key==='deviationLog'){   // v163
+    newTab = { id:tabId, title:'Deviation 대장', path:[{view:'deviationLog',label:'Deviation 대장',tag:'DEV'}], ctx:{navKey:key}, isEditingList:false, isEditingProcessMap:false };
   } else if(key==='suppSampleReq'){
     newTab = { id:tabId, title:'Supplemental Sample', path:[{view:'suppSampleRequest',label:'Supplemental Sample Request',tag:'SUPP'}], ctx:{navKey:key}, isEditingList:false, isEditingProcessMap:false };
   } else if(masterMap[key]){
@@ -5381,6 +5400,7 @@ function render(){
     case 'bomReport': html = renderReportOnBaseline(renderBomReport); break;
     case 'brReport': html = renderBrReport(); break;
     case 'auditTrail': html = renderAuditTrail(); break;
+    case 'deviationLog': html = renderDeviationLog(); break;   // v163
     case 'settings': html = renderSettings(); break;
     default: html = `<p>화면을 찾을 수 없습니다.</p>`;
   }
@@ -5397,9 +5417,19 @@ function render(){
 }
 
 
-var PCS_APP_VERSION = 'v162';
+var PCS_APP_VERSION = 'v163';
 
 const PCS_RELEASE_NOTES = [
+  { version: 'v163', date: '2026-12-25', title: "QA·PM 효율 — 출하 판정 요약, Deviation 대장, 기록별 이력, 실사 패키지, 결재선, 과제 진행",
+    items: [
+      "배치 마지막 단계와 BR Report에 '출하 판정 요약' 카드가 생겼습니다. 빠진 기록, 단계 서명, 일탈을 열지 않은 기준 밖 기록, 종결되지 않은 일탈, 판정이 나지 않거나 부적합인 샘플을 한곳에 모아 '판정할 수 있음' 또는 '보류 — N가지'로 보여 줍니다.",
+      "왼쪽 메뉴에 'Deviation 대장'이 생겼습니다. 모든 배치의 일탈을 번호·배치·대상·등급·상태·발생·경과일·종결과 함께 보고, 상태·등급·기간·검색으로 거르고, CSV로 내보냅니다. 줄을 누르면 그 배치의 일탈 기록으로 갑니다. 대시보드 'Deviation 발생' 타일을 누르면 열린 일탈만 보입니다.",
+      "배치 화면·Deviation 대장·마스터 목록·Supplemental Sample에 '이력' 단추가 생겼습니다. 누르면 그 기록으로 거른 Audit Trail이 열리고, 위에 '기록: …' 칩이 붙습니다(×로 풀기). 배치는 batchId로 고르므로 같은 코드를 쓰는 다른 배치 기록이 섞이지 않습니다. Audit Trail 줄을 펼치면 '기록 열기'로 그 배치에 갑니다.",
+      "배치 화면의 '실사 패키지' 단추로 BR Report(HTML)·이 배치의 감사추적·샘플·자재 Lot·일탈 경과를 ZIP 하나로 받습니다. 안내문에 출하 판정 요약과 시간대를 적습니다.",
+      "결재 묶음을 상신할 때 검토자·승인자·QA를 People Master에서 고릅니다(맡을 수 있는 등급만). 검토자 기본값은 UO 개요의 담당 검토자입니다. 지정된 사람의 대시보드 '내게 온 할 일'에 '결재 차례'로 뜨고, 다른 사람이 대신 처리하면 이력에 '지정된 ○○ 대신 처리'로 남습니다. 열린 묶음은 결재선을 바꿀 수 있고 감사 기록이 남습니다.",
+      "대시보드에 '과제 진행'이 생겼습니다. PCS마다 UO 승인·WI·미해결 의견·가상 배치의 막는 문제·결재 묶음·MBR·배치 수를 한 줄로 보여 주고, 누르면 그 Process Map이 열립니다.",
+    ],
+    try: ["Dashboard → 과제 진행 · 'Deviation 발생' 타일", "BR Master → BATCH-2026-119-004 → 마지막 단계의 출하 판정 요약 → '실사 패키지' · '이력'", "왼쪽 메뉴 → Deviation 대장 → 거르기·CSV·줄 누르기", "DW-TOZ → 여러 UO 상신 → 결재선 고르기 → 검토자로 로그인해 대시보드 '내게 온 할 일'", "Parameter Master → 줄의 이력 단추"] },
   { version: 'v162', date: '2026-12-25', title: "고객 제출물의 정확성 — Table 1 CPP, 표 글자, 사내 조제 원가, BR Report",
     items: [
       "PCS Report Table 1에는 중요도가 CPP인 Parameter만 싣고, KPP는 Table 1-1로 따로 싣습니다. 계산된 부피·설비 제원은 빠지고, 배양 CPP(온도·pH·DO)가 들어갑니다. UO 리스트·PFD 도형·지시서 기록 칸 중 어디에 연결해도 셉니다.",
@@ -6126,6 +6156,7 @@ function renderDashboard(){
 
     ${renderSeedExamplesNotice()}
     ${renderDashboardStatCards()}
+    ${renderDashboardProgress()}
     ${rcTodoHtml()}
     ${brTodayHtml()}
     <div class="dash-two-col">
@@ -6172,6 +6203,7 @@ function dashboardOpenItem(type, id){
   if(type === 'ssr'){ navSidebar('suppSampleReq'); return; }
   if(type === 'pmList'){ navSidebar('processMap'); getActiveTab().ctx.pmListStatus = id; render(); return; }
   if(type === 'brList'){ navSidebar('brMaster'); }
+  if(type === 'devLog'){ navSidebar('deviationLog'); devLogState().status = id || ''; render(); return; }   // v163
 }
 
 function selectClient(clientId){ getActiveTab().ctx.clientId = clientId; getActiveTab().ctx.productId = null; render(); }
@@ -6190,7 +6222,7 @@ function renderDashboardStatCards(){
     { label:'승인 대기중 Process Map', value:t.pmPending, icon:'history', tone:'amber', sub:`전체 ${t.pmTotal}개 중`, go:['pmList', 'pending'] },
     { label:'Approved Process Map', value:t.pmApproved, icon:'shield', tone:'green', sub:`전체 ${t.pmTotal}개 중`, go:['pmList', 'Approved'] },
     { label:'진행중 Batch Record', value:t.brOpen, icon:'droplet', tone:'blue', sub:`전체 ${t.brTotal}건 중`, go:['brList', ''] },
-    { label:'Deviation 발생', value:t.brDeviation, icon:'target', tone:'red', sub:`전체 ${t.brTotal}건 중`, go:['brList', ''] },
+    { label:'Deviation 발생', value:t.brDeviation, icon:'target', tone:'red', sub:`전체 ${t.brTotal}건 중 · 누르면 일탈 대장`, go:['devLog', 'open'] },   // v163
     { label:'Released Work Instruction', value:t.wiReleased, icon:'fileText', tone:'green', sub:`전체 ${t.uoTotal}개 Unit Operation 중` },
   ];
   return `
@@ -11314,6 +11346,7 @@ function pcsAuditFilter(list, f){
     if(f.to && d > f.to) return false;
     if(f.user && !(String(e.actor || e.userId || '') === f.user)) return false;
     if(f.cat && e.category !== f.cat) return false;
+    if(f.batch && !brAuditMatch(e, f.batch)) return false;   // v163: 기록 하나의 전체 이력
     if(!q) return true;
     return [e.category, e.action, e.detail, e.userId, e.actor, e.userRole, e.oldValue, e.newValue, e.reason].some(v=>String(v || '').toLowerCase().includes(q));
   });
@@ -11363,7 +11396,7 @@ function renderAuditTrail(){
       <td class="cell-mono" style="font-size:11px;">${x(pcsNow(e.timestamp))}</td>
       <td>${x(e.actor && e.actor !== e.userId ? `${e.actor} (${e.userId})` : (e.actor || e.userId))}${e.device ? `<div style="font-size:10px; color:var(--ink-500);">${x(e.device)}</div>` : ''}</td>
       <td>${x(e.userRole)}</td><td>${x(uo)}</td><td>${x(e.category)}</td><td>${x(e.action)}</td>
-      <td>${x(long && !open ? detail.slice(0, 80) + '…' : detail)}${e.reason ? `<div class="audit-reason">사유: ${x(e.reason)}</div>` : ''}</td>
+      <td>${x(long && !open ? detail.slice(0, 80) + '…' : detail)}${e.reason ? `<div class="audit-reason">사유: ${x(e.reason)}</div>` : ''}${open && e.batchId && (DATA.batchRecords || []).some(b => b.id === e.batchId) ? `<div><button class="btn btn-sm" data-audit-open-rec="${escapeXmlAttr(e.batchId)}" ${pcsOn('click', 'auditOpenRec_h', [e.batchId])}>기록 열기</button></div>` : ''}</td>
       <td class="cell-mono" style="font-size:11px; max-width:220px; ${open ? 'white-space:pre-wrap; word-break:break-all;' : 'overflow:hidden; text-overflow:ellipsis; white-space:nowrap;'}">${x(e.oldValue)}</td>
       <td class="cell-mono" style="font-size:11px; max-width:220px; ${open ? 'white-space:pre-wrap; word-break:break-all;' : 'overflow:hidden; text-overflow:ellipsis; white-space:nowrap;'}">${x(e.newValue)}</td></tr>`;
   }).join('');
@@ -11372,7 +11405,7 @@ function renderAuditTrail(){
       <div class="view-actions"><button class="btn" data-audit-export ${pcsOn('click','auditExport')}>${icon('download')}<span style="margin-left:4px;">CSV 내보내기</span></button></div></div>
     <div class="audit-filters">
       <div class="search-bar" style="max-width:320px;">${icon('search')}<input id="auditSearchInput" placeholder="검색 (상세·값·사유…)" value="${escapeXmlAttr(f.q)}" ${pcsOn('input','auditSet_h',['q'])}></div>
-      ${date('from', '시작일')}${date('to', '종료일')}${sel('user', '사용자', users)}${sel('cat', '분류', cats)}
+      ${auditRecordChipHtml(f)}${date('from', '시작일')}${date('to', '종료일')}${sel('user', '사용자', users)}${sel('cat', '분류', cats)}
       <button class="btn btn-sm" ${pcsOn('click','auditReset')}>초기화</button>
       <span class="audit-count" data-audit-count>${list.length}건${list.length > f.shown ? ` 중 최근 ${f.shown}건` : ''} / 전체 ${all.length}건</span>
     </div>
@@ -12711,7 +12744,7 @@ function renderMasterListFull(){
     }).join('');
     const usage = usageCount[item.id] || 0;
     const usageCell = trackUsage ? `<td>${usage ? `<span class="badge badge-blue"><span class="badge-dot"></span>${usage}개 노드 사용중</span>` : `<span class="badge badge-gray"><span class="badge-dot"></span>미사용</span>`}</td>` : '';
-    return `<tr>${cells}${usageCell}<td><div class="master-row-actions"><button class="btn btn-sm" data-on-click="openMasterEditor" data-a-click="${pcsArgs([String(listKey), String(item.id)])}">${icon('edit')}<span style="margin-left:3px;">수정</span></button><button class="btn btn-sm" title="영향 분석" data-on-click="showImpactModal" data-a-click="${pcsArgs([String(item.id)])}">${icon('target')}</button><button class="btn btn-sm" data-on-click="deleteMasterItem" data-a-click="${pcsArgs([String(listKey), String(item.id)])}">${icon('trash')}</button></div></td></tr>`;
+    return `<tr>${cells}${usageCell}<td><div class="master-row-actions"><button class="btn btn-sm" data-on-click="openMasterEditor" data-a-click="${pcsArgs([String(listKey), String(item.id)])}">${icon('edit')}<span style="margin-left:3px;">수정</span></button><button class="btn btn-sm" title="이 항목의 전체 이력" aria-label="이 항목의 전체 이력" data-master-history="${escapeXmlAttr(item.id)}" ${pcsOn('click', 'auditOpenForText', [`"${masterItemName(listKey, item)}"`, `${UO_LIST_LABEL[listKey] || listKey} ${masterItemName(listKey, item)}`])}>${icon('history')}</button><button class="btn btn-sm" title="영향 분석" data-on-click="showImpactModal" data-a-click="${pcsArgs([String(item.id)])}">${icon('target')}</button><button class="btn btn-sm" data-on-click="deleteMasterItem" data-a-click="${pcsArgs([String(listKey), String(item.id)])}">${icon('trash')}</button></div></td></tr>`;
   }).join('');
 
   return `<div class="view-head"><div><span class="view-eyebrow">전사 기준정보 · ${allItems.length}개 항목${query?` · "${escapeXml(query)}" 검색결과 ${items.length}개`:''}</span><h1 class="view-title">${label}</h1><p class="view-sub">전사 단일 기준정보입니다. 각 Unit Operation은 이 목록에서 필요한 항목만 가져와 전용 서브셋으로 관리합니다.${listKey==='material' ? ' BOM Class/Type은 LBK BOM Level 정의(MSAT)를 따르며, Export BOM Report 집계의 기준이 됩니다.' : ''}${listKey==='parameter' ? ' <span data-param-master-note>허용 범위(Low/High)는 여기가 유일한 원본이고, Set Point는 기본값입니다 — 공정마다 다른 실제 값은 각 Unit Operation의 PFD 연동에서 정합니다.</span>' : ''}</p></div>
@@ -12892,6 +12925,7 @@ function renderSuppSampleRequest(){
       <td class="cell-mono" style="font-size:11px;">${escapeXml(r.requestedBy||'-')}<br>${r.requestedAt||'-'}${r.reason ? `<br><span title="요청 사유">${escapeXml(r.reason)}</span>` : ''}</td>
       <td><div class="master-row-actions">
         <button class="btn btn-sm" data-on-click="editSuppSampleReq" data-a-click="${pcsArgs([String(r.id)])}">${icon('edit')}</button>
+        <button class="btn btn-sm" title="이 요청의 전체 이력" aria-label="이 요청의 전체 이력" data-ssr-history="${escapeXmlAttr(r.id)}" ${pcsOn('click', 'auditOpenForText', [r.no, `SSR ${r.no}`])}>${icon('history')}</button>
         <button class="btn btn-sm" data-on-click="deleteSuppSampleReq" data-a-click="${pcsArgs([String(r.id)])}">${icon('trash')}</button>
       </div></td>
     </tr>`;
@@ -15153,6 +15187,7 @@ function seedMockMbrAndBr(){
   seedBrGmpRecords();   // v154: 10e_br_gmp.js — 자재 Lot·날짜별 기록·일탈(실제 store 함수)
 }
 
+function wiRead(nodeId){ return (DATA.workInstructions || {})[nodeId] || DATA_WI_SEED[nodeId] || { steps: [] }; }
 function ensureWorkInstruction(nodeId){
   if(!DATA.workInstructions[nodeId]){
     DATA.workInstructions[nodeId] = DATA_WI_SEED[nodeId]
@@ -15540,6 +15575,7 @@ function renderBatchSection(){
   const btn = (label, fn, args, act, primary, ic)=>{ const m = act ? pcsMay(act) : { ok:true }; return `<button class="btn ${primary && m.ok ? 'btn-primary' : ''}" ${m.ok ? pcsOn('click', fn, args) : `disabled title="${escapeXmlAttr(m.reason)}"`}>${ic ? icon(ic) : ''}<span style="margin-left:4px;">${label}</span></button>`; };
   const acts = [btn('BR Report', 'openBrReport', [batch.id], null, ['Approved','Closed'].includes(batch.status), 'fileText'),
     btn('샘플 목록', 'openBatchSamples', [batch.id], null, false, 'target'),   // v156: QC 샘플링
+    btn('이력', 'auditOpenForBatch', [batch.id], null, false, 'history'), btn('실사 패키지', 'qaExportPackage', [batch.id], null, false, 'download'),   // v163
     batch.status === 'Draft' ? btn('Start Batch Record', 'startBatchRecord', [batch.id], 'br.record', true, 'check') : '',
     batch.status === 'Under Review' ? btn('작업으로 돌려보내기', 'setBatchStatus', [batch.id, 'Open'], 'br.return', false) : '',
     batch.status === 'Deviation' ? btn('다시 기록하기', 'setBatchStatus', [batch.id, 'Open'], 'br.return', true) : '',
@@ -15565,7 +15601,7 @@ function renderBatchSection(){
         ${brDailyHtml(batch, section)}
         ${brLotsHtml(batch, section.nodeId)}
         ${brSamplingHtml(batch, section, idx)}${training}${esign}
-        ${idx === sections.length-1 ? brDeviationHtml(batch) + final : ''}
+        ${idx === sections.length-1 ? brDeviationHtml(batch) + qaReleaseCardHtml(batch) + final : ''}
         <div class="mbr-footer-actions">
           <button class="btn" ${idx>0?pcsOn('click','goTo',['batchSection',{sectionIdx:idx-1},{replace:true,tag:batch.code}]):pcsOn('click','goTo',['mbr',{},{replace:true,tag:'MBR'}])}>← 이전</button>
           <div class="progress-track"><div class="progress-fill" style="width:${sections.filter((_, i)=>done(i)).length/sections.length*100}%"></div></div>
@@ -15600,6 +15636,7 @@ function renderBrReport(){
       ${H('MATERIALS · EQUIPMENT · DEVIATIONS')}${brReportExtraHtml(batch)}
       ${H('SAMPLES · TEST RESULTS (LIMS)')}${brReportSamplesHtml(batch)}
       ${cors ? `${H('CORRECTIONS († 표시한 값)')}${T(['항목','이전 값','바른 값','사유','정정한 사람','시각'], cors)}` : ''}
+      ${H('RELEASE SUMMARY (출하 판정 요약)')}${qaReleaseCardHtml(batch, true)}
       ${H('FINAL APPROVAL')}${T(['의미','서명자',`시각 (${pcsTzLabel()})`], BR_FINAL.map(f=>`<tr><td>${escapeXml(f.label)}</td>${signTd(brFinalInfo(batch, f.key))}</tr>`).join(''))}
       ${H('AUDIT TRAIL (이 배치)')}${brReportAuditHtml(batch)}
       <div class="pcs-report-footer">본 보고서는 PCS Platform에서 ${pcsNowTz()}에 자동 생성되었습니다. 기록 시각은 모두 ${escapeXml(pcsTzLabel())} 기준입니다. · ${escapeXml(batch.code)}</div>
@@ -16151,11 +16188,10 @@ function brReportExtraHtml(b){
         || '<tr><td colspan="7">기록된 일탈 없음</td></tr>'}</tbody></table>`;
 }
 
+function brAuditMatch(e, b){ const code = String((b && b.code) || ''); return e.batchId ? e.batchId === b.id : (!!code && String(e.detail || '').includes(code) && (!e.pmId || e.pmId === b.pmId)); }
 function brAuditEntries(trail, b){
   if(!b) return [];
-  const code = String(b.code || '');
-  const hit = e => e.batchId ? e.batchId === b.id : (!!code && String(e.detail || '').includes(code) && (!e.pmId || e.pmId === b.pmId));
-  return (trail || []).filter(hit).slice().sort((x, y) => String(x.timestamp || '').localeCompare(String(y.timestamp || '')));
+  return (trail || []).filter(e => brAuditMatch(e, b)).slice().sort((x, y) => String(x.timestamp || '').localeCompare(String(y.timestamp || '')));
 }
 function brSampleSummary(rows){
   const r = rows || [];
@@ -16267,7 +16303,7 @@ function drSchedule(pmId, site){
   const list = mbOrderedStreams(pmId);
   const rowOf = s => {
     const d = drDurationOf(s), node = (getProcessNodes(pmId) || []).find(n => n.id === s.nodeId) || {};
-    const bucket = s.nodeId ? ensureNodeListBucket(s.nodeId) : { equipment: [] };
+    const bucket = s.nodeId ? nodeListRead(s.nodeId) : { equipment: [] };
     return { s, id: s.id, nodeId: s.nodeId, nodeName: node.name || s.nodeId || '', name: s.stepName || 'Step',
       kind: mbStepKind(s), durH: d.h, hasDur: d.has, vessel: s[pfx + 'vessel'] || '',
       equip: (bucket.equipment || []).slice(), out: mbTotalNum(s, s[pfx + 'output']) };
@@ -16306,7 +16342,7 @@ function drSplitUses(uses, n, holdH){
 }
 function drUsesSolution(s, materialId){
   if(!s || !s.nodeId || !materialId) return false;
-  const bucket = ensureNodeListBucket(s.nodeId);
+  const bucket = nodeListRead(s.nodeId);
   return (bucket.material || []).includes(materialId);
 }
 
@@ -16315,7 +16351,7 @@ function drLastDrawH(r){ return (r.kind === 'expand' || r.kind === 'produce') ? 
 function drSolutionNeeds(pmId, site, batches){
   const sch = drSchedule(pmId, site);
   const used = new Set();
-  sch.rows.forEach(r => { if(r.kind === 'prep') return; (ensureNodeListBucket(r.nodeId || '').material || []).forEach(id => { if(solIsSolution(getMasterItem('material', id))) used.add(id); }); });
+  sch.rows.forEach(r => { if(r.kind === 'prep') return; (nodeListRead(r.nodeId || '').material || []).forEach(id => { if(solIsSolution(getMasterItem('material', id))) used.add(id); }); });
   sch.rows.forEach(r => { if(r.kind === 'prep' && r.s.solutionId) used.add(r.s.solutionId); });
   return [...used].map(materialId => {
     const prepSteps = sch.rows.filter(r => r.kind === 'prep' && r.s.solutionId === materialId);
@@ -16364,7 +16400,7 @@ function drRun(pmId, site, batches){
   sch.rows.forEach(r => {
     if(!r.nodeId || seen.has(r.nodeId)) return;
     seen.add(r.nodeId);
-    const wi = ensureWorkInstruction(r.nodeId), steps = (wi.steps || []);
+    const wi = wiRead(r.nodeId), steps = (wi.steps || []);   // v163: 돌려 보기만으로 지시서가 생기지 않게
     if(!steps.length){ add('no-wi', r, `${r.nodeName}: 지시서 단계가 없습니다`); return; }
     if(!steps.some(st => (st.parameters || []).length)) add('no-record', r, `${r.nodeName}: 지시서에 기록할 Parameter가 없습니다`);
   });
@@ -16468,6 +16504,232 @@ function renderDryRun(){
       <div class="field-label">${icon('info')}찾은 문제 (${r.issues.length})</div>
       ${r.issues.length ? Object.entries(byKind).map(kindCard).join('') : `<p class="mb-uo-sub">없습니다.</p>`}
     </div>`;
+}
+
+function qaReleaseSummaryOf(d){
+  const items = [], add = (level, key, text) => items.push({ level, key, text });
+  const devs = d.devs || [], closed = k => devs.some(v => v.key === k && v.status === 'Closed');
+  const rec = (d.missing || []).filter(m => m.kind !== 'sign'), sign = (d.missing || []).filter(m => m.kind === 'sign');
+  rec.length ? add('block', 'records', `빠진 기록 ${rec.length}개`) : add('ok', 'records', '모든 기록이 채워졌습니다');
+  sign.length ? add('block', 'signs', `단계 서명 ${sign.length}개가 남았습니다`) : add('ok', 'signs', '단계 서명이 모두 끝났습니다');
+  const oos = d.oos || [], loose = oos.filter(o => !devs.some(v => v.key === o.key));
+  if(loose.length) add('block', 'oos', `일탈을 열지 않은 기준 밖 기록 ${loose.length}건`);
+  else add(oos.length ? 'info' : 'ok', 'oos', oos.length ? `기준 밖 ${oos.length}건 — 모두 일탈로 다룸` : '기준 밖 기록이 없습니다');
+  const open = devs.filter(v => v.status !== 'Closed');
+  open.length ? add('block', 'devs', `종결되지 않은 일탈 ${open.length}건`) : add(devs.length ? 'info' : 'ok', 'devs', devs.length ? `일탈 ${devs.length}건 모두 종결` : '일탈이 없습니다');
+  const smp = d.samples || [];
+  if(!smp.length && d.planned) add('block', 'samples', `샘플 목록을 아직 만들지 않았습니다(계획 ${d.planned}개)`);
+  else {
+    const pend = smp.filter(s => !s.judge || s.judge === 'pending'), fail = smp.filter(s => s.judge === 'fail' && !closed('smp_' + s.id));
+    if(pend.length) add('block', 'samples', `판정이 나지 않은 샘플 ${pend.length}개`);
+    if(fail.length) add('block', 'samples-fail', `종결된 일탈 없이 부적합인 샘플 ${fail.length}개`);
+    if(!pend.length && !fail.length) add('ok', 'samples', smp.length ? `샘플 ${smp.length}개 판정 완료` : '샘플이 없습니다');
+  }
+  const f = d.final || [];
+  add('info', 'final', `최종 승인 서명 ${f.filter(Boolean).length} / ${f.length}`);
+  const blocks = items.filter(i => i.level === 'block').length;
+  return { verdict: blocks ? 'hold' : 'ready', items, blocks };
+}
+function qaReleaseSummary(b){
+  return qaReleaseSummaryOf({ oos: brOutOfSpec(b), devs: brDeviationsOf(b.id), samples: b.samples || [], planned: (b.samples || []).length ? 0 : smpPlanRows(b).length,
+    missing: brMissing(b, true), final: BR_FINAL.map(f => !!((b.finalApproval || {})[f.key] || {}).signed) });
+}
+function qaReleaseCardHtml(b, forPaper){
+  const s = qaReleaseSummary(b), mark = { block: '✕', ok: '✓', info: '·' };
+  return `<div class="qa-release ${s.verdict}" data-qa-release="${s.verdict}">
+    <div class="qa-release-head"><b>출하 판정 요약</b><span class="badge ${s.verdict === 'ready' ? 'badge-green' : 'badge-red'}"><span class="badge-dot"></span>${s.verdict === 'ready' ? '판정할 수 있음' : `보류 — ${s.blocks}가지`}</span>
+      ${forPaper ? '' : `<span class="mb-uo-sub">기록·서명·기준 밖·일탈·샘플을 한곳에서 봅니다. 최종 승인은 이 판정과 따로 서명합니다.</span>`}</div>
+    <ul class="qa-release-list">${s.items.map(i => `<li class="${i.level}" data-qa-item="${i.key}"><span class="qa-mark">${mark[i.level]}</span>${escapeXml(i.text)}</li>`).join('')}</ul></div>`;
+}
+
+function devAgeDays(from, to){
+  const t = s => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(String(s || '')); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : null; };
+  const a = t(from), b = t(to); return a == null || b == null ? null : Math.max(0, Math.round((b - a) / 86400000));
+}
+function devLogRows(devs, batches, pms, f, today){
+  const q = String((f || {}).q || '').toLowerCase().trim();
+  return (devs || []).map(d => { const b = (batches || []).find(x => x.id === d.batchId) || null, pm = (pms || []).find(p => p.id === (d.pmId || (b && b.pmId))) || null;
+    return { d, b, pm, open: d.status !== 'Closed', days: devAgeDays(d.raisedAt, d.status === 'Closed' ? d.closedAt : today) }; })
+    .filter(r => {
+      const day = String(r.d.raisedAt || '').slice(0, 10);
+      if(f && f.status && (f.status === 'open' ? !r.open : r.d.status !== f.status)) return false;
+      if(f && f.cls && r.d.classification !== f.cls) return false;
+      if(f && f.from && day < f.from) return false;
+      if(f && f.to && day > f.to) return false;
+      return !q || [r.d.no, r.d.label, r.d.description, r.d.raisedBy, r.d.closedBy, r.b && r.b.code, r.pm && r.pm.code].some(v => String(v || '').toLowerCase().includes(q));
+    }).sort((x, y) => String(y.d.raisedAt || '').localeCompare(String(x.d.raisedAt || '')));
+}
+function devLogCounts(rows){
+  const c = { total: rows.length, open: 0, closed: 0, critical: 0, overdue: 0 };
+  rows.forEach(r => { if(r.open){ c.open++; if(r.days != null && r.days > 30) c.overdue++; } else c.closed++; if(r.d.classification === 'critical' && r.open) c.critical++; });
+  return c;
+}
+
+function devLogState(){ if(!STATE.devLog) STATE.devLog = { q: '', status: '', cls: '', from: '', to: '' }; return STATE.devLog; }
+function devLogSet(k, v){ devLogState()[k] = v; render(); if(k === 'q'){ const i = document.getElementById('devLogSearch'); if(i){ i.focus(); const t = i.value; i.value = ''; i.value = t; } } }
+function devLogReset(){ STATE.devLog = null; render(); }
+function devLogList(){ return devLogRows(DATA.deviations, DATA.batchRecords, DATA.processMaps, devLogState(), pcsNow().slice(0, 10)); }
+function devLogOpen(batchId){
+  const b = (DATA.batchRecords || []).find(x => x.id === batchId); if(!b) return;
+  openBatchRecord(b.id); getActiveTab().ctx.sectionIdx = Math.max(0, (b.sections || []).length - 1); render();   // 일탈 표는 마지막 단계 아래에 있다
+}
+const DEV_CLASS_LABEL = c => ((DEV_CLASSES.find(x => x[0] === c) || [])[1] || c || '').replace(/ \(.*\)$/, '');
+function devLogExport(){
+  const rows = devLogList(), head = ['일탈 번호', 'Process Map', '배치', '대상', '등급', '상태', `발생 (${pcsTzLabel()})`, '기록자', '경과일', `종결 (${pcsTzLabel()})`, '종결자', '내용', '마지막 경과'];
+  const body = rows.map(r => { const last = (r.d.history || []).slice(-1)[0] || {};
+    return [r.d.no, r.pm ? r.pm.code : '', r.b ? r.b.code : '', r.d.label || '', DEV_CLASS_LABEL(r.d.classification), r.d.status, r.d.raisedAt || '', r.d.raisedBy || '', r.days == null ? '' : r.days, r.d.closedAt || '', r.d.closedBy || '', r.d.description || '', last.note || '']; });
+  pfdDownloadBlob(new Blob(['\ufeff' + pcsCsv([head].concat(body))], { type: 'text/csv;charset=utf-8' }), pcsExportName('Deviation-Log', { code: '', ext: 'csv', ascii: true }));
+  logAudit('Deviation', 'Export', `일탈 대장 ${rows.length}건 CSV 내보내기`, null, rows.length);
+}
+function renderDeviationLog(){
+  const f = devLogState(), rows = devLogList(), c = devLogCounts(rows), all = (DATA.deviations || []).length;
+  const sel = (k, label, opts) => `<label class="audit-f"><span>${label}</span><select data-dev-f="${k}" ${pcsOn('change', 'pcsCallWithValue', ['devLogSet', k])}><option value="">전체</option>${opts.map(([v, l]) => `<option value="${escapeXmlAttr(v)}" ${f[k] === v ? 'selected' : ''}>${escapeXml(l)}</option>`).join('')}</select></label>`;
+  const date = (k, label) => `<label class="audit-f"><span>${label}</span><input type="date" value="${escapeXmlAttr(f[k])}" data-dev-f="${k}" ${pcsOn('change', 'pcsCallWithValue', ['devLogSet', k])}></label>`;
+  const tone = { Open: 'badge-red', 'Under Review': 'badge-amber', Closed: 'badge-green' };
+  const body = rows.map(r => `<tr class="dev-log-row ${r.open ? 'open' : ''}" data-dev-row="${escapeXmlAttr(r.d.id)}" ${pcsOn('click', 'devLogOpen', [r.d.batchId])}>
+      <td class="mono">${escapeXml(r.d.no)}</td><td class="mono">${escapeXml(r.b ? r.b.code : '-')}<div class="mb-uo-sub">${escapeXml(r.pm ? r.pm.code : '')}</div></td>
+      <td>${escapeXml(r.d.label || '-')}</td><td>${escapeXml(DEV_CLASS_LABEL(r.d.classification))}</td>
+      <td><span class="badge ${tone[r.d.status] || 'badge-gray'}"><span class="badge-dot"></span>${escapeXml(r.d.status)}</span></td>
+      <td class="mono">${escapeXml(r.d.raisedAt || '')}<div class="mb-uo-sub">${escapeXml(r.d.raisedBy || '')}</div></td>
+      <td class="mono ${r.open && r.days > 30 ? 'dev-overdue' : ''}" data-dev-days>${r.days == null ? '–' : r.days + '일'}</td>
+      <td class="mono">${escapeXml(r.d.closedAt || '–')}<div class="mb-uo-sub">${escapeXml(r.d.closedBy || '')}</div></td>
+      <td>${escapeXml(String(r.d.description || '').slice(0, 80))}</td>
+      <td><button class="btn btn-sm" title="이 일탈의 전체 이력" data-dev-history="${escapeXmlAttr(r.d.id)}" ${pcsOn('click', 'devHistory_h', [r.d.id])}>${icon('history')}</button></td></tr>`).join('');
+  return `<div class="view-head"><div><span class="view-eyebrow">QA · 실사 대응</span><h1 class="view-title">Deviation 대장</h1>
+      <p class="view-sub">모든 배치의 일탈을 한곳에서 봅니다. 줄을 누르면 그 배치의 일탈 기록으로 갑니다. 종결은 배치 화면에서 합니다.</p></div>
+      <div class="view-actions"><button class="btn" data-dev-export ${pcsOn('click', 'devLogExport', [])}>${icon('download')}<span style="margin-left:4px;">CSV 내보내기</span></button></div></div>
+    <div class="dev-log-chips" data-dev-counts><span class="badge badge-red"><span class="badge-dot"></span>열림 ${c.open}</span><span class="badge badge-green"><span class="badge-dot"></span>종결 ${c.closed}</span>${c.critical ? `<span class="badge badge-red" data-dev-critical>열린 Critical ${c.critical}</span>` : ''}${c.overdue ? `<span class="badge badge-amber" data-dev-overdue>30일 넘게 열림 ${c.overdue}</span>` : ''}</div>
+    <div class="audit-filters">
+      <div class="search-bar" style="max-width:300px;">${icon('search')}<input id="devLogSearch" placeholder="번호·배치·내용·사람…" value="${escapeXmlAttr(f.q)}" ${pcsOn('input', 'pcsCallWithValue', ['devLogSet', 'q'])}></div>
+      ${sel('status', '상태', [['open', '열림(종결 전)']].concat(DEV_STATUSES.map(s => [s, s])))}${sel('cls', '등급', DEV_CLASSES.map(([v, l]) => [v, DEV_CLASS_LABEL(v) || l]))}${date('from', '발생 시작')}${date('to', '발생 끝')}
+      <button class="btn btn-sm" ${pcsOn('click', 'devLogReset', [])}>초기화</button><span class="audit-count" data-dev-count>${rows.length}건 / 전체 ${all}건</span></div>
+    <div class="data-table-wrap"><table class="data-table dev-log-table" data-dev-log><thead><tr><th>일탈 번호</th><th>배치</th><th>대상</th><th>등급</th><th>상태</th><th>발생 · 기록자</th><th>경과</th><th>종결 · 종결자</th><th>내용</th><th></th></tr></thead>
+      <tbody>${body || `<tr><td colspan="10" style="text-align:center; color:var(--ink-400); padding:24px;">${all ? '조건에 맞는 일탈이 없습니다.' : '기록된 일탈이 없습니다.'}</td></tr>`}</tbody></table></div>`;
+}
+
+function auditOpenFor(o){
+  navSidebar('auditTrail');
+  const b = o && o.batchId ? (DATA.batchRecords || []).find(x => x.id === o.batchId) : null;
+  STATE.auditFilter = { q: (o && o.q) || '', from: '', to: '', user: '', cat: '', shown: AUDIT_PAGE, batch: b ? { id: b.id, code: b.code, pmId: b.pmId } : null, label: (o && o.label) || (b && b.code) || '' };
+  STATE.auditQuery = STATE.auditFilter.q; render();
+}
+function auditOpenForBatch(batchId){ auditOpenFor({ batchId }); }
+function auditOpenForDev(devId){ const d = (DATA.deviations || []).find(x => x.id === devId); if(d) auditOpenFor({ q: d.no, label: `일탈 ${d.no}` }); }
+function auditOpenForText(q, label){ auditOpenFor({ q, label: label || q }); }
+function auditClearRecord(){ const f = auditState(); f.batch = null; f.label = ''; f.q = ''; STATE.auditQuery = ''; render(); }
+function auditRecordChipHtml(f){
+  return f.batch || f.label ? `<span class="audit-rec-chip" data-audit-rec>${icon('history')}기록: ${escapeXml(f.label || (f.batch && f.batch.code) || '')}<button aria-label="기록 거르기 풀기" ${pcsOn('click', 'auditClearRecord', [])}>×</button></span>` : '';
+}
+function auditOpenRecord(batchId){ if((DATA.batchRecords || []).some(b => b.id === batchId)) openBatchRecord(batchId); }
+
+function qaPackageFiles(b, o){
+  const csv = rows => '\ufeff' + pcsCsv(rows), x = v => v == null ? '' : String(v), tz = o.tz;
+  const audit = brAuditEntries(o.trail, b).map(e => [pcsNow(e.timestamp), e.actor || e.userId || '', e.userRole || '', e.category || '', e.action || '', pcsAuditText(e), x(e.oldValue), x(e.newValue), e.reason || '']);
+  const lots = brLotRows(b).map(r => { const v = (b.lots || {})[r.key] || {}; return [r.nodeName, r.item.name, r.kind === 'equipment' ? 'Equipment' : 'Material', v.lot || '', v.expiry || '', v.note || '', v.by || '', v.at || '']; });
+  const devs = brDeviationsOf(b.id).flatMap(d => (d.history || [{ status: d.status, by: d.raisedBy, at: d.raisedAt, note: d.description }]).map((h, i) => [d.no, DEV_CLASS_LABEL(d.classification), d.label || '', i ? '' : d.description || '', h.status || '', h.by || '', h.at || '', h.note || '']));
+  const rs = qaReleaseSummary(b), samples = smpSamplesSheet(b, smpBatchRows(b));
+  const files = {
+    '00_README.txt': [`실사 패키지 — ${b.code}`, `Process Map: ${o.pmCode || ''} · MBR ${b.mbrVersionLabel || ''} · 상태 ${b.status}`, `만든 시각: ${o.at} (${tz})  · 만든 사람: ${o.by}`, `기록 시각은 모두 ${tz} 기준입니다.`, '',
+      `출하 판정 요약: ${rs.verdict === 'ready' ? '판정할 수 있음' : `보류 — ${rs.blocks}가지`}`, ...rs.items.map(i => `  ${i.level === 'block' ? '✕' : i.level === 'ok' ? '✓' : '·'} ${i.text}`), '',
+      '들어 있는 파일', '  01_BR-Report.html  — 단계별 기록·자재 Lot·일탈·샘플·감사추적·최종 승인', `  02_AuditTrail.csv  — 이 배치의 감사 기록 ${audit.length}건(거르지 않은 전체)`,
+      `  03_Samples.csv     — 샘플·LIMS 번호·판정 ${Math.max(0, samples.length - 3)}개`, `  04_Lots.csv        — 자재 Lot·장비 Tag ${lots.length}줄`, `  05_Deviations.csv  — 일탈과 경과 ${brDeviationsOf(b.id).length}건`].join('\r\n'),
+    '01_BR-Report.html': o.reportHtml,
+    '02_AuditTrail.csv': csv([[`시각 (${tz})`, '사용자', '역할', '분류', '작업', '상세', '이전 값', '변경 값', '사유']].concat(audit)),
+    '03_Samples.csv': csv(samples),
+    '04_Lots.csv': csv([['Unit Operation', '이름', '종류', 'Lot / Tag', '유효기한', '비고', '기록자', `기록 시각 (${tz})`]].concat(lots)),
+    '05_Deviations.csv': csv([['일탈 번호', '등급', '대상', '내용', '상태', '처리자', `시각 (${tz})`, '메모']].concat(devs)),
+  };
+  return files;
+}
+function qaBrReportDoc(b){
+  const ctx = getActiveTab().ctx, keep = ctx.brReportBatchId;
+  ctx.brReportBatchId = b.id;
+  let paper = '';
+  try { const host = document.createElement('div'); host.innerHTML = renderBrReport(); const p = host.querySelector('#brReportPaper'); paper = p ? p.outerHTML : ''; }
+  finally { ctx.brReportBatchId = keep; }
+  const styleTag = document.querySelector('style')?.outerHTML || '';
+  return `<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>${escapeXml(b.code)} BR Report</title>${styleTag}<style>body{background:#fff; padding:40px;} .pcs-report-paper{max-width:900px; margin:0 auto;}</style></head><body>${paper}</body></html>`;
+}
+function qaExportPackage(batchId){
+  const b = (DATA.batchRecords || []).find(x => x.id === batchId); if(!b) return;
+  const pm = DATA.processMaps.find(p => p.id === b.pmId);
+  const files = qaPackageFiles(b, { trail: DATA.auditTrail, tz: pcsTzLabel(), at: pcsNow(), by: pcsActor(), pmCode: pm ? pm.code : '', reportHtml: qaBrReportDoc(b) });
+  pfdDownloadBlob(new Blob([poZip(files)], { type: 'application/zip' }), pcsExportName('Inspection-Package', { code: b.code, status: b.status, extra: b.mbrVersionLabel, ext: 'zip', ascii: true }));
+  logAudit('Batch Record', '실사 패키지 내보내기', `${b.code} · 파일 ${Object.keys(files).length}개`, null, Object.keys(files).join(', '), { batchId: b.id });
+  uiToast('실사 패키지(ZIP)를 내려받았습니다', { kind: 'success' });
+}
+
+var AP_ROUTE_ROLES = [['review', 'In Review', '검토자', 'Supervisor'], ['approve', 'Reviewed', '승인자', 'Manager'], ['qa', 'QA Review', 'QA', 'QA']];
+function apRouteCandidates(people, key){
+  const r = AP_ROUTE_ROLES.find(x => x[0] === key); if(!r) return [];
+  return (people || []).filter(p => r[3] === 'QA' ? PCS_QA.includes(p.permLevel) : (p.permLevel !== 'QA' && pcsPermRank(p.permLevel) >= pcsPermRank(r[3])));
+}
+function apRouteClean(people, route){
+  const out = {}, bad = [];
+  AP_ROUTE_ROLES.forEach(([k, , label]) => { const id = (route || {})[k]; if(!id) return; if(apRouteCandidates(people, k).some(p => p.id === id)) out[k] = id; else bad.push(`${label}: ${((people || []).find(p => p.id === id) || {}).name || id}은(는) 이 역할을 맡을 수 없습니다`); });
+  return { route: out, bad };
+}
+function apRouteDefault(nodeIds){
+  const names = (nodeIds || []).map(id => (uoOwnersOf(uoNode(id)) || {}).reviewer).filter(Boolean), top = names.sort((a, b) => names.filter(x => x === b).length - names.filter(x => x === a).length)[0];
+  const p = top && apRouteCandidates(DATA.peopleMaster, 'review').find(x => x.name === top);
+  return p ? { review: p.id } : {};
+}
+const apPersonName = id => ((DATA.peopleMaster || []).find(p => p.id === id) || {}).name || '';
+function apStageAssignee(pkg, stage){ const r = AP_ROUTE_ROLES.find(x => x[1] === stage); return r ? ((pkg.route || {})[r[0]] || '') : ''; }
+function apIsMe(personId){ const p = (DATA.peopleMaster || []).find(x => x.id === personId); return !!p && !!STATE.auth && (p.id === STATE.auth.id || p.name === pcsActor()); }
+function apMyTurns(){
+  return (DATA.approvalPackages || []).filter(p => apIsOpen(p, apStatusOf)).map(pkg => { const st = apStage(pkg, apStatusOf); return { pkg, stage: st.stage, step: st.step }; })
+    .filter(x => x.step && apIsMe(apStageAssignee(x.pkg, x.stage)));
+}
+function apSetRoute(apId, key, personId){
+  const pkg = (DATA.approvalPackages || []).find(p => p.id === apId);
+  if(!pkg || !apIsOpen(pkg, apStatusOf) || !AP_ROUTE_ROLES.some(r => r[0] === key)) return false;
+  const v = personId || '';
+  if(v && !apRouteCandidates(DATA.peopleMaster, key).some(p => p.id === v)) return false;
+  const old = (pkg.route || {})[key] || '';
+  if(old === v) return false;
+  pkg.route = Object.assign({}, pkg.route || {}); if(v) pkg.route[key] = v; else delete pkg.route[key];
+  const label = AP_ROUTE_ROLES.find(r => r[0] === key)[2];
+  pkg.history.push({ action: `결재선 ${label} 변경`, by: uoActor(), role: (STATE.auth && STATE.auth.role) || '', at: uoNow(), nodeIds: [], to: apPersonName(v) || '(지정 안 함)' });
+  logAudit('Approval Package', '결재선 변경', `${pkg.no} · ${label}: ${apPersonName(old) || '(없음)'} → ${apPersonName(v) || '(없음)'}`, apPersonName(old), apPersonName(v));
+  validateData(DATA);
+  return true;
+}
+function apUiSetRoute(apId, key, v){ if(apSetRoute(apId, key, v)) apRenderModal(); }
+function apSetCreateRoute(key, v){ const s = STATE.apCreate; if(!s) return; s.route = Object.assign({}, s.route || {}); if(v) s.route[key] = v; else delete s.route[key]; }
+function apRouteSelects(route, onFn, args, current, disabled){
+  return `<div class="ap-route" data-ap-route>${AP_ROUTE_ROLES.map(([k, stage, label]) => `<label class="ap-route-cell ${current === stage ? 'now' : ''}" data-ap-route-cell="${k}"><span>${label}${current === stage ? ' · 지금 차례' : ''}</span>
+      <select class="pfd-detail-select" data-ap-route-sel="${k}" ${disabled ? 'disabled' : pcsOn('change', 'pcsCallWithValue', [onFn].concat(args || [], [k]))}><option value="">지정 안 함</option>${apRouteCandidates(DATA.peopleMaster, k).map(p => `<option value="${escapeXmlAttr(p.id)}" ${(route || {})[k] === p.id ? 'selected' : ''}>${escapeXml(`${p.name} (${p.permLevel})`)}</option>`).join('')}</select></label>`).join('')}</div>`;
+}
+function apTodoOpen(apId){ apOpenModal(apId); }
+
+var pmProgressCache = {};
+function pmBlockerCount(pmId){
+  const key = pmId + ':' + DATA.auditTrail.length + ':' + ((ensureMb(pmId).streams || []).length);
+  if(pmProgressCache[pmId] && pmProgressCache[pmId].key === key) return pmProgressCache[pmId].n;
+  let n = null; try { n = drRun(pmId, 'sending').counts.error; } catch(e){ n = null; }
+  pmProgressCache[pmId] = { key, n }; return n;
+}
+function pmProgress(pmId){
+  const pm = DATA.processMaps.find(p => p.id === pmId); if(!pm) return null;
+  const uos = pmTreeRows(getPmTreeNodes(pmId)).filter(r => r.kind === 'uo').map(r => r.node);
+  const pkgs = (DATA.approvalPackages || []).filter(p => p.pmId === pmId), last = pkgs[pkgs.length - 1] || null, mbr = getLatestMbrVersion(pmId);
+  return { pm, uoTotal: uos.length, uoApproved: uos.filter(n => uoStatusOf(n.id) === 'Approved').length, wiReleased: uos.filter(n => wiStatusOf(n.id) === 'released').length,
+    comments: rcOpen(rcOfPm(pmId)).length, blockers: pmBlockerCount(pmId), pkg: last ? { no: last.no, stage: apStage(last, apStatusOf).stage } : null, mbr: mbr ? mbr.label : '',
+    batches: (DATA.batchRecords || []).filter(b => b.pmId === pmId).length };
+}
+function renderDashboardProgress(){
+  const rows = (DATA.processMaps || []).map(p => pmProgress(p.id)).filter(Boolean);
+  if(!rows.length) return '';
+  const chip = (cls, t, attr) => `<span class="pm-prog-chip ${cls}" ${attr || ''}>${escapeXml(t)}</span>`;
+  return `<div class="dash-section-head" style="margin-top:8px;"><h3>${icon('workflow')} 과제 진행</h3></div>
+    <div class="card dash-list-card" data-pm-progress>${rows.map(r => `<div class="dash-list-row pm-prog-row" data-pm-prog="${escapeXmlAttr(r.pm.id)}" ${pcsOn('click', 'openProcessMapInNewTab', [r.pm.id])}>
+      <span class="pm-prog-name"><b>${escapeXml(r.pm.code)}</b> <span class="mb-uo-sub">${escapeXml(r.pm.name)}</span></span>
+      <span class="pm-prog-bar" title="Unit Operation 승인 ${r.uoApproved}/${r.uoTotal}"><i style="width:${r.uoTotal ? Math.round(r.uoApproved / r.uoTotal * 100) : 0}%"></i></span>
+      ${chip(r.uoTotal && r.uoApproved === r.uoTotal ? 'ok' : '', `UO 승인 ${r.uoApproved}/${r.uoTotal}`, 'data-prog-uo')}${chip(r.uoTotal && r.wiReleased === r.uoTotal ? 'ok' : '', `WI ${r.wiReleased}/${r.uoTotal}`, 'data-prog-wi')}
+      ${chip(r.comments ? 'warn' : 'ok', `미해결 의견 ${r.comments}`, 'data-prog-rc')}${r.blockers == null ? '' : chip(r.blockers ? 'bad' : 'ok', `막는 문제 ${r.blockers}`, 'data-prog-block')}
+      ${r.pkg ? chip(r.pkg.stage === 'Approved' ? 'ok' : '', `결재 ${r.pkg.no} ${r.pkg.stage}`, 'data-prog-ap') : ''}${r.mbr ? chip('ok', `MBR ${r.mbr}`) : ''}${r.batches ? chip('', `배치 ${r.batches}`) : ''}
+      <span class="badge ${PM_APPROVAL_BADGE[r.pm.status] || 'badge-gray'}" style="flex:none;"><span class="badge-dot"></span>${escapeXml(r.pm.status)}</span></div>`).join('')}</div>`;
 }
 
 const PFD_SHAPE_CATEGORIES = [
@@ -24352,7 +24614,7 @@ function bomRequirementRowsForPm(pmId, site, batches){
   const lotOf = bomLotFactors(uos.map(r => r.node.id), mbStreamsOfUo);
   uos.forEach(r => {
     const node = r.node, k = lotOf[node.id] || 1;
-    const mats = (ensureNodeListBucket(node.id).material || []).map(id => getMasterItem('material', id)).filter(Boolean);
+    const mats = (nodeListRead(node.id).material || []).map(id => getMasterItem('material', id)).filter(Boolean);
     const streams = mbStreamsOfUo(node.id);
     mats.forEach(m => {
       const rule = bomRuleOf(bomRulesOf(node.id), m.id);
@@ -24409,7 +24671,7 @@ var BOM_RULE_FIELDS = ['basis', 'factor', 'overage', 'streamId', 'scale', 'note'
 function bomSetRuleField(nodeId, materialId, field, value){
   const n = uoNode(nodeId);
   if(!n || !BOM_RULE_FIELDS.includes(field)) return false;
-  if(!(ensureNodeListBucket(nodeId).material || []).includes(materialId)) return false;
+  if(!(nodeListRead(nodeId).material || []).includes(materialId)) return false;
   let v = value;
   if(field === 'basis' && (v === '' || v == null)){   // v133: "— 미설정 —"으로 되돌리기 = 규칙 지우기
     const list0 = (DATA.bomRules && DATA.bomRules[nodeId]) || [];
@@ -24481,7 +24743,7 @@ async function bomMoveRuleToMbExtraUi(nodeId, materialId, sid){
 }
 function mbExtraMaterialSelect(pmId, s, x, editable){
   if(x.dir !== 'in') return '';
-  const listIds = s.nodeId ? (ensureNodeListBucket(s.nodeId).material || []) : [];
+  const listIds = s.nodeId ? (nodeListRead(s.nodeId).material || []) : [];
   const all = getMasterArray('material') || [];
   const opt = m => `<option value="${escapeXmlAttr(m.id)}" ${x.materialId === m.id ? 'selected' : ''}>${escapeXml(m.name)}${m.unit ? ' (' + escapeXml(m.unit) + ')' : ''}</option>`;
   const inList = all.filter(m => listIds.includes(m.id)), other = all.filter(m => !listIds.includes(m.id));
@@ -24495,7 +24757,7 @@ function mbExtraBomLine(s, x){
   const m = getMasterItem('material', x.materialId);
   if(!m) return '';
   const site = ensureMb(uoNode(s.nodeId) ? uoNode(s.nodeId).pmId : '').activeVersion === 'receiving' ? 'receiving' : 'sending';
-  const inList = (ensureNodeListBucket(s.nodeId).material || []).includes(m.id);
+  const inList = (nodeListRead(s.nodeId).material || []).includes(m.id);
   const rule = bomRuleOf(bomRulesOf(s.nodeId), m.id);
   if(!inList) return `<div class="mbx-bom-line warn" data-mbx-bom="${escapeXmlAttr(x.id)}">⚠ ${escapeXml(m.name)}이(가) UO Material 리스트에 없어 BOM에 들어가지 않습니다</div>`;
   if(rule.basis !== 'mbExtra') return `<div class="mbx-bom-line warn" data-mbx-bom="${escapeXmlAttr(x.id)}">⚠ BOM 기준이 "${escapeXml(BOM_BASIS[rule.basis].label)}"이라 이 줄을 쓰지 않습니다 — UO의 BOM 소요량에서 기준을 "MB 추가 투입"으로 바꾸세요</div>`;
@@ -24505,7 +24767,7 @@ function mbExtraBomLine(s, x){
 function mbStepBomBlockHtml(pmId, s, editable){
   if(!s.nodeId || !uoNode(s.nodeId)) return '';
   const streams = mbStreamsOfUo(s.nodeId);
-  const mats = (ensureNodeListBucket(s.nodeId).material || []).map(id => getMasterItem('material', id)).filter(Boolean);
+  const mats = (nodeListRead(s.nodeId).material || []).map(id => getMasterItem('material', id)).filter(Boolean);
   const on = bomRulesOnStep(bomRulesOf(s.nodeId), mats, streams, s.id);
   if(!on.length) return '';
   const site = ensureMb(pmId).activeVersion === 'receiving' ? 'receiving' : 'sending';
@@ -27769,7 +28031,7 @@ function uoAdvanceCore(nodeId, noteSuffix){
   return { ok:false, reason:'status' };
 }
 
-function apCreate(pmId, nodeIds, title){
+function apCreate(pmId, nodeIds, title, route){
   const ids = [...new Set(nodeIds || [])];
   if(!ids.length) return { ok:false, reason:'상신할 Unit Operation을 하나 이상 고르세요.' };
   const pm = DATA.processMaps.find(m => m.id === pmId);
@@ -27778,13 +28040,16 @@ function apCreate(pmId, nodeIds, title){
   const bad = ids.filter(id => { const n = uoNode(id); return !n || n.pmId !== pmId || uoStatusOf(id) !== 'Draft' || apOpenPackageOf(DATA, id, apStatusOf); });
   if(bad.length) return { ok:false, reason:'Draft가 아니거나 다른 결재 묶음에 든 Unit Operation이 있습니다: ' + bad.map(id => (uoNode(id) || {}).name || id).join(', ') };
   const may = pcsMay('uo.submit'); if(!may.ok) return { ok:false, reason: may.reason };
+  const rc = apRouteClean(DATA.peopleMaster, route);   // v163: 결재선
+  if(rc.bad.length) return { ok:false, reason: rc.bad.join('\n') };
   if(!DATA.approvalPackages) DATA.approvalPackages = [];
   const pkg = { id: genId('ap'), no: apNextNo(DATA.approvalPackages), pmId, title: String(title || '').trim() || `${pm.code} Unit Operation 일괄 승인`,
-    nodeIds: ids, removed: [], createdBy: uoActor(), createdAt: uoNow(), history: [] };
+    nodeIds: ids, removed: [], createdBy: uoActor(), createdAt: uoNow(), history: [], ...(Object.keys(rc.route).length ? { route: rc.route } : {}) };
   ids.forEach(id => uoAdvanceCore(id, pkg.no));
   pkg.history.push({ action:'상신', by: uoActor(), role: (STATE.auth && STATE.auth.role) || '', at: uoNow(), nodeIds: ids.slice(), to:'In Review' });
   DATA.approvalPackages.push(pkg);
-  logAudit('Approval Package', 'Create', `${pkg.no} ${pkg.title} · ${pm.code} · UO ${ids.length}개 상신`, null, pkg.id);
+  const routeText = AP_ROUTE_ROLES.filter(r => rc.route[r[0]]).map(r => `${r[2]} ${apPersonName(rc.route[r[0]])}`).join(' → ');
+  logAudit('Approval Package', 'Create', `${pkg.no} ${pkg.title} · ${pm.code} · UO ${ids.length}개 상신${routeText ? ` · 결재선 ${routeText}` : ''}`, null, pkg.id);
   validateData(DATA);
   return { ok:true, pkg };
 }
@@ -27807,9 +28072,10 @@ function apAdvance(apId){
     else stuck.push({ id, name: (uoNode(id) || {}).name || id, reason: r.message || r.reason || '알 수 없는 까닭' });
   });
   const after = apStage(pkg, apStatusOf);
-  pkg.history.push({ action: st.step.label, by: uoActor(), role: (STATE.auth && STATE.auth.role) || '', at: uoNow(), nodeIds: moved, to: after.stage });
+  const want = apStageAssignee(pkg, st.stage), note = want && !apIsMe(want) ? `지정된 ${apPersonName(want)} 대신 처리` : '';   // v163: 지정자가 아니어도 막지는 않고 남긴다
+  pkg.history.push({ action: st.step.label, by: uoActor(), role: (STATE.auth && STATE.auth.role) || '', at: uoNow(), nodeIds: moved, to: after.stage, ...(note ? { note } : {}) });
   if(after.stage === 'Approved') pkg.closedAt = uoNow();
-  logAudit('Approval Package', st.step.label, `${pkg.no} · UO ${moved.length}개 ${st.step.from} → ${after.stage}`, st.step.from, after.stage);
+  logAudit('Approval Package', st.step.label, `${pkg.no} · UO ${moved.length}개 ${st.step.from} → ${after.stage}${note ? ' · ' + note : ''}`, st.step.from, after.stage);
   validateData(DATA);
   return { ok:true, moved, stage: after.stage, issued, stuck };
 }
@@ -27857,7 +28123,7 @@ function apOpenCreate(pmId){
   if(!pm) return;
   const nodes = getProcessNodes(pmId);
   const eligible = nodes.filter(n => uoStatusOf(n.id) === 'Draft' && !apOpenPackageOf(DATA, n.id, apStatusOf));
-  STATE.apCreate = { pmId, checked: new Set(eligible.map(n => n.id)), title: `${pm.code} Unit Operation 일괄 승인 (${uoNow().slice(0, 10)})`, error: '' };
+  STATE.apCreate = { pmId, route: apRouteDefault(eligible.map(n => n.id)), checked: new Set(eligible.map(n => n.id)), title: `${pm.code} Unit Operation 일괄 승인 (${uoNow().slice(0, 10)})`, error: '' };
   apRenderCreate();
 }
 function apRenderCreate(){
@@ -27879,6 +28145,7 @@ function apRenderCreate(){
         <div class="modal-body">
           <p style="font-size:12.5px; color:var(--ink-500); margin:0 0 10px;">고른 Unit Operation이 한꺼번에 검토 요청(In Review)되고 내용이 잠깁니다. 검토·승인도 묶음 화면에서 한 번에 진행합니다. 기록은 Unit Operation마다 따로 남습니다.</p>
           <div class="login-field"><label>묶음 제목</label><input id="apTitle" class="pfd-detail-input" value="${escapeXmlAttr(s.title)}" ${pcsOn('input', 'pcsCallWithValue', ['apSetCreateTitle'])}></div>
+          <div class="login-field"><label>결재선 <span class="mb-uo-sub">지정한 사람의 "내게 온 할 일"에 차례가 뜹니다. 검토자 기본값은 UO 개요의 담당 검토자</span></label>${apRouteSelects(s.route, 'apSetCreateRoute', [], '', false)}</div>
           <div style="display:flex; gap:8px; margin:8px 0;"><button class="btn btn-sm" data-on-click="apCreateSelectAll" data-a-click="${pcsArgs([true])}">Draft 모두 선택</button><button class="btn btn-sm" data-on-click="apCreateSelectAll" data-a-click="${pcsArgs([false])}">선택 해제</button></div>
           <div class="ap-list" style="max-height:46vh; overflow:auto;">${rows}</div>
           ${s.error ? `<p class="pcs-import-msg error">${escapeXml(s.error)}</p>` : ''}
@@ -27896,7 +28163,7 @@ function apCreateSelectAll(on){
 }
 function apSubmitCreate(){
   const s = STATE.apCreate; if(!s) return;
-  const r = apCreate(s.pmId, [...s.checked], s.title);
+  const r = apCreate(s.pmId, [...s.checked], s.title, s.route);
   if(!r.ok){ s.error = r.reason; apRenderCreate(); return; }
   STATE.apCreate = null;
   uoLockNotice(`${r.pkg.no} 상신 — Unit Operation ${r.pkg.nodeIds.length}개 검토 요청`);
@@ -27931,6 +28198,7 @@ function apRenderModal(){
             <div class="pm-meta-cell"><div class="pm-meta-label">진행</div><div class="pm-meta-val" data-ap-progress>${st.approved} / ${st.total} 승인</div></div>
             <div class="pm-meta-cell"><div class="pm-meta-label">상신</div><div class="pm-meta-val">${escapeXml(pkg.createdBy)} · ${escapeXml(pkg.createdAt)}</div></div>
           </div>
+          <div class="ap-route-wrap" data-ap-route-view><b>결재선</b>${st.step && apStageAssignee(pkg, st.stage) && !apIsMe(apStageAssignee(pkg, st.stage)) ? `<span class="mb-uo-sub" data-ap-not-me> — 지금 차례는 ${escapeXml(apPersonName(apStageAssignee(pkg, st.stage)))}입니다. 대신 처리하면 이력에 남습니다.</span>` : ''}${apRouteSelects(pkg.route, 'apUiSetRoute', [pkg.id], st.stage, !open)}</div>
           <div class="ap-list" style="max-height:38vh; overflow:auto;">${rows}</div>
           ${v.error || deny ? `<p class="pcs-import-msg error" style="white-space:pre-line;">${escapeXml(v.error || deny)}</p>` : ''}
           ${hist ? `<details class="uo-card-history" style="margin-top:10px;"><summary>묶음 이력 (${pkg.history.length})</summary><div class="pm-history-list">${hist}</div></details>` : ''}
@@ -28096,7 +28364,8 @@ function rcTodoList(){
     if(uoStatusOf(n.id) === 'Approved' && typeof uoMasterDrift === 'function' && uoMasterDrift(n.id).length)
       out.push({ kind: 'drift', nodeId: n.id, pmId: n.pmId, name: n.name, text: '쓰는 마스터 값이 바뀌어 재검토가 필요합니다', by: '', at: '' });
   });
-  const rank = { returned: 0, comment: 1, drift: 2 };
+  apMyTurns().forEach(x => out.push({ kind: 'approval', apId: x.pkg.id, nodeId: '', pmId: x.pkg.pmId, name: `${x.pkg.no} ${x.pkg.title}`, text: `${x.step.label} 차례 · UO ${apStage(x.pkg, apStatusOf).active.filter(m => m.status === x.step.from).length}개`, by: x.pkg.createdBy, at: x.pkg.createdAt }));   // v163
+  const rank = { returned: 0, approval: 1, comment: 2, drift: 3 };
   return out.sort((a, b) => rank[a.kind] - rank[b.kind] || String(a.name).localeCompare(String(b.name)));
 }
 
@@ -28244,10 +28513,10 @@ function renderUoReviewBody(node){
 function rcTodoHtml(){
   const rows = rcTodoList();
   if(!rows.length) return '';
-  const tag = { returned: ['badge-red', '반려'], comment: ['badge-amber', '검토 의견'], drift: ['badge-blue', '재검토 필요'] };
+  const tag = { returned: ['badge-red', '반려'], approval: ['badge-blue', '결재 차례'], comment: ['badge-amber', '검토 의견'], drift: ['badge-blue', '재검토 필요'] };
   return `<div class="dash-section-head" style="margin-top:8px;"><h3>${icon('info')} 내게 온 할 일 <span style="font-weight:400; color:var(--ink-500);">${rows.length}건</span></h3></div>
     <div class="card dash-list-card" data-rc-todo>${rows.slice(0, 8).map(r => `
-      <div class="dash-list-row" data-rc-todo-row="${escapeXmlAttr(r.nodeId)}" ${pcsOn('click', 'rcTodoOpen', [r.pmId, r.nodeId])}>
+      <div class="dash-list-row" data-rc-todo-row="${escapeXmlAttr(r.apId || r.nodeId)}" data-rc-kind="${r.kind}" ${r.apId ? pcsOn('click', 'apTodoOpen', [r.apId]) : pcsOn('click', 'rcTodoOpen', [r.pmId, r.nodeId])}>
         <span class="badge ${tag[r.kind][0]}" style="flex:none;"><span class="badge-dot"></span>${escapeXml(tag[r.kind][1])}</span>
         <span class="dash-row-main"><b>${escapeXml(r.name)}</b> <span class="mb-uo-sub">${escapeXml(r.text)}</span></span>
         <span class="mb-uo-sub">${escapeXml(r.at || '')}</span>
@@ -37609,6 +37878,7 @@ const PCS_CALLABLE = new Set([
   'masterSortBy',   // v157: 표 정렬
   'openBatchSamples', 'smpUiSetSample', 'smpGenerateUi', 'smpExportSamples', 'smpPrintLabels', 'smpDuplicateUi', 'smpDeprecateUi',   // v156: QC 샘플링
   'dashboardOpenItem',
+  'qaExportPackage', 'devLogSet', 'devLogReset', 'devLogOpen', 'devLogExport', 'auditOpenForBatch', 'auditOpenForDev', 'auditOpenForText', 'auditClearRecord', 'auditOpenRecord', 'apSetCreateRoute', 'apUiSetRoute', 'apTodoOpen',   // v163: QA·PM 효율
   'globalSearchOpen',
   'globalSearchSetQuery',
   'openGlobalSearch',
@@ -38058,6 +38328,8 @@ const PCS_HANDLERS = {
   pfdFreezeAuto_h(event, a){ pfdFreezeCalloutTable(a[0], a[1]); renderPfdBoardCanvas(); refreshPfdBoardChrome(); },
   pfdPrepRef_h(event, a){ pfdSetPrepRef(a[0], a[1], this.value ? JSON.parse(this.value) : null); renderPfdBoardCanvas(); refreshPfdBoardRightPanel(); },
   pfdNavSampling_h(event, a){ event.stopPropagation(); pfdOpenSampling(a[0]); },
+  devHistory_h(event, a){ event.stopPropagation(); auditOpenForDev(a[0]); },   // v163: 대장 줄(배치로 이동) 안의 이력 단추
+  auditOpenRec_h(event, a){ event.stopPropagation(); auditOpenRecord(a[0]); },
   pfdSmpField_h(event, a){ pfdSmpField(a[0], a[1], this.value); },
   pfdSmpRetain_h(event, a){ pfdSmpField(a[0], `tests.${a[1]}.retain`, this.checked); },
   pfdSmpPlan_h(event, a){ const on = this.checked; pfdSmpEdit(g=>{ const x = g[a[0]]; x.planIds = (x.planIds || []).filter(i=>i !== a[1]).concat(on ? [a[1]] : []); }); },
