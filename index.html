@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="pcs-api-base" content="">
 <meta name="pcs-firebase" content="{&quot;apiKey&quot;:&quot;AIzaSyASB4CKv15IwJUp8pIVKXFtOYwKlY7y1es&quot;,&quot;databaseURL&quot;:&quot;https://pcs-demo-18101-default-rtdb.asia-southeast1.firebasedatabase.app&quot;}">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Qi9adYag1kjTcnhjfGsUW3xcXUjrjh7Xp4h6n0iJRhI=' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-rM2KNvCeS4mmoMRXPyywxM4Q34gaZxnK67vu2FLmXp0=' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>PCS Platform · Process Control System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -3229,11 +3229,11 @@ const DATA = {
      pm_usp는 승인본이라 store 함수로는 잠겨 못 넣는다. 1,890 L 배지 1배치 기준의 데모 값이다. */
   bomRules: {
     n_prep: [
-      { materialId:'m_002', basis:'fixed', factor:24,   overage:5, note:'18 g/L × 1,890 L 중 분말분(참고)' },
+      { materialId:'m_002', basis:'fixed', factor:24,   overage:5, note:'18 g/L × 1,890 L 기준 분말분' },
       { materialId:'m_003', basis:'fixed', factor:2,    overage:5 },
-      { materialId:'m_035', basis:'fixed', factor:1890, overage:2, note:'조제 부피(참고)' },
-      { materialId:'m_008', basis:'fixed', factor:20,   overage:5, note:'pH 조정(참고)' },
-      { materialId:'m_037', basis:'fixed', factor:2,    overage:0, note:'제균여과 1 + 예비 1(참고)' },
+      { materialId:'m_035', basis:'fixed', factor:1890, overage:2, note:'조제 부피' },
+      { materialId:'m_008', basis:'fixed', factor:20,   overage:5, note:'pH 조정용' },
+      { materialId:'m_037', basis:'fixed', factor:2,    overage:0, note:'제균여과 1 + 예비 1' },
     ],
   },
 
@@ -3987,7 +3987,7 @@ const store = {
     logAudit('Supplemental Sample','Create',`${ssr.no} ${ssr.sampleType}`);
     validateData(DATA);
   },
-  setSSRStatus(ssrId, newStatus){
+  setSSRStatus(ssrId, newStatus, reason){
     const ssr = DATA.supplementalSampleRequests.find(r=>r.id===ssrId);
     if(!ssr) return false;
     const old = ssr.status;
@@ -3996,8 +3996,12 @@ const store = {
       return false;
     }
     const act = newStatus === 'Completed' ? 'ssr.complete' : 'ssr.approve', may = pcsMay(act, [{ step:'요청', by:ssr.requestedBy }]); if(!may.ok) return false;
-    ssr.status = newStatus; ssr.history = (ssr.history || []).concat({ status:newStatus, by:pcsActor(), at:pcsNow() });
-    logAudit('Supplemental Sample','Status Change',`${ssr.no}: ${old} → ${newStatus}${may.self ? ' · ' + PCS_SELF_NOTE : ''}`, old, newStatus);
+    ssr.status = newStatus; ssr.history = (ssr.history || []).concat({ status:newStatus, by:pcsActor(), role:pcsRole(), at:pcsNow(), ...(reason ? { reason } : {}), ...(may.self ? { note:PCS_SELF_NOTE } : {}) });
+    /* v161: 승인·반려한 사람과 사유를 기록에 남긴다 — 전에는 누가 승인했는지 화면에도 기록에도 없었다
+       (2차 시뮬레이션 PM F-08) */
+    if(newStatus === 'Approved'){ ssr.approvedBy = pcsActor(); ssr.approvedAt = pcsNow(); ssr.approvedRole = pcsRole(); }
+    if(newStatus === 'Rejected'){ ssr.rejectedBy = pcsActor(); ssr.rejectedAt = pcsNow(); }
+    logAudit('Supplemental Sample','Status Change',`${ssr.no}: ${old} → ${newStatus} · ${pcsActor()}(${pcsRole()})${reason ? ` · 사유: ${reason}` : ''}${may.self ? ' · ' + PCS_SELF_NOTE : ''}`, old, newStatus);
 
     /* #12 Approved 시 해당 BR의 WI Step에 Sampling Point 자동 추가 */
     if(newStatus === 'Approved'){
@@ -4607,6 +4611,8 @@ function submitLogin(){
 }
 async function logout(){
   if(!(await uiConfirm('로그아웃 하시겠습니까?', { title:'로그아웃', okLabel:'로그아웃' }))) return;
+  /* v161: 서버·공유 모드는 아래에서 reload로 빠져나가므로 기록은 여기서 남긴다 */
+  if(pcsAuthAudits()) logAudit('Account', 'Logout', `${(STATE.auth || {}).id || ''} · 권한 ${(STATE.auth || {}).role || ''}`, (STATE.auth || {}).role || null, null);
   if(pcsServerMode()){
     // 서버 모드: 마지막 변경을 저장하고 세션을 끝낸다. 다시 로그인하면 서버 문서를 새로 불러오도록 새로고침한다.
     await pcsSaveNow().catch(()=>{});
@@ -4620,7 +4626,6 @@ async function logout(){
     location.reload();
     return;
   }
-  if(pcsAuthAudits()) logAudit('Account', 'Logout', `${(STATE.auth || {}).id || ''} · 권한 ${(STATE.auth || {}).role || ''}`, (STATE.auth || {}).role || null, null);
   STATE.auth = { loggedIn:false, id:'', role:'Admin' };
   STATE.userMenuOpen = false;
   document.getElementById('appRoot').style.display = 'none';
@@ -5200,8 +5205,13 @@ function pcsKeepScrollRestore(){
 
 function pcsSafeName(s){ return String(s == null ? '' : s).replace(/[^\w가-힣.-]+/g, '_').replace(/^_+|_+$/g, ''); }
 function pcsAsciiName(s){
-  const t = String(s == null ? '' : s).replace(/[^\x20-\x7E]+/g, '_').replace(/_+/g, '_').replace(/^_+|_+$/g, '');
-  return t;
+  const raw = String(s == null ? '' : s);
+  const t = raw.replace(/[^\x20-\x7E]+/g, '_').replace(/_+/g, '_').replace(/^[_\-.]+|[_\-.]+$/g, '');
+  if(/[A-Za-z0-9]/.test(t)) return t;
+  if(!raw.trim()) return '';
+  /* v161: 한글로만 된 코드가 지워져 서로 다른 PCS가 같은 파일 이름으로 떨어졌다 — 짧은 표를 붙여 구분한다 */
+  let h = 0; for(const ch of raw) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+  return 'x' + h.toString(36).slice(0, 6);
 }
 function pcsExportName(kind, o){
   const p = o || {};
@@ -5489,10 +5499,20 @@ function render(){
 }
 
 
-var PCS_APP_VERSION = 'v160';
+var PCS_APP_VERSION = 'v161';
 
 const PCS_RELEASE_NOTES = [
-  { version: 'v160', date: '2026-12-23', title: "2차 시뮬레이션 반영 — 조제부터 출하 판정까지 끊긴 길 잇기",
+  { version: 'v161', date: '2026-12-25', title: "무결성·결재 — 서명 뒤 기록, 승인자, 넘어가지 못한 것",
+    items: [
+      "서명이 끝난 단계의 **자재 Lot·유효기한은 사유를 적어야 고칠 수 있습니다.** 전에는 다른 단계 화면에서 사유 없이 바꿀 수 있었고, 보통 기록처럼 남았습니다. 이제 정정으로 남고 전후 값과 사유가 함께 적힙니다.",
+      "최종 승인 서명이 막히면 **어느 칸이 남았는지 줄줄이 알려 줍니다.** 전에는 \"모든 기록과 서명이 끝나야 한다\"고만 해서 비어 있는 칸을 화면마다 찾아다녀야 했습니다.",
+      "추가 샘플(SSR) 승인·반려에 **사유를 받고 승인자를 남깁니다.** 전에는 누가 승인했는지 화면에도 기록에도 없었습니다.",
+      "결재 묶음에서 **넘어가지 못한 Unit Operation을 알려 줍니다.** 전에는 \"14개 검토 완료\"를 눌러도 13개만 처리되고 왜 하나가 빠졌는지 말이 없었습니다.",
+      "셀프 승인(Admin)은 **진행 전에 무엇이 기록되는지 보여 주고 묻습니다.** 전에는 Admin이면 아무 말 없이 지나갔습니다. 아울러 v160에서 이 경로에 있던 오류(셀프 승인 시 화면이 멈추던 것)를 고쳤습니다.",
+      "감사추적을 **200건에서 끊지 않고 이어서 봅니다.** 조건을 바꾸면 다시 처음부터 셉니다.",
+    ],
+    try: ["Batch Record → 서명 끝난 단계의 자재 Lot 고치기", "검토 요청이 막힐 때 뜨는 목록", "추가 샘플(SSR) 승인 → 사유", "감사추적 맨 아래 '더 보기'"] },
+    { version: 'v160', date: '2026-12-25', title: "2차 시뮬레이션 반영 — 조제부터 출하 판정까지 끊긴 길 잇기",
     items: [
       "USP 배치가 **조제(Media/Buffer Preparation)부터** 시작합니다. 칭량·용해·pH/삼투압·0.2 µm 제균여과·라벨/보관 5단계가 Batch Record에 들어가, 조제 자재 Lot과 유효기한·조제량·사용기한을 현장에서 적을 수 있습니다. 전에는 조제를 기록할 배치가 하나도 없었습니다.",
       "일탈을 적을 때 **어느 기준 밖 기록에 대한 일탈인지 고릅니다.** 전에는 고를 칸이 없어, 일탈을 적어도 \"기준 밖 기록이 일탈로 남아 있지 않다\"며 검토 요청이 영구히 막혔습니다.",
@@ -7194,14 +7214,6 @@ async function advancePmApproval(pmId){
   const ready = pmUoReadiness(pmId);
   if(!ready.ok){ uiAlert(pmUoBlockerText(ready), { title:'Process Map 승인 회람을 진행할 수 없습니다' }); return; }
   const act = PM_STEP_ACT[pm.status], prior = pmPriorOf(pm); if(!pcsMayOrTell(act, prior)) return;
-  const blockers = pmBlockingIssues(pmId);
-  if(blockers.length){
-    const head = `${next === 'Approved' ? '승인' : '회람'} 전에 점검에서 걸린 것이 ${blockers.length}건 있습니다.\n\n`;
-    const body = blockers.slice(0, 12).map(b => `· ${b}`).join('\n') + (blockers.length > 12 ? `\n… 외 ${blockers.length - 12}건` : '');
-    const ok = await uiConfirm(head + body + '\n\n그래도 진행하시겠습니까? 진행하면 이 목록이 감사 기록에 남습니다.', { title:'점검 결과 확인', okLabel:'확인하고 진행', danger:true });
-    if(!ok) return;
-    logAudit('Process Map', 'Approve with Issues', `${pm.code}: ${next} 진행 · 점검 ${blockers.length}건 남음 — ${blockers.slice(0, 5).join(' / ')}`, null, next, { pmId });
-  }
   const self = pcsMay(act, prior).self, by = pcsActor();
   if(!store.setProcessMapStatus(pmId, next, self ? PCS_SELF_NOTE : '')) return;
   if(!pm.approvalHistory) pm.approvalHistory = [];
@@ -7692,6 +7704,26 @@ function pcsReportApprovalEntries(pm){
 function pcsReportApprovalRows(pm){
   return pcsReportApprovalEntries(pm).map(h => `<tr><td>${escapeXml(h.target)}</td><td>${escapeXml(h.status)}</td>` +
     `<td>${escapeXml(h.by || '')}${h.note ? ` <span class="mb-uo-sub">${escapeXml(h.note)}</span>` : ''}</td><td class="cell-mono">${escapeXml(h.at || '')}</td></tr>`).join('');
+}
+
+async function pmApprovalGateOk(pmId){
+  const pm = DATA.processMaps.find(m => m.id === pmId);
+  if(!pm) return false;
+  const idx = PM_APPROVAL_STATES.indexOf(pm.status);
+  if(idx < 0 || idx >= PM_APPROVAL_STATES.length - 1) return false;
+  const next = PM_APPROVAL_STATES[idx + 1];
+  const act = PM_STEP_ACT[pm.status], prior = pmPriorOf(pm);
+  const may = pcsMay(act, prior); if(!may.ok) return false;
+  const self = may.self, by = pcsActor();
+  const blockers = pmBlockingIssues(pmId);
+  const selfLine = self ? `${by}(${pcsRole()}) 님이 이미 ${[...new Set(prior.filter(p => String(p.by || '').trim().toLowerCase() === String(by).trim().toLowerCase()).map(p => p.step))].join('·')} 단계를 처리했습니다. 이대로 진행하면 "${PCS_SELF_NOTE}"으로 이력과 감사 기록에 남습니다.\n\n` : '';
+  if(!blockers.length && !selfLine) return true;
+  const head = blockers.length ? `${next === 'Approved' ? '승인' : '회람'} 전에 점검에서 걸린 것이 ${blockers.length}건 있습니다.\n\n` : '';
+  const body = blockers.length ? blockers.slice(0, 12).map(b => `· ${b}`).join('\n') + (blockers.length > 12 ? `\n… 외 ${blockers.length - 12}건` : '') + '\n\n' : '';
+  const tail = blockers.length ? '그래도 진행하시겠습니까? 진행하면 이 목록이 감사 기록에 남습니다.' : '진행하시겠습니까?';
+  const ok = await uiConfirm(selfLine + head + body + tail, { title: self ? '셀프 승인 확인' : '점검 결과 확인', okLabel:'확인하고 진행', danger:true });
+  if(ok && blockers.length) logAudit('Process Map', 'Approve with Issues', `${pm.code}: ${next} 진행 · 점검 ${blockers.length}건 남음 — ${blockers.slice(0, 5).join(' / ')}`, null, next, { pmId });
+  return !!ok;
 }
 var PM_NODE_KINDS = {   // var: 앞 조각이 로드 중에 부를 수 있다(LESSONS v70 TDZ)
   stage: { label: '공정 단계', short: 'Stage', desc: 'Unit Operation을 묶는 단계 — 승인 대상이 아닙니다' },
@@ -10398,6 +10430,10 @@ function seedTiterScenario(){
   const S = PFD_REF_SCENARIOS.g10;
   const streams = ensureMb(res.pmId).streams, by = n => streams.find(s => s.stepName === n);
   [['Protein A Capture', S.cyc.proa], ['MMC Polishing', S.cyc.mmc], ['CEX Polishing', S.cyc.cex]].forEach(([n, c]) => { const s = by(n); if(s) mbSetStreamField(res.pmId, s.id, 'cycles', c); });
+  /* v161: Titer 10 g/L 시나리오인데 배양 Step의 농도는 8 g/L 그대로여서, 이음매 검증이 켜진 뒤
+     이 PCS가 "투입 질량이 회수 질량보다 많다"는 오류를 안은 채로 배포됐다(v160 검토 지적) */
+  streams.filter(s => /Bioreactor|Perfusion|Cell Expansion/i.test(s.stepName || '') && mbNum(s.s_concentration) != null)
+    .forEach(s => mbSetStreamField(res.pmId, s.id, 's_concentration', String(S.titer || 10)));
   const proa = by('Protein A Capture'), elu = proa && (proa.extras || []).find(x => x.kind === 'buffer');
   if(elu) mbSetExtraField(res.pmId, proa.id, elu.id, 's_vol', String(S.proaPool));   // 용출 버퍼 = ProA Pool 부피
   mbRecalcFormulas(res.pmId);
@@ -11431,10 +11467,12 @@ function pcsMasterImpact(listType, itemId, fields){
   return DATA.nodes.filter(n=>uoStatusOf(n.id) === 'Approved' && (getUoSnapshot(n.id) || { masters:{} }).masters[listType + ':' + itemId]).map(n=>n.name);
 }
 
-function auditState(){ if(!STATE.auditFilter) STATE.auditFilter = { q: STATE.auditQuery || '', from:'', to:'', user:'', cat:'' }; return STATE.auditFilter; }
-function auditSet(k, v){ auditState()[k] = v; if(k === 'q') STATE.auditQuery = v; render(); if(k === 'q'){ const i = document.getElementById('auditSearchInput'); if(i){ i.focus(); const t = i.value; i.value = ''; i.value = t; } } }
+function auditState(){ if(!STATE.auditFilter) STATE.auditFilter = { q: STATE.auditQuery || '', from:'', to:'', user:'', cat:'', shown: AUDIT_PAGE }; const f = STATE.auditFilter; if(!f.shown) f.shown = AUDIT_PAGE; return f; }
+const AUDIT_PAGE = 200;
+function auditShowMore(){ auditState().shown += AUDIT_PAGE; render(); }
+function auditSet(k, v){ auditState()[k] = v; auditState().shown = AUDIT_PAGE; if(k === 'q') STATE.auditQuery = v; render(); if(k === 'q'){ const i = document.getElementById('auditSearchInput'); if(i){ i.focus(); const t = i.value; i.value = ''; i.value = t; } } }
 function auditToggleRow(id){ STATE.auditOpen = STATE.auditOpen === id ? null : id; render(); }
-function auditReset(){ STATE.auditFilter = { q:'', from:'', to:'', user:'', cat:'' }; STATE.auditQuery = ''; render(); }
+function auditReset(){ STATE.auditFilter = { q:'', from:'', to:'', user:'', cat:'', shown: AUDIT_PAGE }; STATE.auditQuery = ''; render(); }
 function auditRows(){ return pcsAuditFilter(DATA.auditTrail.slice().reverse(), auditState()); }
 function auditExport(){
   const rows = auditRows().map(e=>[pcsNow(e.timestamp), e.actor || e.userId || '', e.userRole || '', e.category || '', e.action || '', pcsAuditText(e), e.oldValue == null ? '' : e.oldValue, e.newValue == null ? '' : e.newValue, e.reason || '', e.device || '', e.sessionId || '']);
@@ -11443,7 +11481,7 @@ function auditExport(){
   logAudit('System', 'Audit Export', `감사추적 ${rows.length}건 CSV 내보내기`);
 }
 function renderAuditTrail(){
-  const f = auditState(), all = DATA.auditTrail, list = auditRows(), shown = list.slice(0, 200);
+  const f = auditState(), all = DATA.auditTrail, list = auditRows(), shown = list.slice(0, f.shown);
   const users = [...new Set(all.map(e=>e.actor || e.userId).filter(Boolean))].sort(), cats = [...new Set(all.map(e=>e.category).filter(Boolean))].sort();
   const sel = (k, label, opts)=>`<label class="audit-f"><span>${label}</span><select data-audit-f="${k}" ${pcsOn('change','auditSet_h',[k])}><option value="">전체</option>${opts.map(o=>`<option value="${escapeXmlAttr(o)}" ${f[k] === o ? 'selected' : ''}>${escapeXml(o)}</option>`).join('')}</select></label>`;
   const date = (k, label)=>`<label class="audit-f"><span>${label}</span><input type="date" value="${escapeXmlAttr(f[k])}" data-audit-f="${k}" ${pcsOn('change','auditSet_h',[k])}></label>`;
@@ -11466,10 +11504,11 @@ function renderAuditTrail(){
       <div class="search-bar" style="max-width:320px;">${icon('search')}<input id="auditSearchInput" placeholder="검색 (상세·값·사유…)" value="${escapeXmlAttr(f.q)}" ${pcsOn('input','auditSet_h',['q'])}></div>
       ${date('from', '시작일')}${date('to', '종료일')}${sel('user', '사용자', users)}${sel('cat', '분류', cats)}
       <button class="btn btn-sm" ${pcsOn('click','auditReset')}>초기화</button>
-      <span class="audit-count" data-audit-count>${list.length}건${list.length > 200 ? ' 중 최근 200건' : ''} / 전체 ${all.length}건</span>
+      <span class="audit-count" data-audit-count>${list.length}건${list.length > f.shown ? ` 중 최근 ${f.shown}건` : ''} / 전체 ${all.length}건</span>
     </div>
     <div class="data-table-wrap"><table class="data-table audit-table"><thead><tr><th>시각</th><th>사용자 · 기기</th><th>역할</th><th>Unit Operation</th><th>분류</th><th>작업</th><th>상세</th><th>이전 값</th><th>변경 값</th></tr></thead>
       <tbody>${rows || '<tr><td colspan="9" style="text-align:center; color:var(--ink-400); padding:24px;">조건에 맞는 기록이 없습니다.</td></tr>'}</tbody></table></div>`
+    + (list.length > shown.length ? `<div style="text-align:center; margin-top:12px;"><button class="btn" data-audit-more ${pcsOn('click', 'auditShowMore')}>${list.length - shown.length}건 더 보기</button></div>` : '')
     + renderServerAuditSection();
 }
 
@@ -13111,9 +13150,18 @@ function submitSSRCreate(){
   STATE._ssrModal = null;
   render();
 }
-function submitSSRStatusChange(ssrId, newStatus){
+async function submitSSRStatusChange(ssrId, newStatus){
   const q = DATA.supplementalSampleRequests.find(r=>r.id === ssrId); if(q && !pcsMayOrTell(newStatus === 'Completed' ? 'ssr.complete' : 'ssr.approve', [{ step:'요청', by:q.requestedBy }])) return;
-  if(!store.setSSRStatus(ssrId, newStatus)){
+  /* v161: 승인·반려에는 사유를 받고 누가 했는지 남긴다(2차 시뮬레이션 PM F-08) */
+  let reason = '';
+  if(q && (newStatus === 'Approved' || newStatus === 'Rejected')){
+    const r = await uiForm({ title: newStatus === 'Approved' ? '추가 샘플 승인' : '추가 샘플 반려', okLabel: newStatus === 'Approved' ? '승인' : '반려',
+      message: `${q.no} · ${q.sampleType || ''}\n요청: ${q.requestedBy || ''} · 승인자로 기록될 사람: ${pcsActor()} (${pcsRole()})`,
+      fields: [{ key:'reason', label: newStatus === 'Approved' ? '승인 사유·조건' : '반려 사유', type:'textarea', required: newStatus === 'Rejected' }] });
+    if(!r) return;
+    reason = String(r.reason || '').trim();
+  }
+  if(!store.setSSRStatus(ssrId, newStatus, reason)){
     uiAlert('이 상태 전이는 허용되지 않습니다.');
     return;
   }
@@ -13134,7 +13182,9 @@ function masterDupGroups(listKey){
     .map(g => ({ name: g[0].name || g[0].sampleType || g[0].title, items: g, cats: g.map(x => x.cat || x.no || x.id) }))
     .sort((a, b) => String(a.name).localeCompare(String(b.name), 'ko'));
 }
+const MASTER_DUP_WARN = ['material', 'testMethod', 'parameter', 'training'];
 function masterDupBannerHtml(listKey){
+  if(!MASTER_DUP_WARN.includes(listKey)) return '';
   const groups = masterDupGroups(listKey);
   if(!groups.length) return '';
   const lines = groups.slice(0, 8).map(g => `<li><b>${escapeXml(g.name)}</b> — ${g.items.length}건 (${escapeXml(g.cats.join(' / '))})</li>`).join('');
@@ -13871,6 +13921,7 @@ function smpPlanRows(batch){
   smpActivePlans(batch.pmId).forEach((p, i) => out.push(...smpRowsOfPlan(batch, p, i + 1)));
   return out;
 }
+const SMP_MAX_LABELS = 50;   /* v161: x999 같은 입력에 라벨을 수백 장 그리지 않게 */
 function smpContainerOf(text){
   const t = String(text == null ? '' : text).trim();
   const m = /^(.*?)[\s]*[x×]\s*(\d+)$/i.exec(t);
@@ -13908,7 +13959,7 @@ function smpLabelLines(row, batch, k, of){
 }
 function smpLabelCards(rows){
   const out = [];
-  (rows || []).forEach(r => { const n = smpContainerOf(r.container).n; for(let i = 1; i <= n; i++) out.push({ row: r, k: i, of: n }); });
+  (rows || []).forEach(r => { const n = Math.min(smpContainerOf(r.container).n, SMP_MAX_LABELS); for(let i = 1; i <= n; i++) out.push({ row: r, k: i, of: n }); });
   return out;
 }
 function smpLabelPrintHtml(batch, rows){
@@ -15516,6 +15567,8 @@ async function uoAdvanceUi(nodeId){
 }
 async function pmAdvanceUi(pmId){
   const pm = DATA.processMaps.find(m=>m.id === pmId), act = pm && PM_STEP_ACT[pm.status]; if(!act || !pcsMayOrTell(act, pmPriorOf(pm))) return;
+  /* v161: 점검 결과·셀프 승인 확인을 전자서명보다 먼저 묻는다 — 뒤에 물으면 "승인함" 서명만 남기고 취소할 수 있었다 */
+  if(!(await pmApprovalGateOk(pmId))) return;
   if(act !== 'pm.submit' && pmUoReadiness(pmId).ok && !(await pcsESign({ title:`${pm.code} ${pm.name} — ${PCS_ACT[act].label}`, meaning: act === 'pm.review' ? '구조와 범위를 검토했음' : '공식본으로 승인함', self:pcsMay(act, pmPriorOf(pm)).self, record:['ProcessMap', pmId, act] }))) return;
   await advancePmApproval(pmId);
 }
@@ -15601,7 +15654,12 @@ function setSignModalPassword(v){ if(STATE.signModal){ STATE.signModal.password 
 function brSignTarget(m){ const b = DATA.batchRecords.find(x=>x.id === m.batchId); if(!b) return null; if(m.kind === 'final'){ const f = BR_FINAL.find(x=>x.key === m.targetId); return f && { b, section:null, e:{ id:f.key, signRole:f.signRole, permLevel:f.perm } }; } const section = b.sections.find(s=>(s.esign || []).some(e=>e.id === m.targetId)); return section && { b, section, e: section.esign.find(e=>e.id === m.targetId) }; }
 function brSignBlocked(t, kind){
   const { b, section, e } = t; if(kind === 'final' ? b.status !== 'Under Review' : !['Open'].includes(b.status)) return kind === 'final' ? '검토 요청(Under Review) 뒤에 최종 서명을 합니다.' : `${b.status} 상태의 Batch Record에는 서명할 수 없습니다.`;
-  if(kind === 'final' && brMissing(b).length) return '모든 섹션의 기록 항목과 서명이 끝나야 최종 승인 서명을 할 수 있습니다.';
+  /* v161: 무엇이 비었는지 알려 준다 — 전에는 "끝나야 한다"고만 해서 어느 칸인지 찾아다녀야 했다
+     (2차 시뮬레이션 작업자 F-05) */
+  if(kind === 'final'){
+    const miss = brMissing(b);
+    if(miss.length) return `아직 ${miss.length}곳이 남았습니다:\n` + miss.slice(0, 6).map(x => `· ${x.label}`).join('\n') + (miss.length > 6 ? `\n… 외 ${miss.length - 6}곳` : '');
+  }
   const c = brSignCheck(b, section, e, pcsActor(), pcsRole()); return c.ok ? '' : c.reason;
 }
 async function submitSignModal(){
@@ -16084,18 +16142,32 @@ function brTodayList(){
   }).sort((a, b2) => (b2.oos - a.oos) || (b2.devOpen - a.devOpen) || (a.missing - b2.missing));
 }
 
-function brSetLot(batchId, key, field, value){
+function brLotSignedSteps(b, nodeId){
+  return (b.sections || []).filter(s => s.nodeId === nodeId && (s.esign || []).some(e => e.signed)).map(s => s.title);
+}
+function brLotLockText(b, key){
+  const row = brLotRows(b).find(r => r.key === key);
+  if(!row) return '';
+  const steps = brLotSignedSteps(b, row.nodeId);
+  return steps.length ? `${row.item.name} — ${steps.join('·')} 단계에 이미 전자서명이 끝났습니다. 사유를 적어야 고칠 수 있습니다.` : '';
+}
+function brSetLot(batchId, key, field, value, reason){
   const b = DATA.batchRecords.find(x => x.id === batchId);
   if(!b || !brCanEditValues(b) || !['lot', 'expiry', 'note'].includes(field)) return false;
   if(!pcsMay('br.record').ok) return false;
   const rows = brLotRows(b), row = rows.find(r => r.key === key);
   if(!row) return false;
+  if(brLotSignedSteps(b, row.nodeId).length && !String(reason || '').trim()) return false;
   b.lots = b.lots || {};
   const cur = b.lots[key] || (b.lots[key] = {});
   const v = String(value == null ? '' : value).trim();
   if((cur[field] || '') === v) return false;
   const old = cur[field] || '';
   if(v) cur[field] = v; else delete cur[field];
+  if(String(reason || '').trim()){
+    logAudit('Batch Record', 'Correct', `${b.code} · ${row.nodeName} · ${row.item.name} · ${field} 정정 — ${String(reason).trim()}`, old, v, { batchId: b.id, key });
+    validateData(DATA); pcsSaveSoon(); return true;
+  }
   logAudit('Batch Record', row.kind === 'equipment' ? '장비 확인' : 'Lot 기록',
     `${b.code} · ${row.nodeName} · ${row.item.name} · ${field === 'lot' ? (row.kind === 'equipment' ? 'Tag/점검' : 'Lot No.') : field === 'expiry' ? '유효기한' : '비고'} = ${v || '(비움)'}`, old, v);
   validateData(DATA);
@@ -16183,7 +16255,21 @@ function brLotsHtml(b, nodeId){
   return `<div class="field-group" data-br-lots><div class="field-label">${icon('bottle')}자재 Lot · 장비 확인 (${rows.length})</div>
     <table class="wi-sampling-table"><thead><tr><th>이름</th><th>종류</th><th>Lot / Tag</th><th>유효기한</th><th>비고</th></tr></thead><tbody>${rows.map(line).join('')}</tbody></table></div>`;
 }
-function brUiSetLot(batchId, key, field, v){ if(brSetLot(batchId, key, field, v)) render(); }
+async function brUiSetLot(batchId, key, field, v){
+  if(brSetLot(batchId, key, field, v)) return render();
+  const b = DATA.batchRecords.find(x => x.id === batchId);
+  const lock = b ? brLotLockText(b, key) : '';
+  if(!lock) return;
+  /* v161: 서명이 끝난 단계의 Lot은 사유를 받아 "정정"으로 남긴다 */
+  const r = await uiForm({ title:'서명 뒤 정정', okLabel:'정정', message: lock, fields:[
+    { key:'why', label:'사유', type:'select', options: BR_REASONS, value: BR_REASONS[0] },
+    { key:'note', label:'설명', type:'textarea', placeholder:'무엇이 왜 잘못 적혔는지' },
+  ] });
+  if(!r) return render();
+  const why = r.why + ((r.note || '').trim() ? ` — ${r.note.trim()}` : '');
+  if(brSetLot(batchId, key, field, v, why)) uiToast('정정했습니다 — 이 단계의 전자서명은 다시 받아야 합니다');
+  render();
+}
 function brDailyHtml(b, section){
   const keys = brDailyKeys(b).filter(k => (section.parameters || []).some(p => p.id === k.key));
   if(!keys.length) return '';
@@ -16224,8 +16310,12 @@ function brDeviationHtml(b){
     <table class="wi-sampling-table"><thead><tr><th>No.</th><th>등급</th><th>대상</th><th>내용</th><th>상태</th><th>기록</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 function brDevTargetOptions(b){
-  const linked = new Set((DATA.deviations || []).filter(d => d.batchId === b.id && d.key).map(d => d.key));
-  return brOutOfSpec(b).filter(o => !linked.has(o.key)).map(o => ({ value: o.key, label: `${o.label} — ${o.text || ''}`.trim() }));
+  /* v161: 날마다 적는 기록의 key에는 `@날짜`가 붙지만 일탈 key에는 없다 — completeBatch와 같은 기준(@ 앞)으로 본다.
+     설명은 brOutOfSpec가 judge.text로 돌려준다(전에는 없는 칸을 읽어 라벨 끝이 "—"로 끝났다). */
+  const base = k => String(k || '').split('@')[0];
+  const linked = new Set((DATA.deviations || []).filter(d => d.batchId === b.id && d.key).map(d => base(d.key)));
+  return brOutOfSpec(b).filter(o => !linked.has(base(o.key)))
+    .map(o => ({ value: o.key, label: [o.label, (o.judge || {}).text].filter(Boolean).join(' — ') }));
 }
 async function brAddDeviationUi(batchId, key, label){
   if(!pcsMayOrTell('br.record')) return;
@@ -25221,7 +25311,7 @@ function mbDetailToggleHtml(s){
 function mbSiteSummaryHtml(s, pfx, label){
   const b = mbStepBalance(s, pfx);
   const u = escapeXml(b.unit);
-  const vol = b.totalIn != null ? `들어온 합 <b>${mbFmt(b.totalIn, 2)}</b> = 나간 합 <b>${mbFmt(b.totalOut, 2)}</b> ${b.volLoss < 0 ? '− 늘어남' : '+ 손실'} <b>${mbFmt(Math.abs(b.volLoss), 2)}</b> ${u}${b.cycles > 1 ? ` <span class="mb-uo-sub">(배치 — 사이클 ${b.cycles}${s.perCycle ? ' × 사이클당 값' : ''})</span>` : ''}` : '<span class="mb-uo-sub">투입량이 비어 있습니다</span>';
+  const vol = b.totalIn != null ? `들어온 합 <b>${mbFmt(b.totalIn, 2)}</b> = 나간 합 <b>${mbFmt(b.totalOut, 2)}</b> ${b.volLoss == null ? '· 손실' : b.volLoss < 0 ? '− 늘어남' : '+ 손실'} <b>${b.volLoss == null ? '–' : mbFmt(Math.abs(b.volLoss), 2)}</b> ${u}${b.cycles > 1 ? ` <span class="mb-uo-sub">(배치 — 사이클 ${b.cycles}${s.perCycle ? ' × 사이클당 값' : ''})</span>` : ''}` : '<span class="mb-uo-sub">투입량이 비어 있습니다</span>';
   const mass = b.massYield != null
     ? `제품 <b>${mbFmtMass(b.feedM)}</b> → 회수 <b>${mbFmtMass(b.outM)}</b> · 질량 수율 <b>${b.massYield}%</b>${b.sidePct != null ? ` · 곁가지 ${b.sidePct}% · 행방 모름 ${b.unaccounted}%` : ''}`
     : `<span class="mb-uo-sub">농도(g/L)를 넣으면 질량 수율을 계산합니다${b.volRatio != null ? ` — 지금은 부피 비율 ×${b.volRatio}` : ''}</span>`;
@@ -28192,13 +28282,19 @@ function apAdvance(apId){
   if(changed.length) return { ok:false, reason:'상신 이후 내용이 바뀐 Unit Operation이 있습니다. 반려한 뒤 다시 상신하세요:\n' + changed.map(id => '  · ' + uoNode(id).name).join('\n'), changed };
   const issued = [];
   const moved = [];
-  targets.forEach(id => { const r = uoAdvanceCore(id, pkg.no); if(r.ok){ moved.push(id); if(r.issued) issued.push(r.issued); } });
+  /* v161: 넘어가지 못한 UO를 말없이 건너뛰어 "14개 검토 완료"가 13개만 처리됐다(2차 시뮬레이션 PM F-07) */
+  const stuck = [];
+  targets.forEach(id => {
+    const r = uoAdvanceCore(id, pkg.no);
+    if(r.ok){ moved.push(id); if(r.issued) issued.push(r.issued); }
+    else stuck.push({ id, name: (uoNode(id) || {}).name || id, reason: r.message || r.reason || '알 수 없는 까닭' });
+  });
   const after = apStage(pkg, apStatusOf);
   pkg.history.push({ action: st.step.label, by: uoActor(), role: (STATE.auth && STATE.auth.role) || '', at: uoNow(), nodeIds: moved, to: after.stage });
   if(after.stage === 'Approved') pkg.closedAt = uoNow();
   logAudit('Approval Package', st.step.label, `${pkg.no} · UO ${moved.length}개 ${st.step.from} → ${after.stage}`, st.step.from, after.stage);
   validateData(DATA);
-  return { ok:true, moved, stage: after.stage, issued };
+  return { ok:true, moved, stage: after.stage, issued, stuck };
 }
 function apReturn(apId, nodeIds, reason){
   const pkg = (DATA.approvalPackages || []).find(p => p.id === apId);
@@ -28342,6 +28438,11 @@ async function apAdvanceFromModal(){
   const r = apAdvance(v.id);
   v.error = r.ok ? '' : r.reason; v.checked = new Set();
   if(r.ok) uoLockNotice(`${pkg.no} — ${r.moved.length}개 ${st.step.label}${r.issued && r.issued.length ? ` · Process Map ${r.issued[r.issued.length - 1]} 발행` : ''}`);
+  /* v161: 넘어가지 못한 UO가 있으면 무엇이 왜 빠졌는지 알려 준다(2차 시뮬레이션 PM F-07) */
+  if(r.ok && (r.stuck || []).length){
+    v.error = `${r.stuck.length}개가 넘어가지 못했습니다 — ` + r.stuck.map(x => `${x.name}(${x.reason})`).join(' / ');
+    await uiAlert(r.stuck.map(x => `· ${x.name} — ${x.reason}`).join('\n'), { title:`${r.stuck.length}개가 넘어가지 못했습니다` });
+  }
   render(); apRenderModal();
 }
 async function apReturnFromModal(selectedOnly){
@@ -36726,10 +36827,12 @@ function mbValidateStreams(streams, pfx, keepOrder){
     /* pool: 앞 단계 몇 배치를 모아 이 단계에 넣는지(Upstream 여러 배치 → Downstream 한 Lot). 비어 있으면 1배치 */
     const pool = (()=>{ const v = mbNum(s.pool); return v != null && v > 0 ? v : 1; })();
     if(prev){
-      const prevC = mbNum(prev[pfx + 'concentration']), prevMass = prevC != null ? prevOut * prevC * pool : null;
-      const inMass = cIn != null ? inp * cIn : null;
+      /* v161: L·mL·g·kg를 섞어 쓰면 1,000배로 틀렸다 — 다른 계산과 같이 mbMassG로 환산한다 */
+      const pm0 = mbMassG(prevOut, prev[pfx + 'unit'], prev[pfx + 'concentration']);
+      const prevMass = pm0 == null ? null : pm0 * pool;
+      const inMass = mbMassG(inp, s[pfx + 'unit'], s[pfx + 'concentrationIn']);
       if(prevMass != null && inMass != null && inMass > prevMass * (1 + MB_TOL))
-        add('error', 'mass-seam', `투입 질량(${Math.round(inMass)})이 이전 단계(${prev.stepName || 'Step'}) 회수 질량(${Math.round(prevMass)}${pool !== 1 ? ` · ${pool}배치 모음` : ''})보다 많습니다 — 공정 사이가 이어지지 않습니다. 여러 배치를 모아 넣는 단계면 "모음 배치"에 그 수를 적으세요`);
+        add('error', 'mass-seam', `투입 질량(${Math.round(inMass)} g)이 이전 단계(${prev.stepName || 'Step'}) 회수 질량(${Math.round(prevMass)} g${pool !== 1 ? ` · ${pool}배치 모음` : ''})보다 많습니다 — 공정 사이가 이어지지 않습니다. 여러 배치를 모아 넣는 단계면 "모음 배치"에 그 수를 적으세요`);
     }
     if(prev && prevOut != null && !Number.isNaN(prevOut) && prev[pfx + 'unit'] === s[pfx + 'unit'] && inp > prevOut * pool * (1 + MB_TOL))
       add('warn', 'not-conserved', `투입량(${inp})이 이전 단계(${prev.stepName || 'Step ' + i}) 회수량(${prevOut}${pool !== 1 ? ` × ${pool}배치` : ''})보다 큽니다 — 추가 투입이 있으면 비고에 남기세요`);
@@ -38478,7 +38581,7 @@ const PCS_CALLABLE = new Set([
   'startBatchRecord',
   'startPfdShapeInsert',
   'submitSSRCreate',
-  'submitSSRStatusChange',
+  'submitSSRStatusChange', 'auditShowMore',
   'submitSignModal',
   'submitSuppModal',
   'submitWiEsignModal',
