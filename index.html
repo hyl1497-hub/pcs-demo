@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="pcs-api-base" content="">
 <meta name="pcs-firebase" content="{&quot;apiKey&quot;:&quot;AIzaSyASB4CKv15IwJUp8pIVKXFtOYwKlY7y1es&quot;,&quot;databaseURL&quot;:&quot;https://pcs-demo-18101-default-rtdb.asia-southeast1.firebasedatabase.app&quot;}">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-JOHvZYuHukNqKuJNrS64f/gN4c2JnSFw7BRk92eLzfQ=' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-GzlW/ddn7FDXF0N/5q1xlOIow6oVXjtboP6hJnY4ZVs=' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>PCS Platform · Process Control System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -3787,6 +3787,7 @@ pmApproved: pms.filter(m => m.status === 'Approved').length,
 brTotal: brs.length,
 brOpen: brs.filter(b => b.status === 'Open' || b.status === 'Under Review').length,
 brDeviation: brs.filter(b => b.status === 'Deviation').length,
+devOpen: (DATA.deviations || []).filter(d => d.status !== 'Closed').length,
 uoTotal: nodes.length,
 wiReleased: nodes.filter(n => wi[n.id] && ((wi[n.id].steps || []).length > 0) && (n.uoStatus || 'Draft') === 'Approved').length,
 };
@@ -4005,10 +4006,16 @@ targetSection = nodeSections[idx] || null;
 if(!targetSection && nodeSections.length){
 targetSection = nodeSections[0];
 }
-if(targetSection){
+const signed = s => (s.esign || []).some(e => (br.esignDone || {})[e.id]);
+if(targetSection && signed(targetSection)) targetSection = nodeSections.find(s => !signed(s)) || null;
 const waiting = (br.supplementalSamples || []).some(x=>x.sourceId === ssr.id), had = br.sections.some(x=>(x.sampling || []).some(q=>q.sourceId === ssr.id));
+if(targetSection){
 if(!waiting && !had && !['Approved','Closed'].includes(br.status) && brAddSupp(targetSection, { id: genId('supp'), sourceId: ssr.id, sampleType: ssr.sampleType, qty: ssr.qty, test: ssr.test }))
 logAudit('Batch Record','SSR Auto-Add',`${br.code} / ${nodeName} Step에 ${ssr.no} Sampling Point 자동 추가`, null, null, { batchId: br.id });
+} else if(!waiting && !had && !['Approved','Closed'].includes(br.status)){
+(br.supplementalSamples = br.supplementalSamples || []).push({ id: genId('supp'), sourceId: ssr.id, nodeName,
+stepTitle: '(서명이 끝나 넣지 못함)', sampleType: ssr.sampleType, test: Array.isArray(ssr.test) ? ssr.test.join(', ') : ssr.test || '-', qty: ssr.qty || '-', container: ssr.container || '-' });
+logAudit('Batch Record','SSR Hold',`${br.code} / ${nodeName}: ${ssr.no}을(를) 넣을 단계가 모두 서명되어 추가 샘플 목록에 둡니다 — 기록이 필요하면 정정으로 서명을 풀고 넣으세요`, null, null, { batchId: br.id });
 }
 }
 }
@@ -4518,7 +4525,9 @@ el.innerHTML = `
         <form data-on-submit="preventDefault_38ca9e">
           <div class="login-field">
             <label>${shared ? '이메일' : 'ID'}</label>
-            <input id="loginId" type="${shared ? 'email' : 'text'}" placeholder="${shared ? 'name@example.com' : 'ID'}" autocomplete="username" required>
+            <input id="loginId" type="${shared ? 'email' : 'text'}" placeholder="${shared ? 'name@example.com' : 'ID'}" autocomplete="username" ${server || shared ? '' : 'list="loginIdList"'} required>
+            ${server || shared ? '' : `<datalist id="loginIdList">${(DATA.peopleMaster || []).map(p => `<option value="${escapeXmlAttr(p.name)}">${escapeXml(p.permLevel || '')}${p.dept ? ' · ' + escapeXml(p.dept) : ''}</option>`).join('')}</datalist>
+            <p class="login-role-hint" data-login-people>같은 ID로 모두 서명하면 수행·검토·승인이 한 사람이 되어 결재가 막힙니다 — 사람마다 다른 ID로 들어오세요(등록된 사람 ${(DATA.peopleMaster || []).length}명이 자동완성에 나옵니다).</p>`}
           </div>
           <div class="login-field">
             <label>PW</label>
@@ -4622,15 +4631,15 @@ const node = c.nodeId && DATA.nodes.find(n => n.id === c.nodeId);
 const reason = c.reason || pcsAuditReason || '';
 DATA.auditTrail.push(Object.assign(reason ? { reason } : {}, {
 id: 'at_'+Date.now().toString(36)+pcsSessionId.slice(-4)+Math.floor(Math.random()*1000),
-timestamp: new Date().toISOString(),
-userId: STATE.auth?.id || 'system',
-userRole: STATE.auth?.role || 'System',
+timestamp: c.at ? new Date(String(c.at).replace(' ', 'T')).toISOString() : new Date().toISOString(),
+userId: c.by || STATE.auth?.id || 'system',
+userRole: c.byRole || STATE.auth?.role || 'System',
 category,
 action,
 detail,
 oldValue: oldValue != null ? String(oldValue) : null,
 newValue: newValue != null ? String(newValue) : null,
-actor: pcsActorName(), sessionId: pcsSessionId,
+actor: c.by || pcsActorName(), sessionId: pcsSessionId,
 device: typeof navigator !== 'undefined' ? pcsDeviceLabel(navigator.userAgent) : '',
 nodeId: node ? node.id : null, pmId: node ? node.pmId : (c.pmId || null),
 ...(c.batchId ? { batchId: c.batchId } : {}),
@@ -5491,9 +5500,19 @@ if(typeof pcsPresenceAfterRender === 'function') pcsPresenceAfterRender();
 }
 
 
-var PCS_APP_VERSION = 'v170';
+var PCS_APP_VERSION = 'v171';
 
 const PCS_RELEASE_NOTES = [
+{ version: 'v171', date: '2026-12-27', title: "3차 시뮬레이션 막힘 반영 — 감사추적, 출하 판정 잠금, 추가 샘플, 일탈 사유, 대시보드, 로그인",
+items: [
+"승인·종결된 배치의 감사 추적이 0건이라 실사 패키지의 AuditTrail.csv가 머리글만 나가던 것을 고쳤습니다. 시드 배치가 이미 가진 서명자·서명 시각을 그대로 써서 기록 시작·입력·단계 서명·최종 서명·일탈·상태 변경을 남깁니다(193건). 감사 기록은 그때 그 사람 이름으로 적힙니다.",
+"출하 판정이 '보류'면 최종 승인 서명을 막고, 무엇이 막는지(빠진 기록·판정 안 난 샘플·종결 안 된 일탈 등) 그대로 알려 줍니다. 전에는 판정 안 난 샘플 14개를 남긴 채 배치가 Approved 되었습니다. 승인·종결된 시드 배치가 '보류'인 채로 서명돼 있던 모순도 고쳤습니다.",
+"추가 샘플(SSR)을 승인하면 이미 서명이 끝난 단계에 채취 항목을 끼워 넣어, '채우려면 서명을 풀어야 하고 서명하려면 채워야 하는' 막다른 상태가 되던 것을 고쳤습니다. 서명 안 된 같은 UO의 단계로 보내고, 없으면 추가 샘플 목록에 두며 그 사실을 감사 기록에 남깁니다.",
+"일탈 발생 설명과 상태 변경 사유가 감사 기록에서 60자로 잘리던 것을 고쳤습니다. 이제 사유 칸에 전문이 남고, 감사 CSV의 '사유' 열에도 나옵니다.",
+"대시보드 카드 'Deviation 발생'(일탈 상태 배치 수)과 눌러서 가는 일탈 대장(일탈 건수)이 다른 것을 세던 것을 고쳤습니다. '열린 일탈'로 바꾸고 일탈 대장과 같은 수를 셉니다. '최근 변경' 시각도 다른 화면처럼 현지 시각으로 보입니다.",
+"로그인 화면이 등록된 사람을 자동완성으로 줍니다. 한 ID로 모두 서명하면 수행·검토·승인이 한 사람이 되어 결재가 막힌다는 안내도 붙였습니다.",
+],
+try: ["BR Master → 승인된 배치 → 실사 패키지 → 02_AuditTrail.csv", "BR Master → 기록 중 배치 → 마지막 단계 최종 서명", "Supplemental Sample → 검토 중 배치의 요청 승인", "Dashboard → 열린 일탈"] },
 { version: 'v170', date: '2026-12-27', title: "3차 시뮬레이션 반영 (2) — 날짜 칸 화면 튐, 서명 점검, 잠긴 배치 안내",
 items: [
 "배치 기록서에서 유효기한 같은 날짜 칸에 값을 넣으면 화면이 맨 위로 튀고 이어 친 글자가 사라지던 것을 고쳤습니다. 2차에서 신고됐지만 재현하지 못했던 항목으로, 3차 작업자 역할이 '값이 확정될 때만 튄다'는 재현 순서를 찾아 줬습니다. 이제 화면을 다시 그린 뒤 치고 있던 칸으로 초점을 돌려놓습니다(모든 화면에 적용).",
@@ -6330,7 +6349,7 @@ const body = rows.length ? rows.map(a => `
       <div class="dash-list-row dash-list-row-static" style="display:block;">
         <div style="font-size:12px;"><strong>${escapeXml(a.category||'')}</strong> · ${escapeXml(a.action||'')}</div>
         <div style="font-size:11.5px; color:var(--ink-500); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escapeXmlAttr(a.detail||'')}">${escapeXml(a.detail||'')}</div>
-        <div style="font-size:10.5px; color:var(--ink-400);">${escapeXml(String(a.timestamp||'').slice(0,16).replace('T',' '))} · ${escapeXml(a.userId||'')}</div>
+        <div style="font-size:10.5px; color:var(--ink-400);" data-dash-at>${escapeXml(pcsNow(a.timestamp).slice(0, 16))} · ${escapeXml(a.actor || a.userId || '')}</div>
       </div>`).join('')
 : `<div style="padding:18px; text-align:center; color:var(--ink-400); font-size:12.5px;">아직 기록된 변경이 없습니다.</div>`;
 return `
@@ -6365,7 +6384,7 @@ const cards = [
 { label:'승인 대기중 Process Map', value:t.pmPending, icon:'history', tone:'amber', sub:`전체 ${t.pmTotal}개 중`, go:['pmList', 'pending'] },
 { label:'Approved Process Map', value:t.pmApproved, icon:'shield', tone:'green', sub:`전체 ${t.pmTotal}개 중`, go:['pmList', 'Approved'] },
 { label:'진행중 Batch Record', value:t.brOpen, icon:'droplet', tone:'blue', sub:`전체 ${t.brTotal}건 중`, go:['brList', ''] },
-{ label:'Deviation 발생', value:t.brDeviation, icon:'target', tone:'red', sub:`전체 ${t.brTotal}건 중 · 누르면 일탈 대장`, go:['devLog', 'open'] },
+{ label:'열린 일탈', value:t.devOpen, icon:'target', tone:'red', sub:`일탈 상태 배치 ${t.brDeviation}건 · 누르면 일탈 대장`, go:['devLog', 'open'] },
 { label:'Released Work Instruction', value:t.wiReleased, icon:'fileText', tone:'green', sub:`전체 ${t.uoTotal}개 Unit Operation 중` },
 ];
 return `
@@ -14111,10 +14130,11 @@ function seedBatchSamples(){
 const auditLen = DATA.auditTrail.length;
 (DATA.batchRecords || []).filter(b => b.status !== 'Draft' && !(b.samples || []).length).forEach(b => {
 smpGenerateBatchSamples(b.id);
+const done = ['Under Review', 'Approved', 'Closed'].includes(b.status);
 (b.samples || []).forEach((s, i) => {
-if(i % 3 === 2) return;
+if(!done && i % 3 === 2) return;
 s.limsNo = `LIMS-${String(b.code || '').replace(/[^0-9]/g, '').slice(-3) || '000'}-${String(i + 1).padStart(3, '0')}`;
-s.judge = i % 7 === 5 ? 'pending' : 'pass';
+s.judge = !done && i % 7 === 5 ? 'pending' : 'pass';
 });
 });
 DATA.auditTrail.length = auditLen;
@@ -15726,6 +15746,10 @@ const what = [n.param ? `값 ${n.param}개` : '', n.lot ? `자재 Lot·장비 �
 return { ok:false, kind:'state', miss, reason:`이 단계에 남은 칸 ${miss.length}개 (${what}): ${miss.slice(0, 5).map(m => m.label).join(', ')}${miss.length > 5 ? ` 외 ${miss.length - 5}개` : ''}` };
 }
 }
+if(!section){
+const rel = qaReleaseSummary(b), blocks = rel.items.filter(i => i.level === 'block' && i.key !== 'signs');
+if(blocks.length) return { ok:false, kind:'release', blocks, reason:`출하 판정이 보류입니다 — ${blocks.map(i => i.text).join(' · ')}` };
+}
 const others = list.filter(x=>x.id !== e.id && info[x.id]).map(x=>({ what: signRoleLabel(x.signRole), by: info[x.id].by }));
 if(!section) (b.sections || []).forEach(s=>(s.esign || []).forEach(x=>{ if(x.signRole === 'performed_by'){ const i = brSignInfo(b, x.id); if(i) others.push({ what:`${s.title} 수행`, by:i.by }); } }));
 const mine = others.filter(o=>brSame(o.by, me)); if(mine.length && role !== 'Admin') return { ok:false, kind:'same', reason:`이미 ${mine[0].what}에 서명했습니다. 다른 사람이 서명해야 합니다` };
@@ -16657,7 +16681,7 @@ const d = { id: genId('dev'), no: devNextNo(batchId), batchId, pmId: b.pmId, key
 description: desc, classification: cls, status: 'Open', raisedBy: pcsActor(), raisedAt: pcsNow(), history: [{ status: 'Open', by: pcsActor(), at: pcsNow(), note: desc }] };
 DATA.deviations = DATA.deviations || [];
 DATA.deviations.push(d);
-logAudit('Deviation', 'Create', `${b.code} · ${d.no} (${cls}) · ${desc.slice(0, 60)}`, null, d.no, { batchId });
+logAudit('Deviation', 'Create', `${b.code} · ${d.no} (${cls})`, null, d.no, { batchId, reason: String(desc || '').trim() });
 validateData(DATA);
 pcsSaveSoon();
 return d.id;
@@ -16671,7 +16695,7 @@ const old = d.status;
 d.status = status;
 d.history = (d.history || []).concat({ status, by: pcsActor(), at: pcsNow(), note: String(note).trim() });
 if(status === 'Closed'){ d.closedBy = pcsActor(); d.closedAt = pcsNow(); }
-logAudit('Deviation', 'Status Change', `${d.no}: ${old} → ${status} · ${String(note).trim().slice(0, 60)}`, old, status, { batchId: d.batchId });
+logAudit('Deviation', 'Status Change', `${d.no}: ${old} → ${status}`, old, status, { batchId: d.batchId, reason: String(note || '').trim() });
 validateData(DATA);
 pcsSaveSoon();
 return true;
@@ -17368,6 +17392,33 @@ return `<div class="dash-section-head" style="margin-top:8px;"><h3>${icon('workf
       ${chip(r.comments ? 'warn' : 'ok', `미해결 의견 ${r.comments}`, 'data-prog-rc')}${r.blockers == null ? '' : chip(r.blockers ? 'bad' : 'ok', `막는 문제 ${r.blockers}`, 'data-prog-block')}
       ${r.pkg ? chip(r.pkg.stage === 'Approved' ? 'ok' : '', `결재 ${r.pkg.no} ${r.pkg.stage}`, 'data-prog-ap') : ''}${r.mbr ? chip('ok', `MBR ${r.mbr}`) : ''}${r.batches ? chip('', `배치 ${r.batches}`) : ''}
       <span class="badge ${PM_APPROVAL_BADGE[r.pm.status] || 'badge-gray'}" style="flex:none;"><span class="badge-dot"></span>${escapeXml(r.pm.status)}</span></div>`).join('')}</div>`;
+}
+
+function seedBatchAudit(){
+if((DATA.auditTrail || []).some(a => a.batchId)) return;
+const put = (b, action, detail, oldV, newV, at, by, role) =>
+logAudit('Batch Record', action, `${b.code || b.id}: ${detail}`, oldV, newV, { batchId: b.id, at: at || b.startedAt || b.createdAt, by: by || 'system', byRole: role || 'System' });
+(DATA.batchRecords || []).forEach(b => {
+if(b.status === 'Draft') return;
+put(b, 'Status Change', `기록 시작 (MBR ${b.mbrVersion || 'v1.0'})`, 'Draft', 'Open', b.startedAt, b.startedBy || 'usr_003', 'Operator');
+const lots = Object.keys(b.lots || {}).length;
+if(lots) put(b, 'Update', `자재 Lot·장비 확인 ${lots}건 입력`, null, `${lots}건`, b.startedAt, b.startedBy || 'usr_003', 'Operator');
+(b.sections || []).forEach(s => {
+const vals = (s.parameters || []).filter(p => brFilled((b.values || {})[p.id])).length;
+if(vals) put(b, 'Update', `${s.title}: 기록값 ${vals}건 입력`, null, `${vals}건`, (b.esignSignedAt || {})[(s.esign || [])[0] && s.esign[0].id], 'usr_003', 'Operator');
+(s.esign || []).forEach(e => {
+const i = brSignInfo(b, e.id);
+if(i) put(b, 'Sign', `${s.title} — ${signRoleLabel(e.signRole)}`, null, i.by, i.at, i.by, i.role);
+});
+});
+BR_FINAL.forEach(f => { const i = brFinalInfo(b, f.key); if(i) put(b, 'Sign', `최종 ${signRoleLabel(f.signRole)}`, null, i.by, i.at, i.by, i.role); });
+(brDeviationsOf(b.id) || []).forEach(d => {
+put(b, 'Create', `일탈 ${d.no || d.id} 발생 — ${d.title || d.what || ''}`, null, 'Open', d.at || d.openedAt, d.by || 'usr_001', 'Supervisor');
+if(d.status === 'Closed') put(b, 'Approve', `일탈 ${d.no || d.id} 종결`, 'Open', 'Closed', d.closedAt, d.closedBy || 'usr_010', 'QA');
+});
+if(b.status !== 'Open') put(b, 'Status Change', `상태 변경`, 'Open', b.status, b.statusAt, b.statusBy || 'usr_010', 'QA');
+});
+DATA.auditTrail.sort((a, b) => String(a.timestamp).localeCompare(String(b.timestamp)));
 }
 
 const PFD_SHAPE_CATEGORIES = [
@@ -37542,6 +37593,7 @@ seedReviewComments();
 seedTestMethods();
 seedSamplingPlanFields();
 seedBatchSamples();
+seedBatchAudit();
 seedSolutionPreps();
 seedPrepWi(['n_dsp_buf']);
 seedMbPool();
