@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="pcs-api-base" content="">
 <meta name="pcs-firebase" content="{&quot;apiKey&quot;:&quot;AIzaSyASB4CKv15IwJUp8pIVKXFtOYwKlY7y1es&quot;,&quot;databaseURL&quot;:&quot;https://pcs-demo-18101-default-rtdb.asia-southeast1.firebasedatabase.app&quot;}">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-G/A+vuvlAAkq3twpFxU9NWPsxgQ+LUQdpzbw2ZL3efU=' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-jV1OB5oLxwekO8aEKfOkIqtF6s9ZnJ5FYGukWAcHaMA=' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>PCS Platform · Process Control System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -5458,9 +5458,19 @@ function render(){
 }
 
 
-var PCS_APP_VERSION = 'v168';
+var PCS_APP_VERSION = 'v169';
 
 const PCS_RELEASE_NOTES = [
+  { version: 'v169', date: '2026-12-27', title: "3차 시뮬레이션 반영 (1) — BOM 금액 기준, 시나리오 비교 방향, 수지 검증·표시",
+    items: [
+      "BOM Report 1장(UO별 표)에서 '단가 × 수량 ≠ 금액'이던 것을 고쳤습니다. 큰 글씨 수량이 배치당인데 금액은 Lot 기준이라, NaOH 29.333 L × 13,500원이 화면에는 2,970,000원으로 나왔습니다. 이제 큰 글씨가 금액과 같은 기준(배치 수 전체)이고, 배치당·1 Lot 수량은 작은 글씨로 내려갑니다. 열 제목도 'Qty N배치'로 바꿨습니다.",
+      "시나리오 비교의 차이 열이 어느 쪽에서 뺀 값인지 알 수 없던 것을 고쳤습니다. 열 제목에 '비교 대상 − 기준'을 코드로 적고, 화면과 PPTX가 같은 계산을 씁니다. PPTX에 없던 '질량 차이' 열도 넣었고, 회수 차이는 화면과 같은 %로 바꿨습니다.",
+      "앞 Step 회수보다 적게 투입하면 알려 줍니다. 전에는 더 많이 투입할 때만 잡고, 사라진 양에 대해서는 아무 말이 없었습니다(1,500 L).",
+      "배양·희석처럼 부피가 느는 Step의 '손실 -1.6 L'을 '부피 증가 1.6 L'로 바꿨습니다. 단계 소계의 '손실 합'도 줄어든 양만 더하고 늘어난 양은 '부피 증가'로 따로 셉니다(USP 소계가 -1,999.6 L로 나오던 것).",
+      "Mass Balance 입력 진도에 '조제 n개 제외(조제 계획에서 봅니다)'를 적습니다. 조제 Step 3개가 비어 있는데 '입력 11 / 11 Step'으로 다 찬 것처럼 보이던 것.",
+      "0.4 L이 '0'으로 보여 값이 없는 줄(–)과 구분이 안 되던 것을 고쳤습니다. 0으로 접히는 작은 값은 자릿수를 늘려 보여 줍니다.",
+    ],
+    try: ["Process Map → Hyunseokimab PCS → BOM Report → 1. BOM 구성 요약의 NaOH 줄", "Mass Balance → 시나리오 비교 → PPTX 한 장", "Mass Balance → KPI '입력 11 / 11 Step'과 단계 소계"] },
   { version: 'v168', date: '2026-12-26', title: "저장 전 비슷한 항목 경고, PFD 쪽 번호·파일 이름 시각, 템플릿 자리 설비 Tag",
     items: [
       "새 마스터 항목(자재·시험법·Parameter·Training)을 만들 때 이름이 기존 항목과 비슷하면 편집 창 위에 바로 알려 줍니다 — 같은 이름, 괄호 밖 이름이 같은 것, 괄호 안 약어가 같은 것(WFI ↔ Water for Injection (WFI)), 이름이 겹치는 것(Basal Medium ↔ Basal Medium Powder). 이름을 치는 동안 그 자리만 바뀌어 입력이 끊기지 않습니다. 저장할 때 한 번 더 묻고, 취소하면 만들지 않습니다. 설비는 실물마다 다른 항목이라 경고하지 않습니다.",
@@ -11083,11 +11093,11 @@ function renderBomReport(){
             <div class="bom-class-block">
               <div class="bom-class-head"><span class="badge ${BOM_CLASS_BADGE[g.cls]||'badge-gray'}"><span class="badge-dot"></span>${g.cls}</span><span class="bom-class-sub">Level 2 · 물질 클래스 · ${g.items.length}개 Material</span></div>
               <table class="pcs-report-table bom-table">
-                <thead><tr><th>Material (Level 3)</th><th>BOM Type</th><th>배치당 Qty</th><th>Unit</th><th>근거</th><th>Unit Cost (KRW)</th><th>Amount ${batches}배치 (KRW)</th><th>Vendor</th></tr></thead>
+                <thead><tr><th>Material (Level 3)</th><th>BOM Type</th><th>Qty ${batches}배치</th><th>Unit</th><th>근거</th><th>Unit Cost (KRW)</th><th>Amount ${batches}배치 (KRW)</th><th>Vendor</th></tr></thead>
                 <tbody>${g.items.map(r=>`<tr data-bom-row="${escapeXmlAttr(r.material.id)}">
                   <td>${escapeXml([r.material.name, r.material.size].filter(Boolean).join(' '))}</td>
                   <td><span class="bom-type-tag">${escapeXml(r.material.bomType||'-')}</span></td>
-                  <td class="mono" data-bom-qty>${r.unset ? '<span class="bom-unset-tag">규칙 미설정</span>' : r.made || r.received ? bomQtyText(r) : `${fmt(r.perBatch)}${r.lotBatches > 1 ? `<div class="mb-uo-sub" data-bom-lot>1 Lot(${fmt(r.lotBatches)}배치) ${fmt(r.perLot)}</div>` : ''}`}</td>
+                  <td class="mono" data-bom-qty>${r.unset ? '<span class="bom-unset-tag">규칙 미설정</span>' : bomQtyTotalText(r, batches)}</td>
                   <td class="mono">${escapeXml(r.unit||'-')}</td>
                   <td class="bom-src">${r.unset ? '소요량 규칙을 정하지 않음' : `${escapeXml(r.source)}${r.warn ? `<div class="mb-uo-warn">⚠ ${escapeXml(r.warn)}</div>` : ''}`}</td>
                   <td class="mono">${r.inhouse ? '<span class="bom-tag" data-bom-inhouse>사내 조제</span>' : typeof r.material.unitCost==='number' ? r.material.unitCost.toLocaleString('ko-KR') : '-'}</td>
@@ -25069,12 +25079,19 @@ function mbPmLayout(treeRows, streams){
   return out;
 }
 function mbStageTotal(streams, pfx){
-  let cum = 1, any = false, loss = 0, lossAny = false;
+  let cum = 1, any = false, loss = 0, gain = 0, lossAny = false;
   (streams || []).forEach(s => {
     const y = mbCalcStepYield(s, pfx); if(y !== null){ cum *= y / 100; any = true; }
-    const l = mbCalcLoss(s, pfx); if(l !== null){ loss += l; lossAny = true; }
+    const l = mbCalcLoss(s, pfx); if(l !== null){ if(l >= 0) loss += l; else gain -= l; lossAny = true; }
   });
-  return { steps: (streams || []).length, yield: any ? Math.round(cum * 1000) / 10 : null, loss: lossAny ? Math.round(loss * 1000) / 1000 : null };
+  const r3 = v => Math.round(v * 1000) / 1000;
+  return { steps: (streams || []).length, yield: any ? Math.round(cum * 1000) / 10 : null,
+    loss: lossAny ? r3(loss) : null, gain: lossAny && gain > 0 ? r3(gain) : null };
+}
+function mbStageLossText(total, unit){
+  if(total.loss == null) return '손실 합 –';
+  const u = unit || 'L';
+  return `손실 합 ${mbFmt(total.loss, 1)} ${u}${total.gain ? ` · 부피 증가 ${mbFmt(total.gain, 1)} ${u}` : ''}`;
 }
 function mbMigrateStreamOwners(data){
   const nodes = data.nodes || [];
@@ -25377,6 +25394,14 @@ function bomQtyText(r){
   const f = v => escapeXml(Number(v).toLocaleString('ko-KR', { maximumFractionDigits: 3 }));
   return `${f(r.perBatch)} ${escapeXml(r.unit || '')}${r.lotBatches > 1 ? `<div class="mb-uo-sub" data-bom-lot>1 Lot(${f(r.lotBatches)}배치) ${f(r.perLot)}</div>` : ''}`;
 }
+function bomQtyTotalText(r, batches){
+  if(r.made) return '<span class="bom-tag" data-bom-made>조제 산출</span>';
+  if(r.received) return '<span class="bom-tag" data-bom-received>조제 UO에서 받음</span>';
+  if(r.total == null) return `– ${escapeXml(r.unit || '')}`;
+  const f = v => escapeXml(Number(v).toLocaleString('ko-KR', { maximumFractionDigits: 3 }));
+  const sub = [r.perBatch != null ? `배치당 ${f(r.perBatch)}` : '', r.lotBatches > 1 ? `1 Lot(${f(r.lotBatches)}배치) ${f(r.perLot)}${r.lots > 1 ? ` × ${f(r.lots)} Lot` : ''}` : ''].filter(Boolean);
+  return `${f(r.total)} ${escapeXml(r.unit || '')}${sub.length ? `<div class="mb-uo-sub" data-bom-lot>${escapeXml(sub.join(' · '))}</div>` : ''}`;
+}
 function bomRowState(r){ return r.unset ? 'unset' : r.perBatch == null ? 'error' : r.warn ? 'warn' : 'ok'; }
 
 function renderUoMassBalanceBody(node){
@@ -25422,7 +25447,7 @@ function renderUoMassBalanceBody(node){
     </div>
     <div style="display:flex; align-items:center; gap:10px; margin-bottom:16px;">
       ${editable ? `<button class="btn btn-sm" id="uoMbAddStep" data-on-click="mbUiAddStreamForUo" data-a-click="${pcsArgs([node.id])}">${icon('plus')} Step 추가</button>` : ''}
-      <span class="mb-uo-sub" data-uo-mb-total>Step ${total.steps}개 · 누적 수율 ${total.yield == null ? '–' : total.yield + '%'} · 손실 합 ${total.loss == null ? '–' : total.loss}</span>
+      <span class="mb-uo-sub" data-uo-mb-total>Step ${total.steps}개 · 누적 수율 ${total.yield == null ? '–' : total.yield + '%'} · ${escapeXml(mbStageLossText(total, (streams[0] || {})[(ver === 'receiving' ? 'r_' : 's_') + 'unit']))}</span>
     </div>
     <div class="mb-uo-head"><div><b>BOM 소요량</b> <span class="mb-uo-sub">Material마다 계산 기준 · 배치당 소요량(${ver === 'receiving' ? 'Receiving' : 'Sending'}) — BOM Report·준비량에 그대로 쓰인다</span></div></div>
     <div class="card" style="padding:0; overflow:auto;">
@@ -25467,7 +25492,7 @@ function mbLayoutRows(pmId, rowFn, cols){
     if(x.type === 'uo') return `<tr class="mb-grp-uo" data-mb-uo="${escapeXmlAttr(x.row.id)}"><td colspan="${COLS}"><span class="mono">${escapeXml(x.row.number)}</span> <b>${escapeXml(x.row.node.name)}</b> <span class="mb-uo-sub">Step ${x.streams.length}개</span>
       ${uoEditable(x.row.id) ? `<button class="btn btn-sm" style="margin-left:8px; font-size:10.5px; padding:1px 8px;" data-on-click="mbUiAddStreamForUo" data-a-click="${pcsArgs([x.row.id])}">${icon('plus')} Step</button>` : `<span class="badge badge-gray" style="margin-left:6px;">${escapeXml(uoStatusOf(x.row.id))} · 잠김</span>`}</td></tr>`;
     if(x.type === 'stageTotal'){ const t = mbStageTotal(x.streams, pfx);
-      return `<tr class="mb-grp-total" data-mb-stage-total="${escapeXmlAttr(x.row.id)}"><td colspan="${COLS}">${escapeXml(x.row.node.name)} 소계 (${pfx === 'r_' ? 'Receiving' : 'Sending'}) · Step ${t.steps}개 · 단계 누적 수율 <b>${t.yield == null ? '–' : t.yield + '%'}</b> · 손실 합 ${t.loss == null ? '–' : t.loss}</td></tr>`; }
+      return `<tr class="mb-grp-total" data-mb-stage-total="${escapeXmlAttr(x.row.id)}"><td colspan="${COLS}">${escapeXml(x.row.node.name)} 소계 (${pfx === 'r_' ? 'Receiving' : 'Sending'}) · Step ${t.steps}개 · 단계 누적 수율 <b>${t.yield == null ? '–' : t.yield + '%'}</b> · ${escapeXml(mbStageLossText(t, ((x.streams || [])[0] || {})[pfx + 'unit']))}</td></tr>`; }
     if(x.type === 'unassigned') return `<tr class="mb-grp-uo mb-grp-none" data-mb-unassigned><td colspan="${COLS}">주인 Unit Operation이 없는 Step ${x.streams.length}개 — 아래 칸에서 UO를 고르면 그 UO의 Mass Balance가 됩니다</td></tr>`;
     return '';
   }).join('');
@@ -25622,11 +25647,12 @@ function mbCumYields(streams, pfx){
 function mbCumFinal(streams, pfx){
   const main = (streams || []).filter(s => mbStepKind(s) !== 'prep'), cs = mbCumYields(main, pfx);
   const filled = main.filter(s => mbTotalNum(s, s[pfx + 'output']) != null).length, need = main.length;
+  const preps = (streams || []).length - main.length;
   const lastC = cs.length ? cs[cs.length - 1] : null;
   const poolBatches = Math.round(main.reduce((a, s) => a * mbPoolNum(s), 1) * 1000) / 1000;
-  if(!lastC) return { cum: null, why: '', filled, need, poolBatches };
+  if(!lastC) return { cum: null, why: '', filled, need, preps, poolBatches };
   const why = lastC.cum == null && filled < need ? (filled ? `${need} Step 중 ${filled}개만 입력됨 — 누적을 셀 수 없습니다` : '아직 입력된 값이 없습니다') : lastC.why || '';
-  return { cum: lastC.cum, why, filled, need, poolBatches };
+  return { cum: lastC.cum, why, filled, need, preps, poolBatches };
 }
 function mbStepScale(s, mb){ const v = parseFloat(s && s.scale); return isFinite(v) && v > 0 ? v : (parseFloat(mb && mb.scaleFactor) > 0 ? parseFloat(mb.scaleFactor) : 1); }
 function mbReceivingPlan(s, mb){
@@ -25720,7 +25746,12 @@ function mbUiSetExtra(pmId, sid, xid, field, v){ if(mbSetExtraField(pmId, sid, x
 function mbUiRemoveExtra(pmId, sid, xid){ if(mbRemoveExtra(pmId, sid, xid)) render(); }
 function mbUiFillReceiving(pmId, sid){ if(mbFillReceiving(pmId, sid)){ render(); uiToast('Receiving 값을 Sending × Scale로 채웠습니다', { kind: 'success' }); } else uiToast('바꿀 값이 없습니다'); }
 function mbToggleDetail(sid){ const o = Object.assign({}, STATE.mbDetailOpen); o[sid] = !o[sid]; STATE.mbDetailOpen = o; render(); }
-const mbFmt = (v, d) => v == null || Number.isNaN(v) ? '–' : (Math.round(v * Math.pow(10, d == null ? 1 : d)) / Math.pow(10, d == null ? 1 : d)).toLocaleString('ko-KR');
+const mbFmt = (v, d) => {
+  if(v == null || Number.isNaN(v)) return '–';
+  let p = d == null ? 1 : d;
+  while(v !== 0 && Math.round(v * Math.pow(10, p)) === 0 && p < 4) p++;
+  return (Math.round(v * Math.pow(10, p)) / Math.pow(10, p)).toLocaleString('ko-KR', { maximumFractionDigits: p });
+};
 const mbFmtMass = g => g == null ? '–' : g >= 1000 ? mbFmt(g / 1000, 2) + ' kg' : mbFmt(g, 1) + ' g';
 function mbYieldBasisTag(s, pfx){ const b = mbStepBalance(s, pfx); return b.basis === 'mass' ? '<span class="mb-basis mass" title="제품 질량(부피 × 농도) 기준">질량</span>' : (mbYieldOf(s, pfx) != null ? '<span class="mb-basis vol" title="농도가 없어 부피 비율로 계산 — 농도를 넣으면 질량 수율">부피</span>' : ''); }
 function mbDetailToggleHtml(s){
@@ -26228,7 +26259,9 @@ function mbReportCompareRows(aId, bId, pfx){
   return mbScenarioPairs(oa, ob).map(r => {
     const A = r.a ? ma.get(r.a) : null, B = r.b ? mb.get(r.b) : null;
     const d = (x, y) => x == null || y == null ? null : Math.round((y - x) * 10) / 10;
+    const dp = (x, y) => x == null || y == null || !x ? null : Math.round((y - x) / x * 1000) / 10;
     return { name: r.name, aOut: A ? A.output : null, bOut: B ? B.output : null, dOut: d(A && A.output, B && B.output),
+      dOutPct: dp(A && A.output, B && B.output), dMassPct: dp(A && A.mass, B && B.mass),
       aYld: A ? A.yld : null, bYld: B ? B.yld : null, aMass: A ? A.mass : null, bMass: B ? B.mass : null,
       unit: (A || B || {}).unit || 'L', aFill: A ? A.fill : null, bFill: B ? B.fill : null };
   });
@@ -26267,10 +26300,11 @@ function renderMbCompare(){
   const n = v => v == null || Number.isNaN(v) ? '–' : mbFmt(v, 0);
   const pct = (v, b) => v == null ? '–' : `${v}%${b === 'volume' ? '<sup>V</sup>' : ''}`;
   const side = (m, s) => s ? (x => `<td class="mono">${n(x.input)}</td><td class="mono">${n(x.output)}${x.mass != null ? `<div class="mb-uo-sub" data-cmp-mass>${escapeXml(mbMassText(x.mass))}</div>` : ''}${x.cycles > 1 ? `<div class="mb-uo-sub">${x.cycles} cycles${x.cycleCheck.short ? ` <span class="mb-uo-warn">${x.cycleCheck.need}회 필요</span>` : ''}</div>` : ''}</td><td class="mono">${pct(x.yld, x.basis)}</td><td class="mono">${pct(x.cum)}</td><td>${mbFillCell(x.fill)}${x.vessel ? `<div class="mb-uo-sub">${escapeXml((getMasterItem('equipment', x.vessel) || {}).tag || x.vessel)}</div>` : ''}</td>`)(m.get(s)) : '<td colspan="5" class="mb-uo-sub" style="text-align:center;">이 Step 없음</td>';
+  const cmpRows = new Map(mbReportCompareRows(A.id, B.id, pfx).map(r => [r.name, r]));
   const rows = pairs.map(p => {
-    const xa = p.a && ma.get(p.a), xb = p.b && mb.get(p.b);
-    const d = xa && xb && xa.output && xb.output != null ? Math.round((xb.output - xa.output) / xa.output * 1000) / 10 : null;
-    const dm = xa && xb && xa.mass && xb.mass != null ? Math.round((xb.mass - xa.mass) / xa.mass * 1000) / 10 : null;
+    const xa = p.a && ma.get(p.a), xb = p.b && mb.get(p.b), cr = cmpRows.get(p.name) || {};
+    const d = cr.dOutPct == null ? null : cr.dOutPct;
+    const dm = cr.dMassPct == null ? null : cr.dMassPct;
     return `<tr data-cmp-step="${escapeXmlAttr(p.name)}"><td><b>${escapeXml(p.name)}</b></td>${side(ma, p.a)}${side(mb, p.b)}<td class="mono">${d == null ? '–' : (d > 0 ? '+' : '') + d + '%'}</td><td class="mono" data-cmp-massdiff>${dm == null ? '–' : (dm > 0 ? '+' : '') + dm + '%'}</td></tr>`;
   }).join('');
   const all = getMasterArray('parameter') || [];
@@ -26293,7 +26327,7 @@ function renderMbCompare(){
         <button class="btn" data-on-click="openMassBalance" data-a-click="${pcsArgs([A.id])}">⚖ ${escapeXml(A.code)} Mass Balance</button></div></div>
     <div class="mb-cmp-flags">${warn(ma, A)}${warn(mb, B)}</div>
     <div class="card" style="padding:0; overflow:auto; margin-bottom:16px;"><table class="data-table mb-cmp-table" data-mb-compare>
-      <thead><tr><th rowspan="2">Step</th>${head(A)}${head(B)}<th rowspan="2">회수 차이</th><th rowspan="2">산출 질량 차이</th></tr><tr>${sub}${sub}</tr></thead><tbody>${rows}</tbody></table></div>
+      <thead><tr><th rowspan="2">Step</th>${head(A)}${head(B)}<th rowspan="2" data-cmp-dir>회수 차이<div class="mb-uo-sub">${escapeXml(B.code)} − ${escapeXml(A.code)}</div></th><th rowspan="2">산출 질량 차이<div class="mb-uo-sub">${escapeXml(B.code)} − ${escapeXml(A.code)}</div></th></tr><tr>${sub}${sub}</tr></thead><tbody>${rows}</tbody></table></div>
     <div class="card" style="padding:14px 16px;"><b>Set Point가 다른 파라미터</b> <span class="mb-uo-sub">${diff.length}개 — PFD 연동 값, 없으면 Parameter Master 기본값</span>
       ${diff.length ? `<table class="data-table" data-cmp-setpoints style="margin-top:8px;"><thead><tr><th>Parameter</th><th class="mb-s">${escapeXml(A.code)}</th><th class="mb-r">${escapeXml(B.code)}</th><th>Unit</th></tr></thead><tbody>${diff.map(r => `<tr><td>${escapeXml(r.param.name)}</td><td class="mono">${escapeXml(r.a)}</td><td class="mono">${escapeXml(r.b)}</td><td class="mono">${escapeXml(r.param.unit || '')}</td></tr>`).join('')}</tbody></table>` : '<div class="mb-uo-sub" style="margin-top:6px;">두 PCS의 Set Point가 같습니다.</div>'}</div>
     ${bomScenarioCardHtml(A, B, pfx === 'r_' ? 'receiving' : 'sending')}
@@ -26319,13 +26353,14 @@ function mbScenarioSlide(A, B, pfx){
   const X = [], id = (() => { let k = 1; return () => ++k; })();
   X.push(poTextBox(id(), 'Title', { x: 36, y: 18, w: 920, h: 28 }, [run(`시나리오 비교 — ${A.code}${A.scenarioLabel ? ' · ' + A.scenarioLabel : ''} ⇄ ${B.code}${B.scenarioLabel ? ' · ' + B.scenarioLabel : ''}`, 18, true, '#3D0C16')], 'l'));
   X.push(poTextBox(id(), 'Summary', { x: 36, y: 50, w: 920, h: 18 }, [run(`${pfx === 'r_' ? 'Receiving' : 'Sending'} · ${mbReportCompareSummary(rows)} · ${pcsNow().slice(0, 10)} PCS Platform`, 10, false, '#6B5B5B')], 'l'));
-  const W = [190, 82, 82, 70, 64, 64, 96, 96], rowH = Math.max(15, Math.min(20, Math.floor(300 / Math.max(1, rows.length + 1))));
+  const W = [168, 78, 78, 62, 58, 58, 86, 86, 62], rowH = Math.max(15, Math.min(20, Math.floor(300 / Math.max(1, rows.length + 1))));
   X.push(poTable(id(), 'Compare', { x: 36, y: 78, widths: W, border: { color: '#D8D0CE', w: 0.75 },
-    rows: [head(['Step', `회수 ${A.code}`, `회수 ${B.code}`, '차이', `수율 ${A.code}`, `수율 ${B.code}`, `질량 ${A.code}`, `질량 ${B.code}`])].concat(rows.map(r => ({ h: rowH, cells: [
+    rows: [head(['Step', `회수 ${A.code}`, `회수 ${B.code}`, `회수 차이 ${B.code}−${A.code}`, `수율 ${A.code}`, `수율 ${B.code}`, `질량 ${A.code}`, `질량 ${B.code}`, `질량 차이 ${B.code}−${A.code}`])].concat(rows.map(r => ({ h: rowH, cells: [
       cell(r.name, { b: true }), cell(`${n(r.aOut)} ${r.unit}`, { align: 'r' }), cell(`${n(r.bOut)} ${r.unit}`, { align: 'r' }),
-      cell(r.dOut == null ? '–' : (r.dOut > 0 ? '+' : '') + n(r.dOut), { align: 'r', color: r.dOut > 0 ? '#1E6B3A' : r.dOut < 0 ? '#9B1C1C' : '#3D2A2A' }),
+      cell(r.dOutPct == null ? '–' : (r.dOutPct > 0 ? '+' : '') + r.dOutPct + '%', { align: 'r', color: r.dOutPct > 0 ? '#1E6B3A' : r.dOutPct < 0 ? '#9B1C1C' : '#3D2A2A' }),
       cell(r.aYld == null ? '–' : r.aYld + '%', { align: 'r' }), cell(r.bYld == null ? '–' : r.bYld + '%', { align: 'r' }),
-      cell(r.aMass == null ? '–' : n(r.aMass) + ' g', { align: 'r' }), cell(r.bMass == null ? '–' : n(r.bMass) + ' g', { align: 'r', fill: r.bFill && r.bFill.level === 'over' ? '#FDECEC' : undefined }) ] }))) }));
+      cell(r.aMass == null ? '–' : n(r.aMass) + ' g', { align: 'r' }), cell(r.bMass == null ? '–' : n(r.bMass) + ' g', { align: 'r', fill: r.bFill && r.bFill.level === 'over' ? '#FDECEC' : undefined }),
+      cell(r.dMassPct == null ? '–' : (r.dMassPct > 0 ? '+' : '') + r.dMassPct + '%', { align: 'r', color: r.dMassPct > 0 ? '#1E6B3A' : r.dMassPct < 0 ? '#9B1C1C' : '#3D2A2A' }) ] }))) }));
   const top = 78 + 20 + rows.length * rowH + 14, room = Math.max(0, Math.floor((PFD_WIDE_H - top - 40) / 16)), shown = diff.slice(0, Math.min(8, room));
   if(shown.length){
     X.push(poTextBox(id(), 'SpTitle', { x: 36, y: top, w: 600, h: 16 }, [run(`Set Point가 다른 Parameter ${diff.length}개${diff.length > shown.length ? ` (상위 ${shown.length}개)` : ''}`, 10, true, '#3D0C16')], 'l'));
@@ -26779,7 +26814,7 @@ function mbPageSummary(ordered){
   const mass = pfx => { for(let i = ordered.length - 1; i >= 0; i--){ const b = mbStepBalance(ordered[i], pfx); if(b.outM != null){ const pool = ordered.slice(0, i + 1).filter(s => mbStepKind(s) !== 'prep').reduce((a, s) => a * mbPoolNum(s), 1);
     return { g: Math.round(b.outM * 10) / 10, step: ordered[i].stepName || 'Step', pool: Math.round(pool * 1000) / 1000, perBatch: Math.round(b.outM / pool * 10) / 10 }; } } return null; };
   return { steps: ordered.length, uos: new Set(ordered.map(s => s.nodeId).filter(Boolean)).size, cumS: fs.cum, cumR: fr.cum,
-    whyS: fs.why, whyR: fr.why, filledS: fs.filled, filledR: fr.filled, need: fs.need, massS: mass('s_'), massR: mass('r_'), unassigned: ordered.filter(s => !s.nodeId).length };
+    whyS: fs.why, whyR: fr.why, filledS: fs.filled, filledR: fr.filled, need: fs.need, preps: fs.preps, massS: mass('s_'), massR: mass('r_'), unassigned: ordered.filter(s => !s.nodeId).length };
 }
 
 function mbSelOf(pmId){ const c = getActiveTab().ctx; const sid = c.mbSel; return sid && getMbStreamById(pmId, sid) ? sid : null; }
@@ -26874,7 +26909,7 @@ function mbPageKpis(pmId, mb, streams, ctx){
   const c = mbIssueCounts(mbValidate(pmId));
   const fx = mbFormulaPlanFor(pmId), stale = fx.filter(r => r.stale).length, err = fx.filter(r => r.error).length;
   const yld = (v, site) => { const m = site === 's' ? sm.massS : sm.massR, why = site === 's' ? sm.whyS : sm.whyR;
-    return `<div class="mbx-kpi site-${site}" data-mb-kpi-cum="${site}"><div class="mbx-kpi-label">${site === 's' ? 'Sending' : 'Receiving'} 누적 수율${m && m.pool <= 1 ? ` · 산출 ${mbMassText(m.g)}` : ''}</div><div class="mbx-kpi-val ${mbYieldLevel(v)}">${v == null ? '–' : v + '%'}</div>${v == null && why ? `<div class="mb-cum-why" data-mb-cum-why>${escapeXml(why)}</div>` : ''}${m && m.pool > 1 ? `<div class="mbx-kpi-sub" data-mb-kpi-lot>산출 ${mbMassText(m.g)} / Lot(${mbFmt(m.pool, 1)}배치) · 배치당 ${mbMassText(m.perBatch)}</div>` : ''}${sm.need ? `<div class="mbx-kpi-sub" data-mb-kpi-filled>입력 ${site === 's' ? sm.filledS : sm.filledR} / ${sm.need} Step</div>` : ''}<div class="mbx-kpi-bar"><i style="width:${v == null ? 0 : Math.max(0, Math.min(100, v))}%"></i></div></div>`;
+    return `<div class="mbx-kpi site-${site}" data-mb-kpi-cum="${site}"><div class="mbx-kpi-label">${site === 's' ? 'Sending' : 'Receiving'} 누적 수율${m && m.pool <= 1 ? ` · 산출 ${mbMassText(m.g)}` : ''}</div><div class="mbx-kpi-val ${mbYieldLevel(v)}">${v == null ? '–' : v + '%'}</div>${v == null && why ? `<div class="mb-cum-why" data-mb-cum-why>${escapeXml(why)}</div>` : ''}${m && m.pool > 1 ? `<div class="mbx-kpi-sub" data-mb-kpi-lot>산출 ${mbMassText(m.g)} / Lot(${mbFmt(m.pool, 1)}배치) · 배치당 ${mbMassText(m.perBatch)}</div>` : ''}${sm.need ? `<div class="mbx-kpi-sub" data-mb-kpi-filled>입력 ${site === 's' ? sm.filledS : sm.filledR} / ${sm.need} Step${sm.preps ? ` · 조제 ${sm.preps}개 제외(조제 계획에서 봅니다)` : ''}</div>` : ''}<div class="mbx-kpi-bar"><i style="width:${v == null ? 0 : Math.max(0, Math.min(100, v))}%"></i></div></div>`;
   };
   return `<div class="mbx-kpis">
     ${yld(sm.cumS, 's')}${yld(sm.cumR, 'r')}
@@ -26887,7 +26922,7 @@ function mbPageKpis(pmId, mb, streams, ctx){
 function mbPageTable(pmId, pm, mb, rt, streams, sel){
   const COLS = 5;
   const ver = mb.activeVersion === 'receiving' ? 'r_' : 's_';
-  const yieldCell = (s, p) => { const y = mbCalcStepYield(s, p), loss = mbCalcLoss(s, p); return `<td class="mbx-yield site-${p[0]}"><span class="mbx-pill ${mbYieldLevel(y)}">${y == null ? '–' : y + '%'}</span>${mbYieldBasisTag(s, p)}<div class="mbx-loss">손실 ${loss == null ? '–' : mbFmt(loss, 2) + ' ' + escapeXml(s[p + 'unit'] || '')}</div></td>`; };
+  const yieldCell = (s, p) => { const y = mbCalcStepYield(s, p), loss = mbCalcLoss(s, p); return `<td class="mbx-yield site-${p[0]}"><span class="mbx-pill ${mbYieldLevel(y)}">${y == null ? '–' : y + '%'}</span>${mbYieldBasisTag(s, p)}<div class="mbx-loss">${loss == null ? '손실 –' : (loss < 0 ? '부피 증가 ' + mbFmt(-loss, 2) : '손실 ' + mbFmt(loss, 2)) + ' ' + escapeXml(s[p + 'unit'] || '')}</div></td>`; };
   const num = (s, f, ed) => `<input class="mbx-num mono" inputmode="decimal" value="${escapeXmlAttr(String(s[f] ?? ''))}" placeholder="–" ${ed ? '' : 'disabled'} aria-label="${escapeXmlAttr((s.stepName || 'Step') + ' ' + mbTplLabel(f))}" data-mb-cell="${f}" ${pcsOn('change', 'mbSetField', [pmId, s.id, f])}>${mbFxMark(pmId, s, f)}`;
   const body = mbLayoutRows(pmId, (s, i) => {
     const ed = !s.nodeId || uoEditable(s.nodeId);
@@ -37267,8 +37302,13 @@ function mbValidateStreams(streams, pfx, keepOrder){
       if(prevMass != null && inMass != null && inMass > prevMass * (1 + MB_TOL))
         add('error', 'mass-seam', `투입 질량(${Math.round(inMass)} g)이 이전 단계(${prev.stepName || 'Step'}) 회수 질량(${Math.round(prevMass)} g${pool !== 1 ? ` · ${pool}배치 모음` : ''})보다 많습니다 — 공정 사이가 이어지지 않습니다. 여러 배치를 모아 넣는 단계면 "모음 배치"에 그 수를 적으세요`);
     }
-    if(prev && prevOut != null && !Number.isNaN(prevOut) && prev[pfx + 'unit'] === s[pfx + 'unit'] && inp > prevOut * pool * (1 + MB_TOL))
-      add('warn', 'not-conserved', `투입량(${inp})이 이전 단계(${prev.stepName || 'Step ' + i}) 회수량(${prevOut}${pool !== 1 ? ` × ${pool}배치` : ''})보다 큽니다 — 추가 투입이 있으면 비고에 남기세요`);
+    if(prev && prevOut != null && !Number.isNaN(prevOut) && prev[pfx + 'unit'] === s[pfx + 'unit']){
+      const avail = prevOut * pool;
+      if(inp > avail * (1 + MB_TOL))
+        add('warn', 'not-conserved', `투입량(${inp})이 이전 단계(${prev.stepName || 'Step ' + i}) 회수량(${prevOut}${pool !== 1 ? ` × ${pool}배치` : ''})보다 큽니다 — 추가 투입이 있으면 비고에 남기세요`);
+      else if(avail > 0 && inp < avail * (1 - MB_TOL) && !(s.extras || []).some(x => x.dir === 'in'))
+        add('warn', 'unused-carryover', `투입량(${inp})이 이전 단계(${prev.stepName || 'Step ' + i}) 회수량(${prevOut}${pool !== 1 ? ` × ${pool}배치` : ''})보다 ${mbFmt(avail - inp, 1)} ${s[pfx + 'unit'] || 'L'} 적습니다 — 덜어 내거나 버리는 양이면 곁가지·비고에 남기세요`);
+    }
   });
   return out;
 }
