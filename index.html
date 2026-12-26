@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="pcs-api-base" content="">
 <meta name="pcs-firebase" content="{&quot;apiKey&quot;:&quot;AIzaSyASB4CKv15IwJUp8pIVKXFtOYwKlY7y1es&quot;,&quot;databaseURL&quot;:&quot;https://pcs-demo-18101-default-rtdb.asia-southeast1.firebasedatabase.app&quot;}">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-dUu7QLRqy0rdjkIwqAZ5S0o4jJmeFJJuiUG4jxDxhoI=' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-G/A+vuvlAAkq3twpFxU9NWPsxgQ+LUQdpzbw2ZL3efU=' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>PCS Platform · Process Control System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -1656,6 +1656,8 @@ cursor:pointer; transition:.12s; background:#fff;
 .data-table-wrap{border:1px solid var(--line); border-radius:10px; overflow:auto; background:#fff;}
 .master-table th:last-child, .master-table td:last-child{position:sticky; right:0; background:#fff; box-shadow:-6px 0 6px -6px rgba(0,0,0,.18);}
 .master-table th:last-child{background:#FAF8F8;}
+.master-table td.tbl-empty{position:static; box-shadow:none;}
+.master-table tbody tr:hover td:last-child{background:#FAF8F8;}
 .pfd-lt-instance{font-weight:700; color:#7C3AED; background:#F3EEFC; padding:1px 7px; border-radius:5px; font-size:11px;}
 .pfd-lt-input{width:72px; padding:5px 7px; border:1px solid var(--line); border-radius:6px; font-size:12px; font-family:'IBM Plex Mono',monospace; background:#fff;}
 .pfd-lt-input:focus{border-color:#7C3AED; outline:none;}
@@ -2846,6 +2848,8 @@ tr[data-smp-retain] td:first-child { border-left:3px solid var(--teal-600); }
 .master-row-actions .btn{white-space:nowrap;}
 .sol-row-btn{color:var(--ink-500);}
 .sol-row-btn.has{color:var(--brand, #B8202E); font-weight:600;}
+.wi-prep-box{display:flex; gap:12px; align-items:flex-start; margin:10px 0; padding:12px 14px; border:1px solid #E7D9C4; background:#FFFBF3; border-radius:10px;}
+.wi-prep-box > div{flex:1;}
 </style>
 </head>
 <body>
@@ -2997,11 +3001,11 @@ const DATA = {
       ] },
   ],
   nodes: [
-    { id:'n_prep', pmId:'pm_usp', name:'Media/Buffer Preparation', order:0, hasContent:true, x:120, y:20 },
-    { id:'n_flask', pmId:'pm_usp', name:'Flask Culture', order:1, hasContent:true, x:120, y:160 },
-    { id:'n_10l', pmId:'pm_usp', name:'10L Bioreactor', order:2, hasContent:true, x:380, y:160 },
-    { id:'n_wave', pmId:'pm_usp', parentId:'n_flask', name:'Wave Bioreactor', order:3, hasContent:false, x:120, y:300 },
-    { id:'n_100l', pmId:'pm_usp', parentId:'n_10l', name:'100L Bioreactor', order:4, hasContent:false, x:380, y:300 },
+    { id:'n_prep', pmId:'pm_usp', name:'Media/Buffer Preparation', order:0, hasContent:true, x:120, y:160 },
+    { id:'n_flask', pmId:'pm_usp', name:'Flask Culture', order:1, hasContent:true, x:380, y:160 },
+    { id:'n_10l', pmId:'pm_usp', name:'10L Bioreactor', order:2, hasContent:true, x:640, y:160 },
+    { id:'n_wave', pmId:'pm_usp', parentId:'n_flask', name:'Wave Bioreactor', order:3, hasContent:false, x:380, y:300 },
+    { id:'n_100l', pmId:'pm_usp', parentId:'n_10l', name:'100L Bioreactor', order:4, hasContent:false, x:640, y:300 },
     { id:'nt_media_prep', pmId:'pm_toz', name:'Media Preparation', order:1, hasContent:false, x:120, y:160, slideTitle:'A01M01 : Media Preparation' },
     { id:'nt_cell_exp', pmId:'pm_toz', name:'Cell Expansion', order:2, hasContent:false, x:380, y:160, slideTitle:'A01M02 : Cell Expansion (Flask/Cell Stack)' },
     { id:'nt_wave', pmId:'pm_toz', name:'Wave Bioreactor', order:3, hasContent:false, x:640, y:160, slideTitle:'A01M03 : Wave Bioreactor (Cellbag 50L)' },
@@ -3016,10 +3020,11 @@ const DATA = {
     { id:'nt_ufdf', pmId:'pm_toz', name:'UF/DF', order:12, hasContent:false, x:640, y:560, slideTitle:'A02M06 : UF/DF (Ultrafiltration/Diafiltration)' },
     { id:'nt_formulation', pmId:'pm_toz', name:'Formulation', order:13, hasContent:false, x:900, y:560, slideTitle:'A02M07 : Formulation' },
     { id:'nt_bulk_fill', pmId:'pm_toz', name:'Bulk Fill', order:14, hasContent:false, x:120, y:760, slideTitle:'A02M08 : Bulk Fill' },
-    { id:'n_chrom1', pmId:'pm_dsp', name:'1st Chromatography', order:1, hasContent:true, x:120, y:160 },
-    { id:'n_depth', pmId:'pm_dsp', parentId:'n_chrom1', name:'Depth Filtration', order:2, hasContent:false, x:380, y:160 },
-    { id:'n_chrom2', pmId:'pm_dsp', name:'2nd Chromatography', order:3, hasContent:false, x:120, y:300 },
-    { id:'n_viral', pmId:'pm_dsp', parentId:'n_chrom2', name:'Viral Filtration', order:4, hasContent:false, x:380, y:300 },
+    { id:'n_dsp_buf', pmId:'pm_dsp', name:'Buffer Preparation', order:0, hasContent:true, x:120, y:160, uoStatus:'Draft', uoVersion:0, uoSubmittedHash:null, uoHistory:[] },
+    { id:'n_chrom1', pmId:'pm_dsp', name:'1st Chromatography', order:1, hasContent:true, x:380, y:160 },
+    { id:'n_depth', pmId:'pm_dsp', parentId:'n_chrom1', name:'Depth Filtration', order:2, hasContent:false, x:640, y:160 },
+    { id:'n_chrom2', pmId:'pm_dsp', name:'2nd Chromatography', order:3, hasContent:false, x:380, y:300 },
+    { id:'n_viral', pmId:'pm_dsp', parentId:'n_chrom2', name:'Viral Filtration', order:4, hasContent:false, x:640, y:300 },
   ],
   addMenu: [
     { key:'pfd', label:'Add Process Flow Design', icon:'workflow' },
@@ -3092,6 +3097,8 @@ const DATA = {
       { id:'mat_equil_buffer', no:69, name:'Equilibration Buffer', abbr:'EQ', cat:'', code:'TZ014', spec:'20 mM Tris, pH 7.4', storage:'RT', bomType:'Semi-Product', bomClass:'Buffer', unit:'L', vendor:'사내 조제' },
       { id:'mat_pbs', no:45, name:'PBS', cat:'200005', code:'TZ005', spec:'1X, pH 7.4', storage:'2–8°C', bomType:'Semi-Product', bomClass:'Buffer', unit:'L', unitCost:22000, vendor:'대한약품공업' },
       { id:'mat_prod_medium', no:68, name:'Production Medium (Prepared)', cat:'200068', code:'TZ068', spec:'조제 배지 (Basal + Glucose)', storage:'2–8°C', bomType:'Semi-Product', bomClass:'Media', unit:'L', unitCost:3800, vendor:'In-house' },
+      { id:'mat_elution_buffer', no:70, name:'Elution Buffer', abbr:'EL', cat:'', code:'TZ070', spec:'50 mM Citrate, pH 3.5', storage:'RT', bomType:'Semi-Product', bomClass:'Buffer', unit:'L', vendor:'사내 조제' },
+      { id:'mat_citric_p', no:71, name:'Citric Acid Monohydrate (Powder)', cat:'200071', code:'TZ071', spec:'USP/EP', storage:'RT', bomType:'Raw Material', bomClass:'Buffer Salt', unit:'kg', unitCost:21000, vendor:'Merck' },
       { id:'mat_nacl_p', no:64, name:'Sodium Chloride (Powder)', cat:'200064', code:'TZ064', spec:'USP/EP, ≥99.5%', storage:'RT', bomType:'Raw Material', bomClass:'NaCl', unit:'kg', unitCost:9800, vendor:'Merck' },
       { id:'mat_tris_p', no:65, name:'Tris Base (Powder)', cat:'200065', code:'TZ065', spec:'USP, ≥99%', storage:'RT', bomType:'Raw Material', bomClass:'Tris', unit:'kg', unitCost:84000, vendor:'Merck' },
       { id:'mat_glucose_p', no:66, name:'Glucose (Powder)', cat:'200066', code:'TZ066', spec:'USP, Anhydrous', storage:'RT', bomType:'Raw Material', bomClass:'Glucose', unit:'kg', unitCost:21000, vendor:'Merck' },
@@ -3237,7 +3244,8 @@ const DATA = {
     n_10l:    { material:['m_002','m_011','m_012','m_036'], equipment:['e_006','e_007','e_012'], parameter:['p_029','p_009','p_010'], sampling:['splan_001','splan_002','splan_006'] },
     n_wave:   { material:['m_002'], equipment:['e_011'], parameter:['p_030'], sampling:['splan_002'] },
     n_100l:   { material:['m_005','m_006','m_036'], equipment:['e_009','e_004'], parameter:['p_031','p_009','p_010','p_011'], sampling:['splan_001','splan_002','splan_003','splan_006','splan_007'] },
-    n_chrom1: { material:['m_013','m_014','m_018','m_039'], equipment:['e_014','e_016'], parameter:['p_016','p_017','p_018'], sampling:['splan_008','splan_009'] },
+    n_dsp_buf: { material:['mat_tris_p','mat_citric_p','mat_wfi','m_037','mat_equil_buffer','mat_elution_buffer'], equipment:['e_027','eq_balance','e_007','e_021'], parameter:[], sampling:[] },
+    n_chrom1: { material:['m_013','m_014','m_018','m_039','mat_equil_buffer','mat_elution_buffer'], equipment:['e_014','e_016'], parameter:['p_016','p_017','p_018'], sampling:['splan_008','splan_009'] },
     n_depth:  { material:['m_024','m_037'], equipment:['e_017'], parameter:['p_020','p_021'], sampling:['splan_010'] },
     n_chrom2: { material:['m_019','m_017','m_040'], equipment:['e_015','e_016'], parameter:['p_016','p_019'], sampling:['splan_008','splan_009'] },
     n_viral:  { material:['m_025','m_038'], equipment:['e_018'], parameter:['p_023'], sampling:['splan_010','splan_015'] },
@@ -3264,6 +3272,10 @@ const DATA = {
       { materialId:'m_035', basis:'fixed', factor:1890, overage:2, note:'조제 부피' },
       { materialId:'m_008', basis:'fixed', factor:20,   overage:5, note:'pH 조정용' },
       { materialId:'m_037', basis:'fixed', factor:2,    overage:0, note:'제균여과 1 + 예비 1' },
+    ],
+    n_chrom1: [
+      { materialId:'mat_equil_buffer', basis:'fixed', factor:1500, overage:0, note:'평형·세척 (Buffer Preparation에서 조제)' },
+      { materialId:'mat_elution_buffer', basis:'fixed', factor:600, overage:0, note:'용출 (Buffer Preparation에서 조제)' },
     ],
     n_flask: [ { materialId:'m_002', basis:'received', factor:1, overage:0, note:'Media/Buffer Preparation에서 만든 배지를 받는다(분말은 조제 쪽에서 셈)' } ],
   },
@@ -3297,11 +3309,13 @@ const DATA = {
   pfdTransfers: [],
   pmFlowEdges: {
     pm_usp: [
+      { id:'pmf0', from:'n_prep', to:'n_flask', arrow:'end' },
       { id:'pmf1', from:'n_flask', to:'n_10l', arrow:'end' },
       { id:'pmf2', from:'n_10l', to:'n_wave', arrow:'end' },
       { id:'pmf3', from:'n_wave', to:'n_100l', arrow:'end' },
     ],
     pm_dsp: [
+      { id:'pmf7', from:'n_dsp_buf', to:'n_chrom1', arrow:'end' },
       { id:'pmf4', from:'n_chrom1', to:'n_depth', arrow:'end' },
       { id:'pmf5', from:'n_depth', to:'n_chrom2', arrow:'end' },
       { id:'pmf6', from:'n_chrom2', to:'n_viral', arrow:'end' },
@@ -5156,8 +5170,9 @@ function pcsExportName(kind, o){
   const status = p.status && !['Approved', 'Closed'].includes(p.status) ? String(p.status).replace(/\s+/g, '') : '';
   const ver = p.version == null || p.version === '' ? '' : (/^v/i.test(String(p.version)) ? String(p.version) : 'v' + p.version);
   const date = p.date === false ? '' : pcsNow(p.at).slice(0, 10).replace(/-/g, '');
+  const time = p.date === false || p.time === false ? '' : pcsNow(p.at).slice(11, 16).replace(':', '');
   const code = p.code === '' || p.code === null ? '' : (p.code || 'PCS');
-  const parts = [code, kind, p.extra, ver, status, date].map(pcsSafeName).filter(Boolean);
+  const parts = [code, kind, p.extra, ver, status, date, time].map(pcsSafeName).filter(Boolean);
   const name = (p.ascii ? parts.map(pcsAsciiName).filter(Boolean) : parts).join('_') || 'export';
   return `${name}.${p.ext || 'html'}`;
 }
@@ -5443,9 +5458,29 @@ function render(){
 }
 
 
-var PCS_APP_VERSION = 'v166';
+var PCS_APP_VERSION = 'v168';
 
 const PCS_RELEASE_NOTES = [
+  { version: 'v168', date: '2026-12-26', title: "저장 전 비슷한 항목 경고, PFD 쪽 번호·파일 이름 시각, 템플릿 자리 설비 Tag",
+    items: [
+      "새 마스터 항목(자재·시험법·Parameter·Training)을 만들 때 이름이 기존 항목과 비슷하면 편집 창 위에 바로 알려 줍니다 — 같은 이름, 괄호 밖 이름이 같은 것, 괄호 안 약어가 같은 것(WFI ↔ Water for Injection (WFI)), 이름이 겹치는 것(Basal Medium ↔ Basal Medium Powder). 이름을 치는 동안 그 자리만 바뀌어 입력이 끊기지 않습니다. 저장할 때 한 번 더 묻고, 취소하면 만들지 않습니다. 설비는 실물마다 다른 항목이라 경고하지 않습니다.",
+      "내보내는 모든 파일 이름에 날짜와 시각(HHMM)이 들어갑니다(예: …_Draft_20261226_1718.pdf). 같은 날 다시 받으면 앞 파일을 덮어써 어느 판인지 모르던 것(2-F-08).",
+      "PFD 쪽 번호를 내보내는 순서(PDF·PPTX와 같은 순서, SAMPLING 장 포함)로 셉니다. 하위 단계에 만든 새 장이 형제 안 순번(7)으로 찍히던 것(2-F-07).",
+      "설비 라벨(용량·이름·Tag)이 도형 안 줄 수를 넘으면 이름을 줄여(…) Tag와 용량을 남깁니다. 템플릿 '조제 → 용기 직송'의 보관 용기 자리에 이름이 긴 설비를 붙이면 Tag가 도면과 PPTX에서 빠지던 것(2-F-04, 3차 시뮬레이션에서 재현).",
+    ],
+    try: ["Material Master → 신규 등록 → 이름에 WFI", "PFD 보드 → 내보내기 → PPTX/PDF 파일 이름과 쪽 번호", "PFD 보드 → 새 장 → 조제 → 용기 직송 → 보관 용기 자리에 설비"] },
+  { version: 'v167', date: '2026-12-26', title: "2차 BACKLOG 남은 줄 — DSP 버퍼 조제 UO, 조제 표준 단계, 라벨 검체량, 읽기만 하는 점검, Excel 도구",
+    items: [
+      "DSP PCS에 'Buffer Preparation' Unit Operation이 생겼습니다. 승인본 PCS에 새로 넣은 UO라 Draft(개정 중)이며, 승인되면 다음 MBR부터 작업자가 버퍼 조제를 기록합니다. ProA 평형 버퍼(Equilibration Buffer)와 새 용출 버퍼(Elution Buffer, 50 mM Citrate pH 3.5)를 만들고, 1st Chromatography가 이를 받아 씁니다.",
+      "Mass Balance가 없는 PCS도 조제 UO(이름에 Prep·Preparation·조제)의 리스트에 오른 사내 조제 용액을 조제 Step으로 봅니다. BOM이 원료(Tris·Citric acid·WFI)를 조제 UO에 셈하고, 쓰는 쪽의 버퍼는 사내 조제로 단가를 붙이지 않습니다. 조제 용기는 그 UO 장비 중 첫 Tank/Vessel입니다(500 L 탱크면 1,650 L를 4회로).",
+      "조제 UO의 Work Instruction이 비어 있으면 '조제 표준 단계 넣기' 상자가 나옵니다. 누르면 용액 조성과 조제 계획으로 칭량·용해·pH/전도도·제균여과·라벨/보관 5단계를 채웁니다. 칭량량·투입량·여과량 범위는 1회 양의 ±2%, pH는 조성의 목표값, 보관 온도는 보관조건에서 읽습니다. DSP 버퍼 조제 UO의 지시서도 같은 함수로 만들었습니다.",
+      "USP·DSP Process Map에서 조제 UO가 Flask Culture·1st Chromatography 뒤에 겹쳐 숨어 있던 것을 고치고, 조제 → 첫 공정 화살표를 넣었습니다.",
+      "용기가 여러 통인 샘플의 라벨은 통마다 나눈 양과 전체 양을 함께 적습니다(예: 15 mL (총 45 mL)). 통마다 전체 양이 찍혀 45 mL씩으로 읽히던 것.",
+      "승인 단추를 누를 때 도는 점검(막는 문제·검토 모델)이 Work Instruction·UO 리스트를 만들어 넣던 것을 읽기만 하도록 고쳤습니다.",
+      "Excel 도구(SheetJS)를 불러오지 못한 환경에서는 Excel 단추가 8초를 기다리지 않고 바로 알립니다. 불러오는 중이면 그렇다고 알려 줍니다.",
+      "마스터 표의 '검색 결과 없음' 칸이 오른쪽 고정 열처럼 붙던 것, 고정 열(Action)만 행 hover 색이 안 들던 것을 고쳤습니다.",
+    ],
+    try: ["Process Map → DSP PCS → Buffer Preparation → Work Instruction", "Process Map → Hyunseokimab USP+DSP PCS → Buffer Preparation → Work Instruction → 조제 표준 단계 넣기", "DSP PCS → BOM Report(작업본)"] },
   { version: 'v166', date: '2026-12-25', title: "마스터 — 같은 항목 합치기(기존 연결 이전), 용액 조성 편집기 위치",
     items: [
       "Material·시험법·Parameter·Training Master 위의 '이름이 같은 항목' 안내에 '합치기…' 단추가 생겼습니다. 창에서 남길 항목 하나를 고르면, 나머지를 쓰던 UO 리스트·PFD 연동·BOM 소요량·Mass Balance 추가 투입·B/U 대체·용액 성분이 남는 항목으로 옮겨지고 나머지는 지워집니다. 이름이 다른 항목도 '다른 항목 더하기'로 함께 합칠 수 있습니다.",
@@ -11519,8 +11554,8 @@ function rsModel(nodeId){
   const node = uoNode(nodeId);
   if(!node) return null;
   const pm = DATA.processMaps.find(m => m.id === node.pmId) || {};
-  const bucket = ensureNodeListBucket(nodeId);
-  const wi = ensureWorkInstruction(nodeId);
+  const bucket = nodeListRead(nodeId);
+  const wi = wiRead(nodeId);
   const item = (type, id) => getMasterItem(type, id) || null;
   return {
     node, pm,
@@ -12007,6 +12042,22 @@ function wrapLabel(text, maxChars, maxLines){
   while(lines.length > 1 && lines[lines.length-1] === '') lines.pop();
   return lines.slice(0, maxLines || 2);
 }
+function wrapLabelKeep(text, maxChars, maxLines){
+  const parts = String(text).split('\n').map(p => wrapLabel(p, maxChars, 99));
+  let over = parts.reduce((n, p) => n + p.length, 0) - maxLines;
+  if(over <= 0) return parts.flat();
+  const order = parts.map((p, i) => i).sort((a, b) => parts[b].length - parts[a].length);
+  for(const i of order){
+    if(over <= 0) break;
+    const p = parts[i], keep = Math.max(1, p.length - over);
+    if(keep >= p.length) continue;
+    over -= p.length - keep;
+    const cut = p.slice(0, keep), last = cut[keep - 1];
+    cut[keep - 1] = (last.length >= maxChars ? last.slice(0, Math.max(1, maxChars - 1)) : last) + '…';
+    parts[i] = cut;
+  }
+  return parts.flat().slice(0, maxLines);
+}
 
 function attachPmCanvasEvents(wrap, pmId){
   const svg = wrap.querySelector('#pmCanvas');
@@ -12460,6 +12511,8 @@ function setMasterEditorField(key, value){
 function setMasterEditorFieldLive(key, value){
   if(!STATE.masterEditor) return;
   STATE.masterEditor.draft[key] = value;
+  const ed = STATE.masterEditor, slot = typeof document !== 'undefined' && document.querySelector('[data-similar-slot]');
+  if(slot && !ed.itemId) slot.innerHTML = masterSimilarHintHtml(ed.listKey, ed.draft, null);
 }
 function toggleMasterEditorMulti(key, value, checked){
   if(!STATE.masterEditor) return;
@@ -12507,6 +12560,10 @@ async function saveMasterEditor(){
   if(missing.length){ uiAlert(`다음 항목은 필수입니다: ${missing.map(f=>f.label).join(', ')}`, { title:'입력 확인' }); return; }
   const bad = masterValidate(listKey, draft, getMasterArray(listKey), itemId);
   if(bad.length){ uiAlert(masterValidateText(bad), { title:'값을 확인하세요' }); return; }
+  if(!itemId){
+    const sim = masterSimilarItems(listKey, draft, null);
+    if(sim.length && !(await uiConfirm(`비슷한 항목이 이미 있습니다:\n\n${masterSimilarText(listKey, sim)}\n\n같은 것이면 취소하고 그 항목을 쓰세요. 그래도 새로 등록할까요?`, { title:'비슷한 항목', okLabel:'그래도 새로 등록' }))) return;
+  }
   fields.forEach(f=>{ if(f.type==='number' && draft[f.key]!==undefined && draft[f.key]!==''){ draft[f.key] = +draft[f.key]; } });
   let specClear = [];
   if(listKey==='equipment'){
@@ -12709,7 +12766,7 @@ function renderMasterEditorPanel(){
       <div class="modal-header">${isNew?'신규 항목 등록':'항목 수정'}</div>
       <div class="modal-body">
         ${!isNew ? `<div class="pm-meta-grid" style="margin-bottom:14px;"><div class="pm-meta-cell"><div class="pm-meta-label">ID</div><div class="pm-meta-val mono">${ed.itemId}</div></div></div>` : ''}
-        ${fieldsHtml}
+        <div data-similar-slot>${masterSimilarHintHtml(ed.listKey, ed.draft, ed.itemId)}</div>${fieldsHtml}
         ${!isNew ? `<div style="margin-top:16px; border-top:1px solid var(--line); padding-top:14px;"><div class="pm-note-label" style="font-weight:600; margin-bottom:8px;">연관 항목 (Knowledge Graph)</div>${renderRelatedItems(ed.itemId)}</div>` : ''}
       </div>
       <div class="modal-footer">
@@ -12810,7 +12867,7 @@ function renderMasterListFull(){
     <div class="search-bar" style="max-width:360px; margin-bottom:14px;">${icon('search')}<input id="masterSearchInput" placeholder="검색…" value="${query?escapeXmlAttr(STATE.masterSearch[listKey]):''}" data-on-input="setMasterSearchQuery_92b06e" data-a-input="${pcsArgs([String(listKey)])}"></div>
     ${masterDupBannerHtml(listKey)}
     <div class="pm-container">
-      <div class="data-table-wrap" style="flex:1; min-width:0;"><table class="data-table master-table"><thead><tr>${cols.map(c=>masterSortTh(listKey, c)).join('')}${trackUsage?'<th>사용 현황</th>':''}<th>Action</th></tr></thead><tbody>${rows || `<tr><td colspan="${cols.length+(trackUsage?2:1)}" style="text-align:center; color:var(--ink-400); padding:24px;">검색 결과가 없습니다.</td></tr>`}</tbody></table></div>
+      <div class="data-table-wrap" style="flex:1; min-width:0;"><table class="data-table master-table"><thead><tr>${cols.map(c=>masterSortTh(listKey, c)).join('')}${trackUsage?'<th>사용 현황</th>':''}<th>Action</th></tr></thead><tbody>${rows || `<tr><td class="tbl-empty" colspan="${cols.length+(trackUsage?2:1)}" style="text-align:center; color:var(--ink-400); padding:24px;">검색 결과가 없습니다.</td></tr>`}</tbody></table></div>
     </div>
     ${editorPanel}`;
 }
@@ -13532,14 +13589,32 @@ function solPlan(pmId, materialId, site, batches, vesselId, overageOverride, row
     makeQty, perBatch, times, capacity: cap == null ? null : solRound(cap), holdH: recipe ? recipe.holdH : null,
     comps: recipe && !(item && item.unit && recipe.basisUnit && item.unit !== recipe.basisUnit) ? solScaleComps(recipe, perBatch) : (recipe ? solScaleComps(recipe, null) : []), warn };
 }
+function solPrepStreamsOf(pmId){
+  const mb = mbOrderedStreams(pmId).filter(s => mbStepKind(s) === 'prep' && s.solutionId);
+  if(mb.length) return mb;
+  const have = new Set();
+  const out = mb.slice();
+  getProcessNodes(pmId).forEach(n => {
+    if(!/\bprep|preparation|조제/i.test(n.name || '')) return;
+    const list = nodeListRead(n.id);
+    const vessel = list.equipment.find(id => /tank|vessel|탱크/i.test((getMasterItem('equipment', id) || {}).name || ''));
+    list.material.forEach(id => {
+      const m = getMasterItem('material', id);
+      if(!m || !solIsSolution(m) || !solHasRecipe(m) || have.has(`${n.id}|${id}`)) return;
+      have.add(`${n.id}|${id}`);
+      out.push({ id: `lp_${n.id}_${id}`, nodeId: n.id, solutionId: id, kind: 'prep', stepName: `${m.name} 조제`, s_vessel: vessel || '', r_vessel: vessel || '', fromList: true });
+    });
+  });
+  return out;
+}
 function solPrepSteps(pmId, site, batches){
   const rows = bomRequirementRowsForPm(pmId, site, batches);
-  return mbOrderedStreams(pmId).filter(s => mbStepKind(s) === 'prep' && s.solutionId)
+  return solPrepStreamsOf(pmId)
     .map(s => ({ stream: s, node: s.nodeId ? uoNode(s.nodeId) : null,
       plan: solPlan(pmId, s.solutionId, site, batches, s[(site === 'receiving' ? 'r_' : 's_') + 'vessel'], s.overage, rows) }));
 }
 function solMissingPreps(pmId, site, batches){
-  const made = new Set(mbOrderedStreams(pmId).filter(s => mbStepKind(s) === 'prep' && s.solutionId).map(s => s.solutionId));
+  const made = new Set(solPrepStreamsOf(pmId).map(s => s.solutionId));
   const used = new Map();
   bomRequirementRowsForPm(pmId, site, batches).forEach(r => {
     if(!solIsSolution(r.material) || made.has(r.material.id) || solIsBought(r.material)) return;
@@ -13716,6 +13791,8 @@ function seedSolutionPreps(){
     comps: [comp('mat_nacl_p', 8, 'kg', 'NaCl 8 g/L'), comp('mat_wfi', 995, 'L', 'q.s. to 1,000 L')] });
   put('mat_equil_buffer', { basisQty: 1000, basisUnit: 'L', overage: 10, holdH: 720, ph: '7.4 ± 0.1', storage: 'RT',
     comps: [comp('mat_tris_p', 2.4, 'kg', 'Tris 20 mM'), comp('mat_wfi', 998, 'L', 'q.s. to 1,000 L')] });
+  put('mat_elution_buffer', { basisQty: 1000, basisUnit: 'L', overage: 10, holdH: 168, ph: '3.5 ± 0.1', storage: 'RT',
+    comps: [comp('mat_citric_p', 10.5, 'kg', 'Citric acid 50 mM'), comp('mat_wfi', 995, 'L', 'q.s. to 1,000 L')] });
   put('mat_prod_medium', { basisQty: 1000, basisUnit: 'L', overage: 5, holdH: 72, ph: '7.0 ± 0.2', storage: '2–8°C',
     comps: [comp('mat_basal_media', 18, 'kg', 'Basal 분말 18 g/L'), comp('mat_glucose_p', 5, 'kg', 'Glucose 5 g/L'), comp('mat_wfi', 990, 'L', 'q.s. to 1,000 L')] });
   const prep = (nodeId, stepName, solutionId, vessel, overage) => {
@@ -13849,10 +13926,15 @@ function smpOpenItems(batch){
     pending: rows.filter(r => r.judge === 'pending').length };
 }
 
+function smpLabelQty(row, of){
+  if(!(of > 1) || row.qtyNum == null) return row.qtyText || '';
+  const per = Math.round(row.qtyNum / of * 1000) / 1000, u = row.qtyUnit || 'mL';
+  return `${per} ${u} (총 ${row.qtyNum} ${u})`;
+}
 function smpLabelLines(row, batch, k, of){
   const c = smpContainerOf(row.container);
   return [`${batch.code || ''}`, `${row.no}${of > 1 ? ` (${k}/${of})` : ''}`, [row.nodeName, row.point].filter(Boolean).join(' · '),
-    row.sampleType, [row.qtyText, c.name].filter(Boolean).join(' / '),
+    row.sampleType, [smpLabelQty(row, of), c.name].filter(Boolean).join(' / '),
     row.storage ? `보관 ${row.storage}` : '', (row.tests || []).join(', '),
     row.limsNo ? `LIMS ${row.limsNo}` : ''].filter(Boolean);
 }
@@ -14347,6 +14429,42 @@ function solOpenRecipe(materialId){
   const go = () => { const el = document.querySelector(`[data-sol-editor="${materialId}"]`); if(el){ (el.previousElementSibling || el).scrollIntoView({ block:'start' }); el.classList.add('sol-flash'); } };
   if(typeof requestAnimationFrame === 'function') requestAnimationFrame(go); else go();
 }
+
+function masterNorm(s){ return String(s == null ? '' : s).toLowerCase().replace(/[\s\-_.,·:;'"()[\]{}\/\\]+/g, ''); }
+function masterNameKeys(listKey, it){
+  const name = String(masterItemName(listKey, it) || '');
+  const keys = { full: masterNorm(name), base: masterNorm(name.replace(/\([^)]*\)/g, '')), alias: [] };
+  (name.match(/\(([^)]*)\)/g) || []).forEach(p => { const k = masterNorm(p); if(k.length >= 2) keys.alias.push(k); });
+  if(it && it.abbr && masterNorm(it.abbr).length >= 2) keys.alias.push(masterNorm(it.abbr));
+  return keys;
+}
+function masterSimilarItems(listKey, draft, selfId){
+  if(!MERGE_LISTS.includes(listKey)) return [];
+  const a = masterNameKeys(listKey, draft);
+  if(!a.full) return [];
+  const out = [];
+  (getMasterArray(listKey) || []).forEach(it => {
+    if(!it || it.id === selfId) return;
+    const b = masterNameKeys(listKey, it);
+    if(!b.full) return;
+    let why = '';
+    if(a.full === b.full) why = '이름이 같음';
+    else if(a.base && a.base === b.base) why = '괄호 밖 이름이 같음';
+    else if(a.alias.some(k => k === b.full || k === b.base || b.alias.includes(k)) || b.alias.some(k => k === a.full || k === a.base)) why = '약어·괄호 안 이름이 같음';
+    else if(Math.min(a.base.length, b.base.length) >= 4 && (a.base.includes(b.base) || b.base.includes(a.base))) why = '이름이 겹침';
+    if(why) out.push({ item: it, why });
+  });
+  return out;
+}
+function masterSimilarText(listKey, sim){
+  return sim.slice(0, 6).map(s => `· ${masterItemName(listKey, s.item)}${s.item.cat ? ` (Cat ${s.item.cat})` : ''}${s.item.code ? ` · ${s.item.code}` : ''}${s.item.unitCost != null && s.item.unitCost !== '' ? ` · 단가 ${s.item.unitCost}` : ''} — ${s.why}`).join('\n') + (sim.length > 6 ? `\n…외 ${sim.length - 6}건` : '');
+}
+function masterSimilarHintHtml(listKey, draft, itemId){
+  if(itemId) return '';
+  const sim = masterSimilarItems(listKey, draft, null);
+  if(!sim.length) return '';
+  return `<div class="mb-warn-box" data-similar-hint style="margin-bottom:10px;">${icon('alert')}<div><b>비슷한 항목이 이미 있습니다</b> — 같은 것이면 새로 만들지 말고 그 항목을 쓰세요.<div class="mb-uo-sub" style="white-space:pre-line;">${escapeXml(masterSimilarText(listKey, sim))}</div></div></div>`;
+}
 function closeSSRModal(){ STATE._ssrModal = null; renderSSRModal(); }
 function toggleSSRTest(title, checked){
   if(!STATE._ssrModal?.draft) return;
@@ -14635,6 +14753,7 @@ function renderWorkInstructionStudioBody(node, panel){
         <div></div>
         <button class="btn btn-primary btn-sm" data-on-click="addWiStep" data-a-click="${pcsArgs([String(node.id)])}">${icon('plus')}<span style="margin-left:4px;">첫 단계 추가</span></button>
       </div>
+      ${wiPrepTemplateBoxHtml(node)}
       <div class="wi-empty-state">
         ${icon('fileText')}<div style="margin-top:8px;">아직 작성된 단계(Step)가 없습니다.<br>첫 단계를 추가해 Instruction, Sampling Point, Training, E-Signature를 구성하세요.</div>
       </div>`;
@@ -16175,6 +16294,114 @@ function wiCheckHtml(nodeId){
       <b>지시서 점검 — ${err ? `막는 문제 ${err}건` : ''}${err && list.length - err ? ' · ' : ''}${list.length - err ? `확인 ${list.length - err}건` : ''}</b>
       ${list.map(i => `<div class="wi-check-line ${i.level}" data-check="${escapeXmlAttr(i.code)}">${i.level === 'error' ? '⛔' : '⚠'} ${escapeXml(i.msg)}</div>`).join('')}
     </div>`;
+}
+
+var WI_PREP_TOL = 0.02;
+function wiPrepSolutionsOf(nodeId){
+  const node = uoNode(nodeId);
+  if(!node) return [];
+  return solPrepStreamsOf(node.pmId).filter(s => s.nodeId === nodeId).map(s => s.solutionId).filter((v, i, a) => a.indexOf(v) === i);
+}
+function wiPrepRange(v){ return v == null || !(v > 0) ? {} : { low: solRound(v * (1 - WI_PREP_TOL)), high: solRound(v * (1 + WI_PREP_TOL)) }; }
+function wiPrepPh(text){
+  const t = String(text || '').replace(/,/g, '.');
+  let m = /(\d+(?:\.\d+)?)\s*(?:±|\+\/-)\s*(\d+(?:\.\d+)?)/.exec(t);
+  if(m) return { low: solRound(+m[1] - +m[2]), high: solRound(+m[1] + +m[2]) };
+  m = /(\d+(?:\.\d+)?)\s*[-–~]\s*(\d+(?:\.\d+)?)/.exec(t);
+  if(m) return { low: +m[1], high: +m[2] };
+  m = /(\d+(?:\.\d+)?)/.exec(t);
+  return m ? { low: solRound(+m[1] - 0.2), high: solRound(+m[1] + 0.2) } : {};
+}
+function wiPrepStorage(text){ const m = /(-?\d+)\s*[-–~]\s*(-?\d+)\s*°?C/.exec(String(text || '')); return m ? { low: +m[1], high: +m[2] } : /RT|실온/i.test(String(text || '')) ? { low: 15, high: 25 } : {}; }
+function wiPrepTemplate(nodeId, ids){
+  const node = uoNode(nodeId);
+  const streams = node ? solPrepStreamsOf(node.pmId).filter(x => x.nodeId === nodeId) : [];
+  const sols = wiPrepSolutionsOf(nodeId).map(id => {
+    const item = getMasterItem('material', id), st = streams.find(x => x.solutionId === id) || {};
+    const plan = item ? solPlan(node.pmId, id, 'sending', 1, st.s_vessel || null, st.overage) : null;
+    return item ? { item, plan, recipe: solRecipeOf(item) } : null;
+  }).filter(Boolean);
+  if(!node || !sols.length) return { solutions: [], steps: [], flow: [] };
+  const id = ids || (p => genId(p));
+  const P = (label, actualType, extra) => Object.assign({ id: id('wp'), label, actualType }, extra || {});
+  const runOf = s => s.plan && s.plan.perBatch > 0 ? s.plan.perBatch : s.recipe.basisQty;
+  const timesOf = s => s.plan && s.plan.times > 1 ? s.plan.times : 1;
+  const compsOf = s => solScaleComps(s.recipe, runOf(s)).filter(c => c.material);
+  const isLiquid = c => /^(L|mL)$/i.test(c.unit) ;
+  const weigh = [], liquid = [];
+  sols.forEach(s => compsOf(s).forEach(c => (isLiquid(c) ? liquid : weigh).push({ s, c })));
+  const name = s => s.item.name, runTxt = s => `${solRound(runOf(s))} ${s.recipe.basisUnit}${timesOf(s) > 1 ? ` × ${timesOf(s)}회` : ''}`;
+  const head = sols.map(s => `${name(s)} 1회 ${runTxt(s)}`).join(' · ');
+  const tr = (getMasterArray('training') || []).find(t => /조제|prep/i.test(`${t.name || ''} ${t.sopName || ''} ${t.title || ''}`));
+  const steps = [
+    { title: '자재 확인 및 칭량',
+      instruction: `조제할 용액: ${head}. 원료의 Lot·유효기한을 확인하고 조성표의 1회 양대로 칭량합니다. 칭량 저울은 당일 점검 기록이 있어야 합니다.`,
+      parameters: [P('자재 Lot·유효기한 확인 (유효기한 내)', 'CHECKBOX'), P('저울 당일 점검 확인', 'CHECKBOX'),
+        ...weigh.map(({ s, c }) => P(`${c.name} 칭량량 (${name(s)})`, 'NUMBER', Object.assign({ unit: c.unit }, wiPrepRange(c.need))))],
+      sampling: [], training: tr ? [{ id: id('wt'), sopCode: tr.sopCode || tr.code || '', sopName: tr.sopName || tr.name || '', role: tr.role || 'Technical Operator' }] : [], esign: [] },
+    { title: '용해 및 혼합',
+      instruction: '조제 탱크에 용매(WFI 등)를 채우고 칭량한 원료를 넣어 완전히 녹을 때까지 교반합니다.',
+      parameters: [...liquid.map(({ s, c }) => P(`${c.name} 투입량 (${name(s)})`, 'NUMBER', Object.assign({ unit: c.unit }, wiPrepRange(c.need)))),
+        P('조제 온도', 'NUMBER', { unit: '°C', low: 18, high: 25 }), P('교반 시간', 'TIME'), P('육안 확인 — 미용해 입자 없음', 'CHECKBOX')],
+      sampling: [], training: [], esign: [] },
+    { title: 'pH·전도도 확인',
+      instruction: 'pH와 전도도를 측정하고 기준 밖이면 조정 후 다시 측정합니다. 조정에 쓴 용액의 Lot도 적습니다.',
+      parameters: [...sols.map(s => P(`Final pH (${name(s)})`, 'NUMBER', Object.assign({ unit: '' }, wiPrepPh(s.recipe.ph)))),
+        ...sols.map(s => P(`전도도 (${name(s)})`, 'NUMBER', { unit: 'mS/cm' })), P('pH 조정 여부', 'CHECKBOX')],
+      sampling: [{ id: id('ws'), sampleType: 'QC Bioburden (조제액)', qty: '45 mL', desc: '제균여과 전 Bioburden' }], training: [], esign: [] },
+    { title: '0.2 µm 제균여과',
+      instruction: '제균 필터로 여과해 보관 용기에 채웁니다. 여과 전후 필터 무결성 시험을 하고 결과를 적습니다.',
+      parameters: [P('필터 Lot', 'TEXT'), P('여과 전 무결성 시험 적합', 'CHECKBOX'), P('여과 후 무결성 시험 적합', 'CHECKBOX'),
+        ...sols.map(s => P(`여과량 (${name(s)})`, 'NUMBER', Object.assign({ unit: s.recipe.basisUnit }, wiPrepRange(runOf(s)))))],
+      sampling: [], training: [], esign: [] },
+    { title: '라벨 부착 및 보관',
+      instruction: `조제 용기에 품명·Lot·조제일시·사용기한을 적은 라벨을 붙이고 정해진 조건에서 보관합니다. ${sols.map(s => `${name(s)}: ${s.recipe.storage || '보관조건 미정'}${s.recipe.holdH != null ? `, 유효 ${s.recipe.holdH} h` : ''}`).join(' · ')}`,
+      parameters: [P('라벨 부착 확인 (품명·Lot·조제일시·사용기한)', 'CHECKBOX'),
+        ...sols.map(s => P(`보관 온도 (${name(s)})`, 'NUMBER', Object.assign({ unit: '°C' }, wiPrepStorage(s.recipe.storage)))),
+        P('사용기한 (조제 일시 + 유효시간)', 'TEXT')],
+      sampling: [{ id: id('ws'), sampleType: 'QC Retain (조제액)', qty: '45 mL', desc: '조제 배치 보관용' }], training: [],
+      esign: [{ id: id('wg'), signRole: 'qa_approved', permLevel: 'QA' }] },
+  ].map(s => Object.assign({ id: id('st') }, s));
+  const flow = [{ id: id('df'), signRole: 'performed_by', permLevel: 'Operator' }, { id: id('df'), signRole: 'reviewed_by', permLevel: 'Supervisor' }, { id: id('df'), signRole: 'approved_by', permLevel: 'Manager' }];
+  return { solutions: sols, steps, flow };
+}
+function wiApplyPrepTemplate(nodeId, opts){
+  const o = opts || {};
+  const node = uoNode(nodeId);
+  if(!node) return { ok: false, reason: 'Unit Operation이 없습니다' };
+  const cur = wiRead(nodeId);
+  if((cur.steps || []).length && !o.replace) return { ok: false, reason: '이미 단계가 있습니다' };
+  const tpl = wiPrepTemplate(nodeId, o.ids);
+  if(!tpl.steps.length) return { ok: false, reason: '이 UO에서 만드는 용액(조성이 있는 사내 조제 용액)이 없습니다 — UO 리스트에 용액을 올리거나 Mass Balance에 조제 Step을 만드세요' };
+  const wi = ensureWorkInstruction(nodeId);
+  const before = (wi.steps || []).length;
+  wi.steps = tpl.steps;
+  if(!(wi.defaultSignatureFlow || []).length) wi.defaultSignatureFlow = tpl.flow;
+  logAudit('Work Instruction', '조제 표준 단계 넣기', `${node.name}: ${tpl.solutions.map(s => s.item.name).join(', ')} — ${tpl.steps.length}단계, Parameter ${tpl.steps.reduce((n, s) => n + s.parameters.length, 0)}개${before ? ` (기존 ${before}단계 교체)` : ''}`, before ? `${before}단계` : null, `${tpl.steps.length}단계`, { nodeId });
+  validateData(DATA);
+  return { ok: true, steps: tpl.steps.length, solutions: tpl.solutions.map(s => s.item.id) };
+}
+function wiPrepTemplateBoxHtml(node){
+  const sols = wiPrepSolutionsOf(node.id);
+  if(!sols.length) return '';
+  const names = sols.map(id => (getMasterItem('material', id) || {}).name || id);
+  return `<div class="wi-prep-box" data-wi-prep="${escapeXmlAttr(node.id)}">${icon('flask')}<div><b>조제 표준 단계로 시작</b><div class="mb-uo-sub">이 UO에서 만드는 ${escapeXml(names.join(' · '))}의 조성·조제 계획으로 칭량·용해·pH·제균여과·라벨/보관 5단계를 채웁니다(범위는 1회 양의 ±2%). 넣은 뒤 고칠 수 있습니다.</div></div>
+    <button class="btn btn-primary btn-sm" data-wi-prep-go data-on-click="wiUiApplyPrepTemplate" data-a-click="${pcsArgs([node.id])}">조제 표준 단계 넣기</button></div>`;
+}
+function wiUiApplyPrepTemplate(nodeId){
+  const r = wiApplyPrepTemplate(nodeId);
+  if(r && r.ok === false){ uiAlert(r.reason, { title: '조제 표준 단계' }); return; }
+  if(r && r.ok) uiToast(`조제 표준 단계 ${r.steps}개를 넣었습니다`);
+  render();
+}
+function seedPrepWi(nodeIds){
+  const auditLen = DATA.auditTrail.length;
+  nodeIds.forEach(nid => {
+    if(!uoNode(nid) || (wiRead(nid).steps || []).length) return;
+    let k = 0;
+    wiApplyPrepTemplate(nid, { ids: p => `${nid}_${p}${++k}` });
+  });
+  DATA.auditTrail.length = auditLen;
 }
 
 function brJudge(p, raw){
@@ -22000,7 +22227,7 @@ function renderPfdShapeSvg(nodeId, s, isSelected){
   const maxCharsPerLine = Math.max(5, Math.floor(usablePx / (fontSize*0.55)));
   const lineH = fontSize * 1.12;
   const maxLines = labelArea.outer ? 6 : Math.max(2, Math.min(s.eqLabel ? 6 : 4, Math.floor((labelArea.h + 2) / lineH)));
-  const titleLines = wrapLabel(pfdShapeDisplayLabel(nodeId, s), maxCharsPerLine, maxLines);
+  const titleLines = (s.eqLabel ? wrapLabelKeep : wrapLabel)(pfdShapeDisplayLabel(nodeId, s), maxCharsPerLine, maxLines);
 
   const valueLineH = 13.5;
   const shownValueCount = s.hideLinkValues ? 0 : valueLines.length;
@@ -24570,7 +24797,9 @@ function openMassBalanceFromPfd(pmId){ openMassBalance(pmId); }
   if(window.XLSX)return;
   const sc=document.createElement('script');
   sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
-  sc.onerror=()=>console.warn('SheetJS CDN load failed');
+  window.__xlsxState='loading';
+  sc.onload=()=>{ window.__xlsxState='ok'; };
+  sc.onerror=()=>{ window.__xlsxState='fail'; console.warn('SheetJS CDN load failed'); };
   document.head.appendChild(sc);
 })();
 
@@ -24907,7 +25136,7 @@ function bomLotFactors(uoIds, streamsOf){
 }
 function bomLotCount(batches, k){ return k > 1 ? Math.max(1, Math.ceil(batches / k - 0.1 - 1e-9)) : batches; }
 function bomApplyPrep(pmId, site, nb, rows){
-  const preps = mbOrderedStreams(pmId).filter(s => mbStepKind(s) === 'prep' && s.solutionId && s.nodeId);
+  const preps = solPrepStreamsOf(pmId).filter(s => s.nodeId);
   const made = new Set(preps.map(s => s.solutionId));
   const price = r => { r.cost = !r.inhouse && !r.received && !r.made && typeof r.material.unitCost === 'number' && r.total != null ? Math.round(r.total * r.material.unitCost) : null; };
   rows.forEach(r => {
@@ -26315,6 +26544,8 @@ function mbApplyTemplate(pmId, plan, fileName){
 let _mbTpl = null;
 function mbEnsureXlsx(){
   if(window.XLSX) return Promise.resolve(window.XLSX);
+  if(window.__xlsxState === 'fail') return Promise.resolve(null);
+  if(typeof uiToast === 'function') uiToast('Excel 도구를 불러오는 중입니다…');
   return new Promise(res => { let t = 0; const iv = setInterval(() => { if(window.XLSX || (t += 200) > 8000){ clearInterval(iv); res(window.XLSX || null); } }, 200); });
 }
 function mbTplFileName(pm){ return pcsExportName('MassBalance', { code: pm.code || pm.id, extra: 'template', date: false, ext: 'xlsx', ascii: true }); }
@@ -28094,7 +28325,7 @@ const UO_CONTENT_MUTATORS = {
   openMasterImportModal:uoArg(0), confirmMasterImport:()=>STATE.importModal && STATE.importModal.nodeId, removeItemFromNodeList:uoPanelNode,
   updateProcessNode:uoArg(0),
   pmSetNodeDescription:uoArg(0), pmAddNodeLink:uoArg(0), pmRemoveNodeLink:uoArg(0),
-  addWiStep:uoArg(0), renameWiStep:uoPanelNode, removeWiStep:uoPanelNode, setWiInstructionText:uoArg(0),
+  addWiStep:uoArg(0), wiApplyPrepTemplate:uoArg(0), renameWiStep:uoPanelNode, removeWiStep:uoPanelNode, setWiInstructionText:uoArg(0),
   addWiParameter:uoArg(0), removeWiParameter:uoArg(0), addWiSampling:uoArg(0), removeWiSampling:uoArg(0), addWiTraining:uoArg(0), removeWiTraining:uoArg(0),
   addWiDefaultFlow:uoArg(0), removeWiDefaultFlow:uoArg(0), setWiDefaultFlowRole:uoArg(0), setWiDefaultFlowPerm:uoArg(0),
   addWiStepEsign:uoArg(0), setWiStepEsignRole:uoArg(0), setWiStepEsignPerm:uoArg(0), removeWiStepEsign:uoArg(0),
@@ -28862,7 +29093,7 @@ function seedReviewComments(){
   if((DATA.reviewComments || []).length) return;
   const auditLen = DATA.auditTrail.length, authWas = STATE.auth;
   const cands = (DATA.nodes || []).filter(n => pmNodeKind(n) === 'uo' && uoStatusOf(n.id) !== 'Approved');
-  const node = cands.find(n => uoStatusOf(n.id) === 'In Review') || cands[cands.length - 1];
+  const node = cands.find(n => n.id === 'nt_bulk_fill') || cands.find(n => uoStatusOf(n.id) === 'In Review') || cands[cands.length - 1];
   if(!node){ return; }
   STATE.auth = { loggedIn: true, id: 'qa_seed', name: '김검토', role: 'QA' };
   const a = addReviewComment(node.id, { kind: 'param', id: '', label: 'Temperature Set Point' }, '설정값이 PFD와 Mass Balance에서 다릅니다. 어느 쪽이 맞는지 확인해 주세요.');
@@ -33456,7 +33687,7 @@ function pfdSamplingPages(nodeId){
 function pfdDeckPages(pmId){
   const out = [];
   getProcessNodes(pmId).forEach(n=>{
-    if(ensurePfdShapes(n.id).length || ensurePfdTexts(n.id).length){ const r = pfdBuildExportSvg(n.id, null); out.push(Object.assign(pfdFrameWide(n.id) ? r : pfdWrapPageTitle(r.svg, n, r.w, r.h), { nodeId:n.id, title:n.slideTitle || n.name })); }
+    if(ensurePfdShapes(n.id).length || ensurePfdTexts(n.id).length || ensurePfdImages(n.id).length){ pfdExportPageNo = out.length + 1; let r; try { r = pfdBuildExportSvg(n.id, null); } finally { pfdExportPageNo = null; } out.push(Object.assign(pfdFrameWide(n.id) ? r : pfdWrapPageTitle(r.svg, n, r.w, r.h), { nodeId:n.id, title:n.slideTitle || n.name })); }
     pfdSamplingPages(n.id).forEach(p=>out.push(Object.assign({ nodeId:n.id, sampling:true }, p)));
   });
   return out;
@@ -33907,11 +34138,18 @@ function pfdSetBoardLogo(pmId, o){
   if(o && 'image' in o){ const im = /^data:image\/(png|jpeg|svg\+xml|gif|webp);/.test(o.image || '') ? o.image : ''; if((b.logoImage || '') !== im){ if(im) b.logoImage = im; else delete b.logoImage; changed = true; } }
   return changed;
 }
+var pfdExportPageNo = null;
+function pfdHasPage(id){ return ((DATA.pfdShapes[id] || DATA_PFD_SHAPES_SEED[id] || []).length + (DATA.pfdTexts[id] || []).length + (DATA.pfdImages[id] || []).length) > 0; }
 function pfdSlidePageNo(nodeId){
+  if(pfdExportPageNo != null) return String(pfdExportPageNo);
   const n = DATA.nodes.find(x=>x.id===nodeId);
   if(!n) return '';
-  const list = getProcessNodes(n.pmId).slice().sort((a,b)=>(a.order||0) - (b.order||0));
-  return String(list.findIndex(x=>x.id===nodeId) + 1);
+  let k = 0;
+  for(const x of getProcessNodes(n.pmId)){
+    if(x.id === nodeId) return String(k + 1);
+    k += (pfdHasPage(x.id) ? 1 : 0) + pfdSamplingPages(x.id).length;
+  }
+  return String(k + 1);
 }
 function renderPfdSlideFrame(nodeId){
   const b = pfdContentBounds(nodeId);
@@ -36277,7 +36515,7 @@ function poSamplingSlide(nodeId, p){
 }
 async function pfdPptxBuild(pmId, onStep){
   const ctx = { pics:new Map(), files:{} }, slides = [], nodes = getProcessNodes(pmId).filter(n=>{ pfdMaterializeNode(n.id); return ensurePfdShapes(n.id).length || ensurePfdTexts(n.id).length || ensurePfdImages(n.id).length || pfdSamplingTable(n.id); });
-  for(let i = 0; i < nodes.length; i++){ const n = nodes[i]; if(onStep) onStep(i + 1, nodes.length); if(ensurePfdShapes(n.id).length || ensurePfdTexts(n.id).length || ensurePfdImages(n.id).length) slides.push(await poDrawSlide(ctx, n.id)); pfdSamplingPages(n.id).forEach(p=>slides.push(poSamplingSlide(n.id, p))); }
+  for(let i = 0; i < nodes.length; i++){ const n = nodes[i]; if(onStep) onStep(i + 1, nodes.length); if(ensurePfdShapes(n.id).length || ensurePfdTexts(n.id).length || ensurePfdImages(n.id).length){ pfdExportPageNo = slides.length + 1; try { slides.push(await poDrawSlide(ctx, n.id)); } finally { pfdExportPageNo = null; } } pfdSamplingPages(n.id).forEach(p=>slides.push(poSamplingSlide(n.id, p))); }
   if(!slides.length) return null;
   return { bytes: poPackage(slides, ctx.files), slides: slides.length };
 }
@@ -37205,6 +37443,7 @@ seedTestMethods();
 seedSamplingPlanFields();
 seedBatchSamples();
 seedSolutionPreps();
+seedPrepWi(['n_dsp_buf']);
 seedMbPool();
 seedMbBomLink();
 seedTiterScenario();
@@ -38377,6 +38616,7 @@ const PCS_CALLABLE = new Set([
   'masterSortBy',
   'openBatchSamples', 'smpUiSetSample', 'smpGenerateUi', 'smpExportSamples', 'smpPrintLabels', 'smpDuplicateUi', 'smpDeprecateUi',
   'dashboardOpenItem',
+  'wiUiApplyPrepTemplate',
   'mstMergeOpenGroup', 'mstMergeOpen', 'mstMergeSetKeep', 'mstMergeAdd', 'mstMergeRemove', 'mstMergeSubmit', 'solOpenRecipe',
   'pfdUseEquipLabelUi', 'pfdSlotFillAllUi', 'mbExportScenarioPptx',
   'brUiFillLots', 'brGoField',
