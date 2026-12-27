@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="pcs-api-base" content="">
 <meta name="pcs-firebase" content="{&quot;apiKey&quot;:&quot;AIzaSyASB4CKv15IwJUp8pIVKXFtOYwKlY7y1es&quot;,&quot;databaseURL&quot;:&quot;https://pcs-demo-18101-default-rtdb.asia-southeast1.firebasedatabase.app&quot;}">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-3JPCf3OYmmJc2TXZQYMA9jV2zph0tWHOWk77LoG0+Rw=' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-8L42RmqFYgi0n/O2pLNTaXXMuI26DKj91qmPNmJgezo=' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>PCS Platform · Process Control System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -5616,9 +5616,15 @@ if(typeof pcsPresenceAfterRender === 'function') pcsPresenceAfterRender();
 }
 
 
-var PCS_APP_VERSION = 'v178';
+var PCS_APP_VERSION = 'v179';
 
 const PCS_RELEASE_NOTES = [
+{ version: 'v179', date: '2026-12-28', title: "대조표 남은 것 (조제량 표 ← 조성·조제 계획, Main·B/U 표 제목 줄)",
+items: [
+"PFD 조제량 표의 속성 창에 '○○ 채우기' 단추가 생겼습니다. 이 장(UO)에서 만드는 용액의 조제 계획(조성 × 쓰는 곳 소요량)으로 사용처별 Required와 단위를 채웁니다. 이미 적은 Filled·개수와 Hold up·Flush 줄은 그대로 둡니다. 만드는 용액이 없는 장에는 그 이유를 보입니다(2-F-11).",
+"Main·B/U 표 맨 위에 '○○ — Main · B/U' 줄이 붙어 어느 자재의 Vendor 표인지 보입니다(2-F-12). 좁은 Remark 열 제목에 넣던 방식은 글자가 토막 나서 쓰지 않았습니다.",
+],
+try: ["DSP PCS → Buffer Preparation PFD → 자재 → 자동 표 → 조제량 표 → 속성 창 '○○ 채우기'", "같은 장 → Main · B/U 표"] },
 { version: 'v178', date: '2026-12-27', title: "QA 바로잡기 (서명 요구 역할·역할 상이, 꺼진 단추, QA 샘플 입력, 채취 시각 점검, 감사추적 칩·역할·사유, 실사 패키지 확인)",
 items: [
 "서명 칸 제목이 '요구: Supervisor 이상'처럼 바뀌고, 칸에 마우스를 올리면 서명할 수 있는 역할(예: Supervisor · Manager · Admin)이 나옵니다. 서명 검사와 같은 표를 봅니다(7-F-04).",
@@ -34782,7 +34788,27 @@ else if(op.col != null && p.cols[op.col]) p.cols[op.col][op.key] = op.key === 'n
 else if(op.row != null && p.rows[op.row]) p.rows[op.row][op.key === 'label' ? 'label' : 'v'] = op.key === 'label' ? String(op.value || '').trim() : num(op.value);
 else if(op.key === 'batches') p.batches = Math.max(1, Math.round(num(op.value) || 1));
 else if(op.key === 'unit' || op.key === 'per') p[op.key] = String(op.value || '').trim() || (op.key === 'unit' ? 'kg' : 'Bag');
+else if(op.fromPlan) return pfdPrepFromPlan(p, op.fromPlan);
 return p;
+}
+function pfdPrepFromPlan(prep, plan){
+const p = JSON.parse(JSON.stringify(prep || pfdPrepNew())), rows = ((plan && plan.rows) || []).filter(r => r && r.total != null);
+if(!rows.length) return p;
+const old = new Map((p.cols || []).map(c => [c.name, c]));
+p.cols = rows.map(r => Object.assign({ filled: null, count: null }, old.get(r.name) || {}, { name: r.name, required: Math.round(r.total * 1000) / 1000 }));
+p.unit = plan.unit || p.unit; p.from = plan.solution || '';
+return p;
+}
+function pfdPrepPlansOf(nodeId){
+const n = uoNode(nodeId); if(!n || typeof solPrepSteps !== 'function') return [];
+let steps = []; try { steps = solPrepSteps(n.pmId, 'sending', 1); } catch(e){ return []; }
+return steps.filter(s => s.stream.nodeId === nodeId && s.plan && s.plan.item).map(s => ({ id: s.plan.item.id, name: s.plan.item.name, unit: s.plan.unit,
+rows: (s.plan.rows || []).map(r => ({ name: (r.node && r.node.name) || '', total: r.totalRaw != null ? r.totalRaw : r.total })) }));
+}
+function pfdPrepFillFromPlan(nodeId, tableId, solutionId){
+if(!uoGuard(nodeId)) return false;
+const pl = pfdPrepPlansOf(nodeId).find(x => x.id === solutionId); if(!pl) return false;
+return pfdSetPrep(nodeId, tableId, { fromPlan: { unit: pl.unit, rows: pl.rows, solution: pl.name } });
 }
 function pfdPageCode(title){ const m = /^\s*([A-Za-z0-9][A-Za-z0-9.-]{0,11})\s*[:：.)]\s*\S/.exec(String(title || '')) || /^\s*([A-Z]{1,4}\d{2,3}[A-Z]?\d*)\b/.exec(String(title || '')); return m ? m[1] : ''; }
 
@@ -34807,6 +34833,12 @@ const multi = its.length > 1, cat = i=>(pfdIsTbd(i.cat) ? 'TBD' : i.cat) + (mult
 if(its.length) rows.push([String(d + 2), [...new Set(its.map(i=>i.vendor || '-'))].join('\n'), [...new Set(its.map(cat))].join('\n'), d < 0 ? 'Main' : 'B/U']);
 }
 return rows;
+}
+function pfdMainBuTitle(sums){
+const names = [...new Set((sums || []).filter(e => !e.backup && Array.isArray(e.item.backupIds) && e.item.backupIds.length).map(e => [e.item.name, e.item.size].filter(Boolean).join(' ')))];
+if(!names.length) return '';
+const t = names.join(' · ');
+return (t.length > 48 ? t.slice(0, 47) + '…' : t) + ' — Main · B/U';
 }
 function pfdMatBoxLines(sums, title){
 return sums.map(e=>[(e.backup && !/B\/U/i.test(title || '') ? '[B/U] ' : '') + [e.item.name, e.item.size].filter(Boolean).join(' '), pfdIsTbd(e.item.cat) ? 'Cat. No.: TBD' : e.item.cat, `Material Code: ${pfdIsTbd(e.item.code) ? 'TBD' : e.item.code}`, `${e.qty} ${e.item.unit || 'EA'}`].join('\n'));
@@ -34838,7 +34870,8 @@ delete r._fit; return r;
 const src = t.source, find = id=>getMasterItem('material', id);
 let M;
 if(src.kind === 'prep') M = pfdPrepTable(src.prep || pfdPrepNew());
-else if(src.kind === 'mainbu'){ const rows = pfdMainBuRows(pfdSumMaterials(pfdPageMaterials(nodeId)), find); M = { columns:['No.','Vendor','Cat. No.','Remark'], rows: rows.length ? rows : [['', '(B/U 대체 자재가 있는 자재 없음)', '', '']], ratio:[0.85,1.8,2.8,1.25], wrap:[1,2], colAlign:Array(4).fill('center'), cells:{} }; rows.forEach((r, i)=>{ if(r[3] === 'B/U') M.cells[`${i}:3`] = { badge:'#000080' }; }); }
+else if(src.kind === 'mainbu'){ const sums = pfdSumMaterials(pfdPageMaterials(nodeId)), rows = pfdMainBuRows(sums, find); M = { columns:['No.', 'Vendor', 'Cat. No.', 'Remark'], rows: rows.length ? rows : [['', '(B/U 대체 자재가 있는 자재 없음)', '', '']], ratio:[0.85,1.8,2.8,1.25], wrap:[1,2], colAlign:Array(4).fill('center'), cells:{} }; rows.forEach((r, i)=>{ if(r[3] === 'B/U') M.cells[`${i}:3`] = { badge:'#000080' }; });
+const ttl = pfdMainBuTitle(sums); if(rows.length && ttl){ const sh = {}; Object.keys(M.cells).forEach(k => { const [r, c] = k.split(':'); sh[`${+r + 1}:${c}`] = M.cells[k]; }); M.cells = Object.assign(sh, { '0:0': { bold:true } }); M.rows = [[ttl, '', '', '']].concat(M.rows); M.merges = [{ r:0, c:0, rs:1, cs:4 }]; } }
 else if(src.kind === 'sum' || src.kind === 'list'){
 const all = pfdSumMaterials(src.kind === 'list' ? (src.sampling ? pfdPageMaterials(nodeId, { own:(pfdSamplingTable(nodeId) || {}).id || '-' }) : pfdPageMaterials(nodeId, { own:t.id })) : pfdPageMaterials(nodeId)).filter(e=>src.kind === 'list' || pfdMatMatches(e, src.q));
 const lines = pfdMatBoxLines(all, t.title);
@@ -34936,7 +34969,8 @@ body = `<table class="pfd-prep-tbl"><thead><tr><th>사용처</th><th>${escapeXml
       <div class="pfd-prep-rows">${p.rows.map((r, i)=>`<div class="pfd-insp-fmt-row">${inp({ row:i, key:'label' }, r.label, 110, '항목', true)}${inp({ row:i, key:'v' }, r.v, 64, r.label || '값')}<button class="pfd-mat-link" title="줄 빼기" aria-label="줄 빼기" ${pcsOn('click','pfdPrepOp_h', a.concat([{ delRow:i }]))}>×</button></div>`).join('')}
       <button class="btn btn-sm" ${pcsOn('click','pfdPrepOp_h', a.concat([{ addRow:true }]))}>+ 줄</button></div>
       <div class="pfd-insp-fmt-row"><span class="pfd-insp-hint">Batch/Prep</span>${inp({ key:'batches' }, p.batches, 40, 'Batch/Prep')}<span class="pfd-insp-hint">단위</span>${inp({ key:'unit' }, p.unit, 38, '단위', true)}<span class="pfd-insp-hint">용기</span>${inp({ key:'per' }, p.per, 52, '용기 이름', true)}</div>
-      <div class="pfd-prep-total" data-prep-total>Total ${C.total == null ? '-' : pfdFmtQty(C.total)} ${escapeXml(C.unit)}</div>${C.issues.map(x=>`<p class="pfd-prep-issue">${escapeXml(x)}</p>`).join('')}`;
+      <div class="pfd-prep-total" data-prep-total>Total ${C.total == null ? '-' : pfdFmtQty(C.total)} ${escapeXml(C.unit)}</div>${C.issues.map(x=>`<p class="pfd-prep-issue">${escapeXml(x)}</p>`).join('')}
+      ${(() => { const pls = pfdPrepPlansOf(nodeId); return pls.length ? `<div class="pfd-prep-plan" data-prep-plans><span class="pfd-insp-hint">조성·조제 계획에서${p.from ? ` (지금: ${escapeXml(p.from)})` : ''}</span>${pls.map(pl => `<button class="btn btn-sm" data-prep-fill="${escapeXmlAttr(pl.id)}" title="${escapeXmlAttr(pl.rows.map(r => `${r.name} ${r.total == null ? '-' : pfdFmtQty(r.total)} ${pl.unit}`).join(' · '))}" ${pcsOn('click', 'pfdPrepFill_h', a.concat([pl.id]))}>${escapeXml(pl.name)} 채우기</button>`).join('')}</div>` : `<p class="pfd-insp-hint" data-prep-noplan>이 장에서 만드는 용액(조제 Step)이 없어 조성과 잇지 못합니다 — Mass Balance의 조제 공정에서 만드는 곳을 정하세요.</p>`; })()}`;
 } else if(k === 'sum') body = `<label class="pfd-insp-hint">어떤 자재를 더할까요(이름·규격·용도·분류, 쉼표로 여러 개)</label><input class="pfd-mat-use" data-auto-q value="${escapeXmlAttr(t.source.q || '')}" ${pcsOn('change','pfdAutoQ_h', a)}>`;
 else if(k === 'list' && t.source.sampling) body = `<p class="pfd-insp-hint">SAMPLING 장의 필요 자재입니다.</p><button class="btn btn-sm" data-open-smp ${pcsOn('click','pfdOpenSampling',[String(nodeId)])}>SAMPLING 장 열기</button>`;
 else if(k === 'list'){
@@ -40477,6 +40511,7 @@ pfdMatField_h(event, a){ const cur = pfdMatLabelCfg(a[0]).fields, on = this.chec
 pfdMatTbd_h(event, a){ const on = this.checked; pfdBoardDesignCommit('자재 라벨 양식', 'TBD 표시', ()=>pfdSetMatLabelCfg(a[0], { tbd: on })); },
 pfdPrep_h(event, a){ if(pfdKeepFocusBusy) return; pfdSetPrep(a[0], a[1], Object.assign({ value:this.value }, a[2])); pfdRerenderKeepFocus('data-prep', ()=>{ renderPfdBoardCanvas(); refreshPfdBoardRightPanel(); }); },
 pfdPrepOp_h(event, a){ pfdSetPrep(a[0], a[1], a[2]); renderPfdBoardCanvas(); refreshPfdBoardRightPanel(); },
+pfdPrepFill_h(event, a){ if(pfdPrepFillFromPlan(a[0], a[1], a[2])){ renderPfdBoardCanvas(); refreshPfdBoardRightPanel(); uiToast('조제 계획의 사용처·소요량으로 채웠습니다', { kind:'success' }); } else uiToast('채울 소요량이 없거나 이 UO는 잠겨 있습니다', { kind:'warn' }); },
 pfdAutoQ_h(event, a){ pfdSetAutoQuery(a[0], a[1], this.value); renderPfdBoardCanvas(); refreshPfdBoardRightPanel(); },
 pfdListAdd_h(event, a){ if(this.value){ linkPfdShapeToMaster(a[0], a[1], 'material', this.value); renderPfdBoardCanvas(); refreshPfdBoardChrome(); } },
 pfdListRemove_h(event, a){ unlinkPfdLinkById(a[0], a[1]); renderPfdBoardCanvas(); refreshPfdBoardChrome(); },
