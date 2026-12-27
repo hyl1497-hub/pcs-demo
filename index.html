@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="pcs-api-base" content="">
 <meta name="pcs-firebase" content="{&quot;apiKey&quot;:&quot;AIzaSyASB4CKv15IwJUp8pIVKXFtOYwKlY7y1es&quot;,&quot;databaseURL&quot;:&quot;https://pcs-demo-18101-default-rtdb.asia-southeast1.firebasedatabase.app&quot;}">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-qwjmbGDHr8rf9LzpvMZLJrCmSV0FBpozlm7UpXWorBE=' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-3JPCf3OYmmJc2TXZQYMA9jV2zph0tWHOWk77LoG0+Rw=' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>PCS Platform · Process Control System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -2893,6 +2893,12 @@ input.br-expired{border-color:#DC2626;background:#FEF2F2;}
 .dev-chip-btn{cursor:pointer; border:none;}
 .pm-prog-pct{font-size:12px; min-width:36px; text-align:right;} button.pm-prog-chip{cursor:pointer; border:1px dashed var(--ink-200); background:#fff;}
 .br-recent{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:0 0 10px;}
+.field-input:disabled, input.field-input[disabled], select.field-input:disabled, textarea.field-input:disabled, .pfd-detail-select:disabled, .pfd-detail-input:disabled{background:var(--ink-50, #f3f4f6) !important; color:var(--ink-500); border-color:var(--ink-100); cursor:not-allowed;}
+.field-input:disabled::placeholder{color:transparent;}
+select[data-smp-field="judge"], select[data-smp-judge-sel]{min-width:96px;}
+.sig-diff{margin-top:4px; font-size:10.5px; color:#92400E; background:#FEF3C7; border-radius:4px; padding:2px 6px; display:inline-block;}
+.audit-reason-cell{font-size:11.5px; color:var(--ink-700);}
+.audit-table th:last-child{min-width:140px;} .audit-table th{white-space:nowrap;}
 </style>
 </head>
 <body>
@@ -5236,6 +5242,9 @@ return i < 0 ? [] : H.slice(i).filter(h=>map[h.status]).map(h=>({ step: map[h.st
 const uoPriorOf = nodeId=>{ const n = uoNode(nodeId); return pcsPriorOf(n && n.uoHistory, 'In Review', { 'In Review':'작성', 'Reviewed':'검토', 'QA Review':'승인' }); };
 const pmPriorOf = pm=>{ const H = pm.approvalHistory || []; let i = -1; H.forEach((h, k)=>{ if(h.status === 'In Review' && !h.back) i = k; }); return i < 0 ? [] : H.slice(i).filter(h=>!h.back).map(h=>({ step: h.status === 'In Review' ? '작성' : h.status === 'Pending Approval' ? '검토' : '', by:h.by })).filter(p=>p.step); };
 
+const PCS_SIGN_ROLES = ['Operator', 'Supervisor', 'Manager', 'QA', 'Admin'];
+function pcsSignAllowedRoles(signRole, level){ return PCS_SIGN_ROLES.filter(r => pcsSignLevelOk(r, signRole, level)); }
+function pcsSignRoleDiff(info, level){ const r = info && info.role; return r && level && r !== level ? `역할 상이 — 요구 ${level}, 서명 ${r}` : ''; }
 function pcsSignLevelOk(role, signRole, level){
 if(signRole === 'qa_approved' || level === 'QA') return PCS_QA.includes(role);
 if(role === 'QA') return false;
@@ -5607,9 +5616,21 @@ if(typeof pcsPresenceAfterRender === 'function') pcsPresenceAfterRender();
 }
 
 
-var PCS_APP_VERSION = 'v177';
+var PCS_APP_VERSION = 'v178';
 
 const PCS_RELEASE_NOTES = [
+{ version: 'v178', date: '2026-12-27', title: "QA 바로잡기 (서명 요구 역할·역할 상이, 꺼진 단추, QA 샘플 입력, 채취 시각 점검, 감사추적 칩·역할·사유, 실사 패키지 확인)",
+items: [
+"서명 칸 제목이 '요구: Supervisor 이상'처럼 바뀌고, 칸에 마우스를 올리면 서명할 수 있는 역할(예: Supervisor · Manager · Admin)이 나옵니다. 서명 검사와 같은 표를 봅니다(7-F-04).",
+"요구 등급과 다른 역할로 서명하면(예: Supervisor 칸에 Manager) 서명 칸·BR Report·감사 추적에 '역할 상이 — 요구 Supervisor, 서명 Manager'가 남습니다(7-F-04).",
+"권한이 없으면 '정정'·'Batch Record 완료' 단추가 처음부터 꺼져 있고, 마우스를 올리면 이유가 보입니다. 정정 창도 다 적게 한 뒤가 아니라 열기 전에 막습니다(7-F-07).",
+"검토 중(Under Review) 배치라도 QA는 샘플 목록에서 채취 시각·LIMS 번호·결과·판정을 적을 수 있습니다(7-F-09). 추가 샘플 승인·반려는 v177부터 QA가 목록에서 바로 합니다.",
+"판정이 났는데 채취 시각이 없는 샘플이 있으면 출하 판정 요약이 '채취 시각이 없는 샘플 N개'로 보류하고, 펼치면 그 샘플로 갑니다. 시드의 끝난 배치 샘플에는 그 단계 서명 시각으로 채취 시각이 들어 있습니다(7-F-12).",
+"잠긴(서명된) 칸은 회색으로 보이고 안내 글자를 숨깁니다. 샘플 판정 칸은 '부적합'이 잘리지 않게 넓혔습니다(7-F-11).",
+"감사추적: '이 일탈의 전체 이력' 같은 기록 칩은 검색칸과 따로 있어, 검색어를 넣으면 칩과 함께(AND) 거릅니다(7-F-10). '역할' 거르기와 '사유' 열이 생겼습니다(7-E-04). 시드 기록의 사용자도 id 대신 이름으로 나옵니다.",
+"실사 패키지는 내려받기 전에 들어갈 파일과 건수, '감사 기록 0건'·'출하 판정 보류' 경고를 보여 줍니다. 이번 내보내기 기록도 패키지 안 감사 기록에 들어갑니다(7-E-03).",
+],
+try: ["BR Master → BATCH-2026-119-003 → 마지막 단계 → 최종 승인 칸 제목(요구: … 이상)에 마우스", "역할을 QA로 → BATCH-2026-119-003 → 샘플 목록 → LIMS 번호 입력", "Deviation 대장 → 이력 단추 → 검색칸에 119-003 (칩과 함께 거름) → 역할 거르기", "배치 → 실사 패키지 → 확인 창"] },
 { version: 'v177', date: '2026-12-27', title: "PM·결재·일탈 바로잡기 (반려 직무 분리, 결재 창, 일탈 담당·기한·종결 요건, 추가 샘플 한꺼번에, 진행률·대기 현황·요약 내보내기, 시드 감사 추적)",
 items: [
 "결재 묶음 반려도 상신한 사람 본인은 못 합니다 — 승인과 같은 직무 분리(6-F-02). Admin은 지금처럼 셀프로 남습니다.",
@@ -11800,9 +11821,12 @@ if(f.from && d < f.from) return false;
 if(f.to && d > f.to) return false;
 if(f.user && !(String(e.actor || e.userId || '') === f.user)) return false;
 if(f.cat && e.category !== f.cat) return false;
+if(f.role && e.userRole !== f.role) return false;
 if(f.batch && !brAuditMatch(e, f.batch)) return false;
+const has = (v, t) => [e.category, e.action, e.detail, e.userId, e.actor, e.userRole, e.oldValue, e.newValue, e.reason].some(x => String(x || '').toLowerCase().includes(t));
+if(f.recQ && !has(e, String(f.recQ).toLowerCase())) return false;
 if(!q) return true;
-return [e.category, e.action, e.detail, e.userId, e.actor, e.userRole, e.oldValue, e.newValue, e.reason].some(v=>String(v || '').toLowerCase().includes(q));
+return has(e, q);
 });
 }
 function pcsCsv(rows){ return rows.map(r=>r.map(v=>{ const s = String(v == null ? '' : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(',')).join('\r\n'); }
@@ -11829,7 +11853,7 @@ const AUDIT_PAGE = 200;
 function auditShowMore(){ auditState().shown += AUDIT_PAGE; render(); }
 function auditSet(k, v){ auditState()[k] = v; auditState().shown = AUDIT_PAGE; if(k === 'q') STATE.auditQuery = v; render(); if(k === 'q'){ const i = document.getElementById('auditSearchInput'); if(i){ i.focus(); const t = i.value; i.value = ''; i.value = t; } } }
 function auditToggleRow(id){ STATE.auditOpen = STATE.auditOpen === id ? null : id; render(); }
-function auditReset(){ STATE.auditFilter = { q:'', from:'', to:'', user:'', cat:'', shown: AUDIT_PAGE }; STATE.auditQuery = ''; render(); }
+function auditReset(){ STATE.auditFilter = { q:'', from:'', to:'', user:'', cat:'', role:'', shown: AUDIT_PAGE }; STATE.auditQuery = ''; render(); }
 function auditRows(){ return pcsAuditFilter(DATA.auditTrail.slice().reverse(), auditState()); }
 function auditExport(){
 const rows = auditRows().map(e=>[pcsNow(e.timestamp), e.actor || e.userId || '', e.userRole || '', e.category || '', e.action || '', pcsAuditText(e), e.oldValue == null ? '' : e.oldValue, e.newValue == null ? '' : e.newValue, e.reason || '', e.device || '', e.sessionId || '']);
@@ -11839,7 +11863,7 @@ logAudit('System', 'Audit Export', `감사추적 ${rows.length}건 CSV 내보내
 }
 function renderAuditTrail(){
 const f = auditState(), all = DATA.auditTrail, list = auditRows(), shown = list.slice(0, f.shown);
-const users = [...new Set(all.map(e=>e.actor || e.userId).filter(Boolean))].sort(), cats = [...new Set(all.map(e=>e.category).filter(Boolean))].sort();
+const users = [...new Set(all.map(e=>e.actor || e.userId).filter(Boolean))].sort(), cats = [...new Set(all.map(e=>e.category).filter(Boolean))].sort(), roles = [...new Set(all.map(e=>e.userRole).filter(Boolean))].sort();
 const sel = (k, label, opts)=>`<label class="audit-f"><span>${label}</span><select data-audit-f="${k}" ${pcsOn('change','auditSet_h',[k])}><option value="">전체</option>${opts.map(o=>`<option value="${escapeXmlAttr(o)}" ${f[k] === o ? 'selected' : ''}>${escapeXml(o)}</option>`).join('')}</select></label>`;
 const date = (k, label)=>`<label class="audit-f"><span>${label}</span><input type="date" value="${escapeXmlAttr(f[k])}" data-audit-f="${k}" ${pcsOn('change','auditSet_h',[k])}></label>`;
 const rows = shown.map(e=>{
@@ -11850,21 +11874,22 @@ return `<tr class="audit-row ${open ? 'open' : ''}" data-audit-row="${escapeXmlA
       <td class="cell-mono" style="font-size:11px;">${x(pcsNow(e.timestamp))}</td>
       <td>${x(e.actor && e.actor !== e.userId ? `${e.actor} (${e.userId})` : (e.actor || e.userId))}${e.device ? `<div style="font-size:10px; color:var(--ink-500);">${x(e.device)}</div>` : ''}</td>
       <td>${x(e.userRole)}</td><td>${x(uo)}</td><td>${x(e.category)}</td><td>${x(e.action)}</td>
-      <td>${x(long && !open ? detail.slice(0, 80) + '…' : detail)}${e.reason ? `<div class="audit-reason">사유: ${x(e.reason)}</div>` : ''}${open && e.batchId && (DATA.batchRecords || []).some(b => b.id === e.batchId) ? `<div><button class="btn btn-sm" data-audit-open-rec="${escapeXmlAttr(e.batchId)}" ${pcsOn('click', 'auditOpenRec_h', [e.batchId])}>기록 열기</button></div>` : ''}</td>
+      <td>${x(long && !open ? detail.slice(0, 80) + '…' : detail)}${open && e.batchId && (DATA.batchRecords || []).some(b => b.id === e.batchId) ? `<div><button class="btn btn-sm" data-audit-open-rec="${escapeXmlAttr(e.batchId)}" ${pcsOn('click', 'auditOpenRec_h', [e.batchId])}>기록 열기</button></div>` : ''}</td>
       <td class="cell-mono" style="font-size:11px; max-width:220px; ${open ? 'white-space:pre-wrap; word-break:break-all;' : 'overflow:hidden; text-overflow:ellipsis; white-space:nowrap;'}">${x(e.oldValue)}</td>
-      <td class="cell-mono" style="font-size:11px; max-width:220px; ${open ? 'white-space:pre-wrap; word-break:break-all;' : 'overflow:hidden; text-overflow:ellipsis; white-space:nowrap;'}">${x(e.newValue)}</td></tr>`;
+      <td class="cell-mono" style="font-size:11px; max-width:220px; ${open ? 'white-space:pre-wrap; word-break:break-all;' : 'overflow:hidden; text-overflow:ellipsis; white-space:nowrap;'}">${x(e.newValue)}</td>
+      <td class="audit-reason-cell" data-audit-reason style="max-width:240px; ${open ? 'white-space:pre-wrap;' : 'overflow:hidden; text-overflow:ellipsis; white-space:nowrap;'}">${x(e.reason)}</td></tr>`;
 }).join('');
 return `<div class="view-head"><div><span class="view-eyebrow">21 CFR PART 11 / ALCOA++</span><h1 class="view-title">Audit Trail</h1>
       <p class="view-sub">모든 데이터 변경, 전자서명, 상태 전환을 시간순으로 남깁니다. 지울 수 없습니다. 줄을 누르면 전체 내용이 펼쳐집니다.</p></div>
       <div class="view-actions"><button class="btn" data-audit-export ${pcsOn('click','auditExport')}>${icon('download')}<span style="margin-left:4px;">CSV 내보내기</span></button></div></div>
     <div class="audit-filters">
       <div class="search-bar" style="max-width:320px;">${icon('search')}<input id="auditSearchInput" placeholder="검색 (상세·값·사유…)" value="${escapeXmlAttr(f.q)}" ${pcsOn('input','auditSet_h',['q'])}></div>
-      ${auditRecordChipHtml(f)}${date('from', '시작일')}${date('to', '종료일')}${sel('user', '사용자', users)}${sel('cat', '분류', cats)}
+      ${auditRecordChipHtml(f)}${date('from', '시작일')}${date('to', '종료일')}${sel('user', '사용자', users)}${sel('role', '역할', roles)}${sel('cat', '분류', cats)}
       <button class="btn btn-sm" ${pcsOn('click','auditReset')}>초기화</button>
       <span class="audit-count" data-audit-count>${list.length}건${list.length > f.shown ? ` 중 최근 ${f.shown}건` : ''} / 전체 ${all.length}건</span>
     </div>
-    <div class="data-table-wrap"><table class="data-table audit-table"><thead><tr><th>시각 <span class="audit-tz" data-audit-tz>${escapeXml(pcsTzLabel())}</span></th><th>사용자 · 기기</th><th>역할</th><th>Unit Operation</th><th>분류</th><th>작업</th><th>상세</th><th>이전 값</th><th>변경 값</th></tr></thead>
-      <tbody>${rows || '<tr><td colspan="9" style="text-align:center; color:var(--ink-400); padding:24px;">조건에 맞는 기록이 없습니다.</td></tr>'}</tbody></table></div>`
+    <div class="data-table-wrap"><table class="data-table audit-table"><thead><tr><th>시각 <span class="audit-tz" data-audit-tz>${escapeXml(pcsTzLabel())}</span></th><th>사용자 · 기기</th><th>역할</th><th>Unit Operation</th><th>분류</th><th>작업</th><th>상세</th><th>이전 값</th><th>변경 값</th><th>사유</th></tr></thead>
+      <tbody>${rows || '<tr><td colspan="10" style="text-align:center; color:var(--ink-400); padding:24px;">조건에 맞는 기록이 없습니다.</td></tr>'}</tbody></table></div>`
 + (list.length > shown.length ? `<div style="text-align:center; margin-top:12px;"><button class="btn" data-audit-more ${pcsOn('click', 'auditShowMore')}>${list.length - shown.length}건 더 보기</button></div>` : '')
 + renderServerAuditSection();
 }
@@ -14619,7 +14644,7 @@ validateData(DATA);
 pcsSaveSoon();
 return rows.length;
 }
-function smpCanEditSamples(b){ return !!b && (brCanEditValues(b) || b.status === 'Deviation'); }
+function smpCanEditSamples(b){ return !!b && (brCanEditValues(b) || b.status === 'Deviation' || (b.status === 'Under Review' && PCS_QA.includes(pcsRole()))); }
 function smpMethodsOf(row){ return ((row && row.tests) || []).map(smpMethodByName).filter(Boolean); }
 function smpSpecText(row){ return smpMethodsOf(row).filter(m => String(m.spec || '').trim()).map(m => `${m.name}: ${m.spec}`).join(' · '); }
 function smpJudgeMethod(row){ return smpMethodsOf(row).find(m => pfdNumOrNull(m.specLow) != null || pfdNumOrNull(m.specHigh) != null) || null; }
@@ -14722,6 +14747,12 @@ if(!p.unitOperationId){ const n = uoOf(pick(p).uo); if(n && n.pmId === p.pmId) p
 });
 DATA.auditTrail.length = auditLen;
 }
+function smpSeedTakenAt(b, s){
+const sec = (b.sections || []).find(x => x.nodeId === s.nodeId || x.nodeName === s.nodeName);
+const i = sec && (sec.esign || []).map(e => brSignInfo(b, e.id)).find(Boolean);
+const at = String((i && i.at) || b.startedAt || b.createdAt || '').slice(0, 16);
+return /^\d{4}-\d{2}-\d{2}/.test(at) ? at.replace('T', ' ') : '';
+}
 function seedBatchSamples(){
 const auditLen = DATA.auditTrail.length;
 (DATA.batchRecords || []).filter(b => b.status !== 'Draft' && !(b.samples || []).length).forEach(b => {
@@ -14730,9 +14761,10 @@ const done = ['Under Review', 'Approved', 'Closed'].includes(b.status);
 (b.samples || []).forEach((s, i) => {
 if(!done && i % 3 === 2) return;
 s.limsNo = `LIMS-${String(b.code || '').replace(/[^0-9]/g, '').slice(-3) || '000'}-${String(i + 1).padStart(3, '0')}`;
+const t = smpSeedTakenAt(b, s); if(t) s.takenAt = t;
 s.judge = !done && i % 7 === 5 ? 'pending' : 'pass';
 });
-if(done) smpSsrRows(b).forEach((r, k) => { b.ssrRecords = b.ssrRecords || {}; b.ssrRecords[r.ssr] = Object.assign({ limsNo: `LIMS-${String(b.code || '').replace(/[^0-9]/g, '').slice(-3) || '000'}-S${String(k + 1).padStart(2, '0')}`, judge: 'pass' }, b.ssrRecords[r.ssr] || {}); });
+if(done) smpSsrRows(b).forEach((r, k) => { b.ssrRecords = b.ssrRecords || {}; b.ssrRecords[r.ssr] = Object.assign({ limsNo: `LIMS-${String(b.code || '').replace(/[^0-9]/g, '').slice(-3) || '000'}-S${String(k + 1).padStart(2, '0')}`, judge: 'pass', takenAt: smpSeedTakenAt(b, r) }, b.ssrRecords[r.ssr] || {}); });
 });
 DATA.auditTrail.length = auditLen;
 }
@@ -16782,9 +16814,10 @@ if(STATE.signModal !== m) return;
 brPutSign(t, m, sig, self); STATE.signModal = null; render();
 }
 function brPutSign(t, m, sig, self){
-const { b, section, e } = t, info = { by: sig.signerName || pcsActor(), role:pcsRole(), at:pcsNow(sig.signedAt || sig.at), tz:pcsTzLabel(sig.signedAt || sig.at), ...(self ? { self:true } : {}), ...(sig.id ? { signatureId:sig.id, hash:sig.hash } : {}) };
+const { b, section, e } = t, lv = e.signRole === 'qa_approved' ? 'QA' : e.permLevel, info = { by: sig.signerName || pcsActor(), role:pcsRole(), at:pcsNow(sig.signedAt || sig.at), tz:pcsTzLabel(sig.signedAt || sig.at), ...(lv ? { reqLevel: lv } : {}), ...(self ? { self:true } : {}), ...(sig.id ? { signatureId:sig.id, hash:sig.hash } : {}) };
+const diff = pcsSignRoleDiff(info, lv);
 if(m.kind === 'step'){ b.esignDone[e.id] = true; if(!b.signInfo) b.signInfo = {}; b.signInfo[e.id] = info; } else b.finalApproval[e.id] = Object.assign({ signed:true }, info);
-logAudit('E-Signature', 'Sign', `${b.code} · ${section ? `${section.nodeName} · ${section.title}` : '최종 승인'} · ${signRoleLabel(e.signRole)} · ${info.by} (${info.role})${self ? ' · ' + PCS_SELF_NOTE : ''}`, null, JSON.stringify({ meaning: signRoleLabel(e.signRole) + ' 전자서명', method:'Electronic Signature (21 CFR Part 11)', ...info }), { batchId: b.id });
+logAudit('E-Signature', 'Sign', `${b.code} · ${section ? `${section.nodeName} · ${section.title}` : '최종 승인'} · ${signRoleLabel(e.signRole)} · ${info.by} (${info.role})${self ? ' · ' + PCS_SELF_NOTE : ''}${diff ? ' · ' + diff : ''}`, null, JSON.stringify({ meaning: signRoleLabel(e.signRole) + ' 전자서명', method:'Electronic Signature (21 CFR Part 11)', ...info }), { batchId: b.id });
 if(m.kind === 'final' && BR_FINAL.every(f=>b.finalApproval[f.key].signed)) store.setBatchRecordStatus(b.id, 'Approved');
 validateData(DATA);
 }
@@ -16816,18 +16849,21 @@ document.getElementById('signModalPwInput')?.focus();
 }
 function brSignCard(b, section, e){
 const info = section ? brSignInfo(b, e.id) : brFinalInfo(b, e.id), label = signRoleLabel(e.signRole), lv = e.signRole === 'qa_approved' ? 'QA' : e.permLevel; let pad;
-if(info) pad = `<div class="sig-pad signed">${icon('check')}<span>${escapeXml(info.by)}${info.role ? ` (${escapeXml(info.role)})` : ''}${info.at ? ` · ${escapeXml(info.at)}` : ''}${info.self ? ' · 셀프' : ''}</span></div>`;
+const diff = info ? pcsSignRoleDiff(info, lv) : '', roles = pcsSignAllowedRoles(e.signRole, e.permLevel);
+if(info) pad = `<div class="sig-pad signed">${icon('check')}<span>${escapeXml(info.by)}${info.role ? ` (${escapeXml(info.role)})` : ''}${info.at ? ` · ${escapeXml(info.at)}` : ''}${info.self ? ' · 셀프' : ''}</span></div>${diff ? `<div class="sig-diff" data-sig-diff>${escapeXml(diff)}</div>` : ''}`;
 else { const c = brSignCheck(b, section, e, pcsActor(), pcsRole()), why = brSignBlocked({ b, section, e }, section ? 'step' : 'final');
 pad = why ? `<div class="sig-pad disabled" title="${escapeXmlAttr(why)}">${icon('lock')}<span ${c.kind ? `data-sign-blocked="${c.kind}"` : ''}>${escapeXml(why)}</span></div>${c.kind === 'state' && (c.miss || []).length ? `<div class="br-miss-go" data-br-miss-go>${c.miss.slice(0, 5).map(m => `<button class="btn btn-sm" data-br-go="${escapeXmlAttr(m.key)}" ${pcsOn('click', 'brGoField', [m.key])}>${escapeXml(m.label)}</button>`).join('')}</div>` : ''}${c.kind === 'oos' ? `<div class="br-miss-go" data-br-oos-go>${c.oos.slice(0, 5).map(o => `<button class="btn btn-sm" data-br-oos-dev="${escapeXmlAttr(o.key)}" ${pcsOn('click', 'brAddDeviationUi', [b.id, String(o.key).split('@')[0], o.label])}>일탈 기록 — ${escapeXml(o.label.split(' · ').pop())}</button>`).join('')}</div>` : ''}`
 : `<div class="sig-pad" role="button" tabindex="0" ${pcsOn('click', 'openSignModal', [section ? 'step' : 'final', b.id, e.id, label, lv])}>${icon('sig')}<span>${escapeXml(pcsActor())} 이름으로 서명</span></div>`; }
-return `<div class="sig-card"><div class="sig-role">${escapeXml(label)} · 요구: ${escapeXml(lv)}</div>${pad}</div>`;
+return `<div class="sig-card"><div class="sig-role" title="서명할 수 있는 역할: ${escapeXmlAttr(roles.join(' · '))}" data-sig-req="${escapeXmlAttr(roles.join(','))}">${escapeXml(label)} · 요구: ${escapeXml(lv)}${lv === 'QA' ? '' : ' 이상'}</div>${pad}</div>`;
 }
 
 function setBatchField(id, value){ const b=getActiveBatch(); if(b) brSetValue(b.id, id, value); render(); }
 function setBatchSamplingDone(spId, checked){ const b=getActiveBatch(); if(b && !brSetValue(b.id, 'samp_'+spId, !!checked)) render(); }
 const BR_REASONS = ['잘못 적음(오기)', '단위 착오', '늦게 적음(지연 기록)', '재측정', '기타'];
 async function brCorrectUi(batchId, key){
-const b = DATA.batchRecords.find(x=>x.id === batchId); if(!b) return; const s = b.sections.find(q=>brSectionKeys(q).includes(key)), p = s && (s.parameters || []).find(x=>x.id === key), old = b.values[key], chk = !p || p.actualType === 'CHECKBOX', opts = chk ? [{ value:'1', label:'확인함' }, { value:'', label:'확인하지 않음' }] : p.actualType === 'DROPBOX' ? (p.options || 'A,B,C,D').split(',').map(o=>({ value:o, label:o })) : null;
+const b = DATA.batchRecords.find(x=>x.id === batchId); if(!b) return;
+if(!pcsMay('br.record').ok || b.status !== 'Open'){ uiAlert(brCorrectBlockText(b, key, undefined), { title:'정정할 수 없습니다' }); return; }
+const s = b.sections.find(q=>brSectionKeys(q).includes(key)), p = s && (s.parameters || []).find(x=>x.id === key), old = b.values[key], chk = !p || p.actualType === 'CHECKBOX', opts = chk ? [{ value:'1', label:'확인함' }, { value:'', label:'확인하지 않음' }] : p.actualType === 'DROPBOX' ? (p.options || 'A,B,C,D').split(',').map(o=>({ value:o, label:o })) : null;
 const r = await uiForm({ title:'기록 정정', okLabel:'정정', message:`${brValueLabel(b, key)}\n지금 값: ${chk ? (old ? '확인함' : '확인하지 않음') : (old === undefined || old === '' ? '(없음)' : old)}\n\n정정하면 이 단계의 서명을 다시 받아야 합니다.`, fields:[{ key:'v', label:'바른 값', type: opts ? 'select' : 'text', options:opts || undefined, value: chk ? (old ? '1' : '') : old || '', required:!opts }, { key:'why', label:'사유', type:'select', options:BR_REASONS, value:BR_REASONS[0] }, { key:'note', label:'설명', value:'', placeholder:'예: 계측기 화면 재확인 21.6' }] });
 if(!r) return; if(r.why === '기타' && !(r.note || '').trim()){ uiToast('기타 사유는 설명을 적어 주세요.', { kind:'warn' }); return brCorrectUi(batchId, key); }
 const done = brCorrectValue(batchId, key, chk ? r.v === '1' : r.v.trim(), r.why + ((r.note || '').trim() ? ` — ${r.note.trim()}` : ''));
@@ -16851,7 +16887,7 @@ return `<div style="margin-bottom:14px;" data-br-field="${escapeXmlAttr(p.id)}" 
       <div class="br-daily-note">${last ? `마지막 기록 <b class="mono">${escapeXml(last.value)}</b> (${escapeXml(last.date)})${brJudgeBadge(p, last.value)}` : '아직 기록 없음'} · 아래 "날마다 적는 기록"에 적습니다${brFilled(batch.values[p.id]) ? ` · 예전 단일 입력 <span class="mono">${escapeXml(String(batch.values[p.id]))}</span>` : ''}</div></div>`;
 }
 const val = batch.values[p.id], signed = section && brSectionSigned(batch, section), can = brCanEditValues(batch) && !signed && pcsMay('br.record').ok, dis = can ? '' : 'disabled';
-const last = (batch.corrections || []).filter(c=>c.key === p.id).slice(-1)[0], fix = (signed && brCanEditValues(batch) ? `<button class="btn btn-sm" data-br-correct ${pcsOn('click','brCorrectUi',[batch.id, p.id])}>정정</button>` : '') + (last ? `<span class="br-fixed" data-br-fixed>정정됨: ${escapeXml(last.from === true ? '확인함' : last.from === false || last.from === '' ? '(없음)' : String(last.from))} → 지금 값 · ${escapeXml(last.reason)} · ${escapeXml(last.by)} ${escapeXml(last.at)}</span>` : ''), tail = fix ? `<div class="br-fix">${fix}</div>` : '';
+const last = (batch.corrections || []).filter(c=>c.key === p.id).slice(-1)[0], fix = (signed && brCanEditValues(batch) ? (pcsMay('br.record').ok ? `<button class="btn btn-sm" data-br-correct ${pcsOn('click','brCorrectUi',[batch.id, p.id])}>정정</button>` : `<button class="btn btn-sm" data-br-correct disabled title="${escapeXmlAttr(pcsMay('br.record').reason)}">정정</button>`) : '') + (last ? `<span class="br-fixed" data-br-fixed>정정됨: ${escapeXml(last.from === true ? '확인함' : last.from === false || last.from === '' ? '(없음)' : String(last.from))} → 지금 값 · ${escapeXml(last.reason)} · ${escapeXml(last.by)} ${escapeXml(last.at)}</span>` : ''), tail = fix ? `<div class="br-fix">${fix}</div>` : '';
 if(p.actualType === 'CHECKBOX') return `<div class="field-row" style="margin-bottom:12px; flex-wrap:wrap;" data-br-field="${escapeXmlAttr(p.id)}"><div class="checkbox-row ${dis ? 'is-disabled' : ''}" ${dis ? 'aria-disabled="true"' : `data-on-click="setBatchField_923672" data-a-click="${pcsArgs([String(p.id), !!val])}"`}><div class="checkbox-box ${val?'checked':''}">${val?icon('check'):''}</div><span style="font-size:13px; color:var(--ink-700);">${escapeXml(p.label)}</span></div>${tail}</div>`;
 const spec = p.masterName ? `<span class="br-spec" data-br-spec="${escapeXmlAttr(p.id)}">${p.criticality === 'CPP' ? '<span class="wi-cpp-badge">CPP</span>' : p.criticality === 'KPP' ? '<span class="wi-cpp-badge kpp">KPP</span>' : ''}${escapeXml(p.masterName)}${p.setPoint == null ? '' : ` · Set Point ${escapeXml(String(p.setPoint))}`}${p.unit ? ` ${escapeXml(p.unit)}` : ''}${p.rangeText ? ` · 기준 ${escapeXml(p.rangeText)}` : ''}</span>` : '';
 const lab = `<label style="font-size:12.5px; color:var(--ink-500); display:block; margin-bottom:6px;">${escapeXml(p.label)}${spec}</label>`;
@@ -16925,7 +16961,7 @@ return `
         <div class="mbr-footer-actions">
           <button class="btn" ${idx>0?pcsOn('click','goTo',['batchSection',{sectionIdx:idx-1},{replace:true,tag:batch.code}]):pcsOn('click','goTo',['mbr',{},{replace:true,tag:'MBR'}])}>← 이전</button>
           <div class="progress-track"><div class="progress-fill" style="width:${sections.filter((_, i)=>done(i)).length/sections.length*100}%"></div></div>
-          ${idx === sections.length-1 ? (batch.status === 'Open' ? `<button class="btn btn-primary" data-on-click="completeBatch" data-a-click="${pcsArgs([String(batch.id)])}">${icon('check')}<span style="margin-left:4px;">Batch Record 완료</span></button>` : '') : `<button class="btn btn-primary" data-on-click="goTo_b39199" data-a-click="${pcsArgs([idx+1, String(batch.code)])}">다음</button>`}
+          ${idx === sections.length-1 ? (batch.status === 'Open' ? (pcsMay('br.record').ok ? `<button class="btn btn-primary" data-br-complete data-on-click="completeBatch" data-a-click="${pcsArgs([String(batch.id)])}">${icon('check')}<span style="margin-left:4px;">Batch Record 완료</span></button>` : `<button class="btn btn-primary" data-br-complete disabled title="${escapeXmlAttr(pcsMay('br.record').reason)}">${icon('check')}<span style="margin-left:4px;">Batch Record 완료</span></button>`) : '') : `<button class="btn btn-primary" data-on-click="goTo_b39199" data-a-click="${pcsArgs([idx+1, String(batch.code)])}">다음</button>`}
         </div>
       </div>
     </div>`;
@@ -16934,7 +16970,7 @@ return `
 function renderBrReport(){
 const batch = DATA.batchRecords.find(b=>b.id===getActiveTab().ctx.brReportBatchId); if(!batch) return `<p>Batch Record를 찾을 수 없습니다.</p>`;
 const pm = DATA.processMaps.find(m=>m.id===batch.pmId), product = pm ? DATA.products.find(p=>p.id===pm.productId) : null, official = ['Approved', 'Closed'].includes(batch.status), T = (h, rows, cls)=>rows ? `<table class="pcs-report-table ${cls || ''}"><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>` : '';
-const signTd = i=>i ? `<td>${escapeXml(i.by)}${i.role ? ` (${escapeXml(i.role)})` : ''}${i.self ? ' · 셀프 서명' : ''}</td><td class="cell-mono">${escapeXml(i.at || '-')}</td>` : '<td>미서명</td><td>-</td>', show = v=>v === true ? '✓ 확인' : v === false || v === undefined || v === '' || v === null ? '—' : escapeXml(String(v));
+const signTd = (i, lv)=>i ? `<td>${escapeXml(i.by)}${i.role ? ` (${escapeXml(i.role)})` : ''}${i.self ? ' · 셀프 서명' : ''}${pcsSignRoleDiff(i, lv) ? ` · <span data-report-sig-diff>${escapeXml(pcsSignRoleDiff(i, lv))}</span>` : ''}</td><td class="cell-mono">${escapeXml(i.at || '-')}</td>` : '<td>미서명</td><td>-</td>', show = v=>v === true ? '✓ 확인' : v === false || v === undefined || v === '' || v === null ? '—' : escapeXml(String(v));
 const secs = batch.sections.map((s,i)=>{
 const fixed = k=>(batch.corrections || []).some(c=>c.key === k) ? ' †' : '';
 return `<div class="pcs-uo-card"><div class="pcs-uo-title">${i+1}. ${escapeXml(s.nodeName)} · ${escapeXml(s.title)}</div>
@@ -16943,7 +16979,7 @@ return `<div class="pcs-uo-card"><div class="pcs-uo-title">${i+1}. ${escapeXml(s
           return `<tr><td>${escapeXml(p.label)}${p.criticality === 'CPP' ? ' (CPP)' : p.criticality === 'KPP' ? ' (KPP)' : ''}</td><td class="cell-mono">${escapeXml(p.rangeText || (p.setPoint == null ? '–' : String(p.setPoint)))}</td><td class="cell-mono">${show(pv)}${daily && brFilled(pv) ? ' <span class="mb-uo-sub">(날짜별 마지막)</span>' : ''}${fixed(p.id)}</td><td>${escapeXml(j.state === 'ok' ? '적합' : j.state === 'out' ? '기준 밖' : j.state === 'nonnum' ? '숫자 아님' : '–')}</td></tr>`; }).join(''))}` : ''}
         ${s.sampling.length ? `<div class="pcs-uo-label" style="margin-top:12px;">Sampling</div>${T(['채취','Sample Type','Qty','Description'], s.sampling.map(p=>`<tr><td>${batch.values['samp_'+p.id]?'✓':'—'}</td><td>${escapeXml(p.sampleType)}${p.supplemental ? ` (추가 ${escapeXml(p.ssrNo || '')})` : ''}</td><td>${escapeXml(String(p.qty))}</td><td>${escapeXml(p.desc)}</td></tr>`).join(''))}` : ''}
         ${brReportSectionDailyHtml(batch, s)}
-        ${s.esign.length ? `<div class="pcs-uo-label" style="margin-top:12px;">서명</div>${T(['의미','서명자','시각'], brEsignOf(batch, s).map(e=>`<tr><td>${escapeXml(signRoleLabel(e.signRole))}</td>${signTd(brSignInfo(batch, e.id))}</tr>`).join(''))}` : ''}</div>`; }).join('');
+        ${s.esign.length ? `<div class="pcs-uo-label" style="margin-top:12px;">서명</div>${T(['의미','서명자','시각'], brEsignOf(batch, s).map(e=>`<tr><td>${escapeXml(signRoleLabel(e.signRole))}</td>${signTd(brSignInfo(batch, e.id), e.signRole === 'qa_approved' ? 'QA' : e.permLevel)}</tr>`).join(''))}` : ''}</div>`; }).join('');
 const cors = (batch.corrections || []).map(c=>`<tr><td>${escapeXml(c.label)}</td><td class="cell-mono">${show(c.from)}</td><td class="cell-mono">${show(c.to)}</td><td>${escapeXml(c.reason)}</td><td>${escapeXml(c.by)}</td><td class="cell-mono">${escapeXml(c.at)}</td></tr>`).join('');
 const meta = (k, v)=>`<div class="pm-meta-cell"><div class="pm-meta-label">${k}</div><div class="pm-meta-val">${v}</div></div>`; let n = 1; const H = t=>`<h3 class="pcs-report-h3">${n++}. ${t}</h3>`;
 return `
@@ -16959,7 +16995,7 @@ return `
       ${H('SAMPLES · TEST RESULTS (LIMS)')}${brReportSamplesHtml(batch)}
       ${cors ? `${H('CORRECTIONS († 표시한 값)')}${T(['항목','이전 값','바른 값','사유','정정한 사람','시각'], cors)}` : ''}
       ${H('RELEASE SUMMARY (출하 판정 요약)')}${qaReleaseCardHtml(batch, true)}
-      ${H('FINAL APPROVAL')}${T(['의미','서명자',`시각 (${pcsTzLabel()})`], BR_FINAL.map(f=>`<tr><td>${escapeXml(f.label)}</td>${signTd(brFinalInfo(batch, f.key))}</tr>`).join(''))}
+      ${H('FINAL APPROVAL')}${T(['의미','서명자',`시각 (${pcsTzLabel()})`], BR_FINAL.map(f=>`<tr><td>${escapeXml(f.label)}</td>${signTd(brFinalInfo(batch, f.key), f.perm)}</tr>`).join(''))}
       ${H('AUDIT TRAIL (이 배치)')}${brReportAuditHtml(batch)}
       <div class="pcs-report-footer">본 보고서는 PCS Platform에서 ${pcsNowTz()}에 자동 생성되었습니다. 기록 시각은 모두 ${escapeXml(pcsTzLabel())} 기준입니다. · ${escapeXml(batch.code)}</div>
     </div>`;
@@ -18186,6 +18222,8 @@ const pend = smp.filter(s => !s.judge || s.judge === 'pending'), fail = smp.filt
 if(pend.length) add('block', 'samples', `판정이 나지 않은 샘플 ${pend.length}개`, pend.slice(0, 12).map(s => ({ key: s.id, label: s.no, kind: 'sample' })));
 if(fail.length) add('block', 'samples-fail', `종결된 일탈 없이 부적합인 샘플 ${fail.length}개`, fail.slice(0, 12).map(s => ({ key: s.id, label: s.no, kind: 'sample' })));
 if(!pend.length && !fail.length) add('ok', 'samples', smp.length ? `샘플 ${smp.length}개 판정 완료` : '샘플이 없습니다');
+const noTime = smp.filter(s => s.judge && s.judge !== 'pending' && !String(s.takenAt || '').trim());
+if(noTime.length) add('block', 'samples-time', `채취 시각이 없는 샘플 ${noTime.length}개`, noTime.slice(0, 12).map(s => ({ key: s.id, label: s.no, kind: 'sample' })));
 }
 const tags = d.lotIssues || [];
 if(tags.length) add('info', 'tags', `지정 장비와 다른 Tag ${tags.length}건 — ${tags.slice(0, 2).map(t => t.text).join(' · ')}`, goOf(tags, 'field'));
@@ -18285,13 +18323,13 @@ return `<div class="view-head"><div><span class="view-eyebrow">QA · 실사 대�
 function auditOpenFor(o){
 navSidebar('auditTrail');
 const b = o && o.batchId ? (DATA.batchRecords || []).find(x => x.id === o.batchId) : null;
-STATE.auditFilter = { q: (o && o.q) || '', from: '', to: '', user: '', cat: '', shown: AUDIT_PAGE, batch: b ? { id: b.id, code: b.code, pmId: b.pmId } : null, label: (o && o.label) || (b && b.code) || '' };
-STATE.auditQuery = STATE.auditFilter.q; render();
+STATE.auditFilter = { q: '', recQ: (o && o.q) || '', from: '', to: '', user: '', cat: '', role: '', shown: AUDIT_PAGE, batch: b ? { id: b.id, code: b.code, pmId: b.pmId } : null, label: (o && o.label) || (b && b.code) || '' };
+STATE.auditQuery = ''; render();
 }
 function auditOpenForBatch(batchId){ auditOpenFor({ batchId }); }
 function auditOpenForDev(devId){ const d = (DATA.deviations || []).find(x => x.id === devId); if(d) auditOpenFor({ q: d.no, label: `일탈 ${d.no}` }); }
 function auditOpenForText(q, label){ auditOpenFor({ q, label: label || q }); }
-function auditClearRecord(){ const f = auditState(); f.batch = null; f.label = ''; f.q = ''; STATE.auditQuery = ''; render(); }
+function auditClearRecord(){ const f = auditState(); f.batch = null; f.label = ''; f.recQ = ''; render(); }
 function auditRecordChipHtml(f){
 return f.batch || f.label ? `<span class="audit-rec-chip" data-audit-rec>${icon('history')}기록: ${escapeXml(f.label || (f.batch && f.batch.code) || '')}<button aria-label="기록 거르기 풀기" ${pcsOn('click', 'auditClearRecord', [])}>×</button></span>` : '';
 }
@@ -18325,12 +18363,21 @@ finally { ctx.brReportBatchId = keep; }
 const styleTag = document.querySelector('style')?.outerHTML || '';
 return `<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>${escapeXml(b.code)} BR Report</title>${styleTag}<style>body{background:#fff; padding:40px;} .pcs-report-paper{max-width:900px; margin:0 auto;}</style></head><body>${paper}</body></html>`;
 }
-function qaExportPackage(batchId){
+function qaPackagePreview(b, trail){
+const audit = brAuditEntries(trail, b).length, samples = smpBatchRows(b).length, lots = brLotRows(b).length, devs = brDeviationsOf(b.id).length, rs = qaReleaseSummary(b);
+const warn = [];
+if(!audit) warn.push('이 배치의 감사 기록이 0건입니다 — 02_AuditTrail.csv가 머리글만 나갑니다.');
+if(rs.verdict !== 'ready') warn.push(`출하 판정이 보류입니다 (${rs.blocks}가지).`);
+return { files: [['01_BR-Report.html', '단계별 기록·자재 Lot·일탈·샘플·감사추적·최종 승인'], ['02_AuditTrail.csv', `감사 기록 ${audit}건 (이번 내보내기 기록 포함 ${audit + 1}건)`], ['03_Samples.csv', `샘플 ${samples}개`], ['04_Lots.csv', `자재 Lot·장비 ${lots}줄`], ['05_Deviations.csv', `일탈 ${devs}건`]], warn, audit };
+}
+async function qaExportPackage(batchId){
 const b = (DATA.batchRecords || []).find(x => x.id === batchId); if(!b) return;
-const pm = DATA.processMaps.find(p => p.id === b.pmId);
+const pm = DATA.processMaps.find(p => p.id === b.pmId), pv = qaPackagePreview(b, DATA.auditTrail);
+const ok = await uiConfirm(`${b.code} · 상태 ${b.status}\n\n들어갈 파일\n${pv.files.map(([n, t]) => `  · ${n} — ${t}`).join('\n')}${pv.warn.length ? `\n\n⚠ ${pv.warn.join('\n⚠ ')}` : ''}`, { title: '실사 패키지 내보내기', okLabel: 'ZIP 내려받기' });
+if(!ok) return;
+logAudit('Batch Record', '실사 패키지 내보내기', `${b.code} · 파일 6개`, null, ['00_README.txt'].concat(pv.files.map(f => f[0])).join(', '), { batchId: b.id });
 const files = qaPackageFiles(b, { trail: DATA.auditTrail, tz: pcsTzLabel(), at: pcsNow(), by: pcsActor(), pmCode: pm ? pm.code : '', reportHtml: qaBrReportDoc(b) });
 pfdDownloadBlob(new Blob([poZip(files)], { type: 'application/zip' }), pcsExportName('Inspection-Package', { code: b.code, status: b.status, extra: b.mbrVersionLabel, ext: 'zip', ascii: true }));
-logAudit('Batch Record', '실사 패키지 내보내기', `${b.code} · 파일 ${Object.keys(files).length}개`, null, Object.keys(files).join(', '), { batchId: b.id });
 uiToast('실사 패키지(ZIP)를 내려받았습니다', { kind: 'success' });
 }
 
@@ -18479,7 +18526,7 @@ function seedBatchAudit(){
 seedHistoryAudit();
 if((DATA.auditTrail || []).some(a => a.batchId)) return;
 const put = (b, action, detail, oldV, newV, at, by, role, cat, reason) =>
-logAudit(cat || 'Batch Record', action, `${b.code || b.id}: ${detail}`, oldV, newV, { batchId: b.id, at: at || b.startedAt || b.createdAt, by: by || 'system', byRole: role || 'System', reason: reason || '' });
+logAudit(cat || 'Batch Record', action, `${b.code || b.id}: ${detail}`, oldV, newV, { batchId: b.id, at: at || b.startedAt || b.createdAt, by: by ? pcsPersonLabel(by).replace(/ \(.*\)$/, '') : 'system', byRole: role || 'System', reason: reason || '' });
 (DATA.batchRecords || []).forEach(b => {
 if(b.status === 'Draft') return;
 put(b, 'Status Change', `기록 시작 (MBR ${b.mbrVersion || 'v1.0'})`, 'Draft', 'Open', b.startedAt, b.startedBy || 'usr_003', 'Operator');
