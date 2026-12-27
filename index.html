@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="pcs-api-base" content="">
 <meta name="pcs-firebase" content="{&quot;apiKey&quot;:&quot;AIzaSyASB4CKv15IwJUp8pIVKXFtOYwKlY7y1es&quot;,&quot;databaseURL&quot;:&quot;https://pcs-demo-18101-default-rtdb.asia-southeast1.firebasedatabase.app&quot;}">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-MR4veMih1KKMAqD7DpDqAm2eK2askc4tUxTwwG5qJpY=' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-qwjmbGDHr8rf9LzpvMZLJrCmSV0FBpozlm7UpXWorBE=' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>PCS Platform · Process Control System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -2886,6 +2886,13 @@ tr[data-smp-ssr] td{background:#FFF9E6;}
 input.br-expired{border-color:#DC2626;background:#FEF2F2;}
 .qa-go{margin:4px 0 2px 18px;} .qa-go summary{cursor:pointer;font-size:11.5px;color:var(--burgundy-700);} .qa-go .btn{margin:3px 4px 0 0;}
 .br-daily-head-act{display:flex;gap:2px;justify-content:center;margin-top:2px;} .br-daily-head-act .btn{padding:0 5px;min-height:20px;font-size:10px;}
+.ap-row.ap-all{border-bottom:1px solid var(--ink-100); font-size:12.5px;}
+.dev-log-row.expanded td{background:var(--ink-50, #f6f7f9);} .dev-log-detail td{background:#fafbfc; padding:10px 14px !important;}
+.dev-detail-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; font-size:12.5px; margin-bottom:8px;} .dev-detail-grid b{display:block; font-size:11px; color:var(--ink-500); margin-bottom:2px;}
+.dev-detail-hist{font-size:12px; display:flex; flex-direction:column; gap:3px;}
+.dev-chip-btn{cursor:pointer; border:none;}
+.pm-prog-pct{font-size:12px; min-width:36px; text-align:right;} button.pm-prog-chip{cursor:pointer; border:1px dashed var(--ink-200); background:#fff;}
+.br-recent{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:0 0 10px;}
 </style>
 </head>
 <body>
@@ -4028,7 +4035,7 @@ const act = newStatus === 'Completed' ? 'ssr.complete' : 'ssr.approve', may = pc
 ssr.status = newStatus; ssr.history = (ssr.history || []).concat({ status:newStatus, by:pcsActor(), role:pcsRole(), at:pcsNow(), ...(reason ? { reason } : {}), ...(may.self ? { note:PCS_SELF_NOTE } : {}) });
 if(newStatus === 'Approved'){ ssr.approvedBy = pcsActor(); ssr.approvedAt = pcsNow(); ssr.approvedRole = pcsRole(); }
 if(newStatus === 'Rejected'){ ssr.rejectedBy = pcsActor(); ssr.rejectedAt = pcsNow(); }
-logAudit('Supplemental Sample','Status Change',`${ssr.no}: ${old} → ${newStatus} · ${pcsActor()}(${pcsRole()})${reason ? ` · 사유: ${reason}` : ''}${may.self ? ' · ' + PCS_SELF_NOTE : ''}`, old, newStatus);
+logAudit('Supplemental Sample','Status Change',`${ssr.no}: ${old} → ${newStatus} · ${pcsActor()}(${pcsRole()})${may.self ? ' · ' + PCS_SELF_NOTE : ''}`, old, newStatus, reason ? { reason } : undefined);
 
 if(newStatus === 'Approved'){
 const br = DATA.batchRecords.find(b=>b.id===ssr.batchRecordId);
@@ -5186,7 +5193,7 @@ const PCS_ACT = {
 'uo.review':     { label:'검토', roles: PCS_REVIEWERS, apart:['작성'] },
 'uo.approve':    { label:'승인', roles: PCS_APPROVERS, apart:['작성', '검토'] },
 'uo.qa':         { label:'QA 확인', roles: PCS_QA, apart:['작성', '검토', '승인'] },
-'uo.return':     { label:'반려', roles: PCS_REVIEWERS },
+'uo.return':     { label:'반려', roles: PCS_REVIEWERS, apart:['작성'] },
 'uo.revise':     { label:'재작업 시작', roles: PCS_AUTHORS },
 'pm.submit':     { label:'검토 요청', roles: PCS_AUTHORS },
 'pm.review':     { label:'검토', roles: PCS_REVIEWERS, apart:['작성'] },
@@ -5205,7 +5212,7 @@ const PCS_ACT = {
 'br.record':     { label:'기록', roles: ['Operator', 'Supervisor', 'Manager', 'Admin'] },
 'br.return':     { label:'작업으로 돌려보내기', roles: PCS_REVIEWERS },
 'br.close':      { label:'배치 종료', roles: PCS_QA },
-'dev.close':     { label:'Deviation 종결', roles: PCS_QA },
+'dev.close':     { label:'Deviation 종결', roles: PCS_QA, apart:['조사'] },
 'ssr.approve':   { label:'추가 샘플 승인', roles: PCS_REVIEWERS, apart:['요청'] },
 'ssr.complete':  { label:'추가 샘플 완료', roles: ['Operator', 'Supervisor', 'Manager', 'QA', 'Admin'] },
 };
@@ -5217,6 +5224,7 @@ if(mine.length && role !== 'Admin') return { ok:false, reason:`${R.label}: ${min
 return { ok:true, reason:'', self: mine.length > 0 };
 }
 const PCS_SELF_NOTE = '셀프 승인(Admin)';
+function pcsPersonLabel(v){ const p = (DATA.peopleMaster || []).find(x => x.id === v || x.name === v); return p ? `${p.name}${p.dept ? ` (${p.dept})` : ''}` : String(v || ''); }
 function pcsRole(){ return (STATE.auth && STATE.auth.role) || ''; }
 function pcsActor(){ return (STATE.auth && (STATE.auth.displayName || STATE.auth.id)) || 'system'; }
 function pcsMay(act, prior){ return pcsActCheck(act, pcsRole(), pcsActor(), prior); }
@@ -5433,7 +5441,9 @@ document.getElementById('navGroup').innerHTML = NAV_ITEMS.map(n=>`
 }
 
 function navGoTab(tab){
-if(tab.id === STATE.activeTabId && (tab.path || []).length > 1){ tab.path = tab.path.slice(0, 1); render(); const vc = document.querySelector('.view-container'); if(vc) vc.scrollTo(0, 0); return; }
+const deep = (tab.path || []).length > 1;
+if(deep) tab.path = tab.path.slice(0, 1);
+if(tab.id === STATE.activeTabId){ render(); const vc = document.querySelector('.view-container'); if(vc) vc.scrollTo(0, 0); return; }
 switchTab(tab.id);
 }
 let navSidebarDownAt = 0;
@@ -5597,9 +5607,28 @@ if(typeof pcsPresenceAfterRender === 'function') pcsPresenceAfterRender();
 }
 
 
-var PCS_APP_VERSION = 'v176';
+var PCS_APP_VERSION = 'v177';
 
 const PCS_RELEASE_NOTES = [
+{ version: 'v177', date: '2026-12-27', title: "PM·결재·일탈 바로잡기 (반려 직무 분리, 결재 창, 일탈 담당·기한·종결 요건, 추가 샘플 한꺼번에, 진행률·대기 현황·요약 내보내기, 시드 감사 추적)",
+items: [
+"결재 묶음 반려도 상신한 사람 본인은 못 합니다 — 승인과 같은 직무 분리(6-F-02). Admin은 지금처럼 셀프로 남습니다.",
+"결재 창에서 체크해도 목록이 맨 위로 튀지 않고, 목록이 화면 높이에 맞게 길어졌으며 '전체 선택'과 머리의 '반려 n건'이 생겼습니다(6-F-11, 6-E-04, 6-F-15).",
+"결재 창의 '검토 시트'는 창을 닫고 시트를 보여 주며, 시트 위 '결재 창으로'로 돌아갑니다(6-F-12). 시트 끝에 검토 의견 표(위치·의견·상태·작성)가 붙고, '내게 온 할 일'에도 의견 위치가 나옵니다(6-F-13).",
+"반려 사유를 적으면 그 UO의 검토 의견(열림)으로도 남습니다 — 같은 내용을 두 번 적지 않습니다(6-E-03).",
+"일탈에 담당자·조치 기한·단계(조사 전/조사·CAPA/종결)가 생겼습니다. '조사 시작' 때 담당·기한을 함께 받고, 배치 화면의 '담당·기한'으로 바꿉니다. 대장에는 담당·단계·기한 열, 기한 지남(붉게)·담당자 없음 칩, 기한 지난 것만 거르기가 생겼습니다(6-F-05).",
+"일탈 대장 줄을 누르면 그 자리에서 내용·경과·근본원인·CAPA가 펼쳐지고, '기록 보기'로 배치의 일탈 기록에 갑니다(6-E-05). CSV에도 단계·담당·기한·근본원인·품질영향·CAPA가 들어갑니다.",
+"일탈 종결은 근본원인 분류·품질영향 평가·CAPA(없으면 '해당 없음')를 받고 'Deviation Closure Approval' 전자서명으로 합니다. 조사를 시작한 사람은 종결하지 못합니다(7-F-08).",
+"추가 샘플 목록: 요청자가 People Master 이름(부서)으로 나오고, '처리' 열(승인·반려자·시각·사유)이 생겼습니다(6-F-08). 상태 거르기, 줄 고르기, '선택 승인/반려'(사유 한 번)로 한꺼번에 처리합니다(6-E-01). 요청 줄에는 승인·반려 단추가 바로 있고, 권한이 없으면 꺼진 채 이유를 보입니다.",
+"추가 샘플 승인·반려 사유는 감사 추적의 '사유' 칸에 들어갑니다(6-F-10).",
+"대시보드 과제 진행에 진행률 %(UO 승인·WI 발행 반반)·열린 일탈·마지막 변경일·목표일(누르면 정함, 지나면 붉게)이 붙었습니다(6-F-07).",
+"대시보드에 '사람별 대기 현황'(결재 차례·맡은 일탈·답을 기다리는 의견·승인 대기 추가 샘플·가장 오래 기다림)이 생겼습니다(6-E-02).",
+"'오늘자 요약 내보내기'로 KPI·과제 진행·대기 현황·열린 일탈을 Excel(불러오지 못하면 CSV)로 받습니다(6-E-06).",
+"시드 기록의 감사 추적: 서명은 'E-Signature' 분류로, 일탈은 그 경과(사람·시각·메모)대로, Process Map 회람·UO 기존 승인본·추가 샘플 요청/처리도 '(기존 기록)'으로 남습니다(6-F-09).",
+"시드 배치마다 자재 Lot·유효기한이 다르고 Lot 기록자·시각이 남습니다. 화면에서 Lot을 적어도 기록자·시각이 남습니다(7-F-05).",
+"왼쪽 메뉴는 다른 화면에 있다가 눌러도 그 메뉴의 목록으로 갑니다. BR Master 목록 위에 '최근 연 배치'가 나옵니다(6-F-14, 7-E-05).",
+],
+try: ["Dashboard → 과제 진행 → '목표일 정하기' · '오늘자 요약 내보내기' · 사람별 대기 현황", "Deviation 대장 → 줄 누르기(펼침) → '조치 기한 지남' 칩 → '기록 보기' → 담당·기한 → 종결(근본원인·CAPA·전자서명)", "Supplemental Sample → 상태 'Requested' → '요청 상태 모두 고르기' → 선택 승인", "Process Map(DW-TOZ) → 결재 묶음 → 목록 내려 체크 → 전체 선택 → 선택 반려 → '검토 시트' → '결재 창으로'"] },
 { version: 'v176', date: '2026-12-27', title: "작업자·Batch Record 바로잡기 (기준 밖 서명 막기, 유효기한·Tag 점검, 단위 경고, 출하 판정 바로가기, 날짜별 기록 편집)",
 items: [
 "기준 밖 값(날짜별 기록 포함)이나 유효기한 지난 자재가 있는 단계는 일탈을 먼저 기록해야 서명됩니다(5-F-03). 서명 칸에 기준 밖 항목마다 '일탈 기록' 단추가 붙고, 누르면 그 기록과 이어진 일탈 창이 열립니다.",
@@ -6505,6 +6534,7 @@ return `
     ${renderDashboardStatCards()}
     ${renderDashboardProgress()}
     ${rcTodoHtml()}
+    ${renderDashboardWaiting()}
     ${brTodayHtml()}
     <div class="dash-two-col">
       <div>${renderDashboardWorkQueue()}</div>
@@ -11924,7 +11954,9 @@ return out;
 function openUoReviewSheet(nodeId){
 const n = uoNode(nodeId);
 if(!n) return;
-goTo('uoReviewSheet', { nodeId, pmId: n.pmId }, { label: '검토 시트', tag: 'REV' });
+const apId = STATE.apView && STATE.apView.id;
+if(apId){ closeGlobalModal(); STATE.apView = null; }
+goTo('uoReviewSheet', { nodeId, pmId: n.pmId, fromAp: apId || null }, { label: '검토 시트', tag: 'REV' });
 }
 function rsTable(caption, head, rows){
 if(!rows.length) return `<div class="rs-block"><div class="field-label">${escapeXml(caption)}</div><p class="mb-uo-sub">없습니다.</p></div>`;
@@ -11948,6 +11980,7 @@ return `
       <div class="view-actions">
         <button class="btn" data-rs-pm ${pcsOn('click', 'openProcessMapInNewTab', [m.pm.id])}>${icon('workflow')} Process Map</button>
         <button class="btn" data-rs-review ${pcsOn('click', 'rcTodoOpen', [m.pm.id, m.node.id])}>${icon('info')} 검토 의견</button>
+        ${(getActiveTab().ctx || {}).fromAp ? `<button class="btn btn-primary" data-rs-back-ap ${pcsOn('click', 'apOpenModal', [getActiveTab().ctx.fromAp])}>결재 창으로</button>` : ''}
       </div>
     </div>
     ${m.returned ? `<div class="rc-returned" data-rs-returned><b>반려됨</b> — ${escapeXml(m.returned.reason)}<span class="mb-uo-sub"> · ${escapeXml(m.returned.by)} ${escapeXml(m.returned.at)}</span></div>` : ''}
@@ -11975,6 +12008,7 @@ return `
         </div>`).join('') : `<p class="mb-uo-sub">지시서 단계가 없습니다.</p>`}
       </div>
       ${(m.checks || []).length ? rsTable('PFD 점검', ['상태', '내용'], m.checks.map(c => [c.level || c.kind || '', c.msg || c.text || ''])) : ''}
+      <div data-rs-comments>${rsTable('검토 의견', ['위치', '의견', '상태', '작성'], (m.comments || []).map(c => [rcTargetText(c) || 'Unit Operation', c.text, rcStatusLabel(c.status), `${c.by || ''} ${c.at || ''}`.trim()]))}</div>
     </div>`;
 }
 
@@ -13358,12 +13392,16 @@ function renderSuppSampleRequest(){
 getActiveTab().ctx.navKey = 'suppSampleReq';
 const query = (STATE.masterSearch['ssr']||'').trim().toLowerCase();
 const all = DATA.supplementalSampleRequests || [];
-const items = query ? all.filter(r=>`${r.no} ${r.sampleType} ${r.test} ${r.batchRecordId} ${r.unitOperationId}`.toLowerCase().includes(query)) : all;
+const sf = ssrUiState();
+const items = ssrFilterRows(all, query, sf.status);
+const pick = sf.picked;
 
 const rows = items.map(r=>{
 const br = DATA.batchRecords.find(b=>b.id===r.batchRecordId);
 const node = DATA.nodes.find(n=>n.id===r.unitOperationId);
-return `<tr>
+const act = ssrRowActs(r);
+return `<tr data-ssr-row="${escapeXmlAttr(r.id)}">
+      <td><input type="checkbox" aria-label="${escapeXmlAttr(r.no)} 고르기" data-ssr-pick="${escapeXmlAttr(r.id)}" ${r.status === 'Requested' ? '' : 'disabled title="요청 상태만 한꺼번에 처리합니다"'} ${pick.has(r.id) ? 'checked' : ''} ${pcsOn('change', 'ssrTogglePick', [r.id])}></td>
       <td class="cell-mono">${r.no}</td>
       <td>${escapeXml(r.sampleType)}</td>
       <td>${escapeXml(Array.isArray(r.test)?r.test.join(', '):r.test)}</td>
@@ -13375,8 +13413,10 @@ return `<tr>
       <td>${escapeXml(node?node.name:r.unitOperationId)}</td>
       <td class="cell-mono">${r.stepNumber ? 'Step '+r.stepNumber : '-'}</td>
       <td><span class="badge ${SSR_STATUS_BADGE[r.status]||'badge-gray'}"><span class="badge-dot"></span>${r.status}</span></td>
-      <td class="cell-mono" style="font-size:11px;">${escapeXml(r.requestedBy||'-')}<br>${r.requestedAt||'-'}${r.reason ? `<br><span title="요청 사유">${escapeXml(r.reason)}</span>` : ''}</td>
+      <td style="font-size:11px;" data-ssr-requester>${escapeXml(pcsPersonLabel(r.requestedBy)||'-')}<br><span class="cell-mono">${r.requestedAt||'-'}</span>${r.reason ? `<br><span title="요청 사유">${escapeXml(r.reason)}</span>` : ''}</td>
+      <td style="font-size:11px;" data-ssr-done>${(() => { const p = ssrProcessedOf(r); return p ? `${escapeXml(p.label)} · ${escapeXml(pcsPersonLabel(p.by))}${p.role ? ` (${escapeXml(p.role)})` : ''}<br><span class="cell-mono">${escapeXml(p.at || '')}</span>${p.reason ? `<br><span title="처리 사유">${escapeXml(p.reason)}</span>` : ''}` : '<span class="mb-uo-sub">대기</span>'; })()}</td>
       <td><div class="master-row-actions">
+        ${act.map(a => `<button class="btn btn-sm ${a.status === 'Approved' ? 'btn-primary' : ''}" data-ssr-act="${a.status}" ${a.ok ? `data-on-click="submitSSRStatusChange" data-a-click="${pcsArgs([String(r.id), a.status])}"` : `disabled title="${escapeXmlAttr(a.why)}"`}>${escapeXml(a.label)}</button>`).join('')}
         <button class="btn btn-sm" data-on-click="editSuppSampleReq" data-a-click="${pcsArgs([String(r.id)])}">${icon('edit')}</button>
         <button class="btn btn-sm" title="이 요청의 전체 이력" aria-label="이 요청의 전체 이력" data-ssr-history="${escapeXmlAttr(r.id)}" ${pcsOn('click', 'auditOpenForText', [r.no, `SSR ${r.no}`])}>${icon('history')}</button>
         <button class="btn btn-sm" data-on-click="deleteSuppSampleReq" data-a-click="${pcsArgs([String(r.id)])}">${icon('trash')}</button>
@@ -13395,11 +13435,56 @@ return `
         <button class="btn btn-primary" data-on-click="addSuppSampleReq">${icon('plus')}<span style="margin-left:4px;">신규 요청</span></button>
       </div>
     </div>
-    <div class="search-bar" style="max-width:360px; margin-bottom:14px;">${icon('search')}<input id="ssrSearchInput" placeholder="검색…" value="${query||''}" data-on-input="render_f5b663"></div>
+    <div class="audit-filters" data-ssr-tools>
+      <div class="search-bar" style="max-width:300px;">${icon('search')}<input id="ssrSearchInput" placeholder="번호·샘플·시험·사람…" value="${query||''}" data-on-input="render_f5b663"></div>
+      <label class="audit-f"><span>상태</span><select data-ssr-status-filter ${pcsOn('change', 'pcsCallWithValue', ['ssrSetStatusFilter'])}><option value="">전체 (${all.length})</option>${Object.keys(SSR_STATUS_BADGE).map(s => `<option value="${s}" ${sf.status === s ? 'selected' : ''}>${s} (${all.filter(r => r.status === s).length})</option>`).join('')}</select></label>
+      <button class="btn btn-sm" data-ssr-pick-all ${pcsOn('click', 'ssrPickAll', [])}>요청 상태 모두 고르기</button>
+      <button class="btn btn-sm btn-primary" data-ssr-bulk="Approved" ${pick.size ? '' : 'disabled'} ${pcsOn('click', 'ssrBulkUi', ['Approved'])}>선택 승인 (${pick.size})</button>
+      <button class="btn btn-sm" data-ssr-bulk="Rejected" ${pick.size ? '' : 'disabled'} ${pcsOn('click', 'ssrBulkUi', ['Rejected'])}>선택 반려 (${pick.size})</button>
+      <span class="audit-count">${items.length}건 / 전체 ${all.length}건</span></div>
     <div class="data-table-wrap ssr-table-wrap" data-ssr-table-wrap><table class="data-table ssr-table">
-      <thead><tr><th>No.</th><th>Sample Type</th><th>Test</th><th>Qty</th><th>Container</th><th>Frequency</th><th>Storage</th><th>Batch Record</th><th>Unit Operation</th><th>Step #</th><th>Status</th><th>요청(사람·시각·사유)</th><th>Action</th></tr></thead>
-      <tbody>${rows || `<tr><td colspan="13" style="text-align:center; color:var(--ink-400); padding:24px;">등록된 Supplemental Sample Request가 없습니다.</td></tr>`}</tbody>
+      <thead><tr><th></th><th>No.</th><th>Sample Type</th><th>Test</th><th>Qty</th><th>Container</th><th>Frequency</th><th>Storage</th><th>Batch Record</th><th>Unit Operation</th><th>Step #</th><th>Status</th><th>요청(사람·시각·사유)</th><th>처리(사람·시각·사유)</th><th>Action</th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="15" style="text-align:center; color:var(--ink-400); padding:24px;">등록된 Supplemental Sample Request가 없습니다.</td></tr>`}</tbody>
     </table></div>`;
+}
+function ssrUiState(){ if(!STATE.ssrUi) STATE.ssrUi = { status: '', picked: new Set() }; return STATE.ssrUi; }
+function ssrFilterRows(all, q, status){
+return (all || []).filter(r => (!status || r.status === status) && (!q || `${r.no} ${r.sampleType} ${Array.isArray(r.test) ? r.test.join(' ') : r.test} ${r.batchRecordId} ${r.unitOperationId} ${pcsPersonLabel(r.requestedBy)} ${r.approvedBy || ''} ${r.rejectedBy || ''}`.toLowerCase().includes(q)));
+}
+function ssrProcessedOf(r){
+const h = (r.history || []).filter(x => ['Approved', 'Rejected', 'Completed'].includes(x.status)).slice(-1)[0];
+if(h) return { label: { Approved: '승인', Rejected: '반려', Completed: '완료' }[h.status], by: h.by, role: h.role || '', at: h.at, reason: h.reason || '' };
+if(r.status === 'Approved' && r.approvedBy) return { label: '승인', by: r.approvedBy, role: r.approvedRole || '', at: r.approvedAt, reason: '' };
+if(r.status === 'Rejected' && r.rejectedBy) return { label: '반려', by: r.rejectedBy, role: '', at: r.rejectedAt, reason: '' };
+return null;
+}
+function ssrRowActs(r){
+const prior = [{ step: '요청', by: r.requestedBy }], m = act => pcsMay(act, prior);
+const one = (status, label, act) => { const k = m(act); return { status, label, ok: k.ok, why: k.reason }; };
+if(r.status === 'Requested') return [one('Approved', '승인', 'ssr.approve'), one('Rejected', '반려', 'ssr.approve')];
+if(r.status === 'Approved') return [one('Completed', '완료', 'ssr.complete')];
+return [];
+}
+function ssrSetStatusFilter(v){ const s = ssrUiState(); s.status = v || ''; s.picked = new Set(); render(); }
+function ssrTogglePick(id){ const s = ssrUiState(); if(s.picked.has(id)) s.picked.delete(id); else s.picked.add(id); render(); }
+function ssrPickAll(){ const s = ssrUiState(), q = (STATE.masterSearch['ssr'] || '').trim().toLowerCase(); const ids = ssrFilterRows(DATA.supplementalSampleRequests, q, s.status).filter(r => r.status === 'Requested').map(r => r.id); s.picked = s.picked.size === ids.length ? new Set() : new Set(ids); render(); }
+function ssrBulkSetStatus(ids, status, reason){
+const out = { done: 0, skipped: [] };
+(ids || []).forEach(id => { const r = (DATA.supplementalSampleRequests || []).find(x => x.id === id); if(!r) return;
+const may = pcsMay('ssr.approve', [{ step: '요청', by: r.requestedBy }]);
+if(r.status !== 'Requested') out.skipped.push({ no: r.no, why: `이미 ${r.status}` });
+else if(!may.ok) out.skipped.push({ no: r.no, why: may.reason });
+else if(store.setSSRStatus(id, status, reason)) out.done++; else out.skipped.push({ no: r.no, why: '바꾸지 못함' }); });
+return out;
+}
+async function ssrBulkUi(status){
+const s = ssrUiState(), ids = [...s.picked]; if(!ids.length) return;
+const r = await uiForm({ title: `${ids.length}건 ${status === 'Approved' ? '승인' : '반려'}`, okLabel: status === 'Approved' ? '승인' : '반려', message: `처리자로 기록될 사람: ${pcsActor()} (${pcsRole()}) — 사유는 고른 요청 모두에 같이 남습니다.`,
+fields: [{ key: 'reason', label: status === 'Approved' ? '승인 사유·조건' : '반려 사유', type: 'textarea', required: status === 'Rejected' }] });
+if(!r) return;
+const o = ssrBulkSetStatus(ids, status, String(r.reason || '').trim()); s.picked = new Set(); render();
+if(o.skipped.length) uiAlert(`${o.done}건 처리 · ${o.skipped.length}건은 그대로:\n${o.skipped.map(x => `· ${x.no} — ${x.why}`).join('\n')}`, { title: '추가 샘플 한꺼번에 처리' });
+else uiToast(`${o.done}건을 ${status === 'Approved' ? '승인' : '반려'}했습니다`, { kind: 'success' });
 }
 function addSuppSampleReq(){
 STATE._ssrModal = { mode:'create', draft:{ sampleType:'', test:[], qty:'', container:'', frequency:'필요 시', storage:'', batchRecordId:'', unitOperationId:'', stepNumber:'' }, _testSearch:'' };
@@ -13457,7 +13542,7 @@ const q = DATA.supplementalSampleRequests.find(r=>r.id === ssrId); if(q && !pcsM
 let reason = '';
 if(q && (newStatus === 'Approved' || newStatus === 'Rejected')){
 const r = await uiForm({ title: newStatus === 'Approved' ? '추가 샘플 승인' : '추가 샘플 반려', okLabel: newStatus === 'Approved' ? '승인' : '반려',
-message: `${q.no} · ${q.sampleType || ''}\n요청: ${q.requestedBy || ''} · 승인자로 기록될 사람: ${pcsActor()} (${pcsRole()})`,
+message: `${q.no} · ${q.sampleType || ''}\n요청: ${pcsPersonLabel(q.requestedBy) || ''} · 승인자로 기록될 사람: ${pcsActor()} (${pcsRole()})`,
 fields: [{ key:'reason', label: newStatus === 'Approved' ? '승인 사유·조건' : '반려 사유', type:'textarea', required: newStatus === 'Rejected' }] });
 if(!r) return;
 reason = String(r.reason || '').trim();
@@ -15438,6 +15523,7 @@ return `
       </div>
       <div class="view-actions"><button class="btn btn-sm" data-on-click="render_5013ab">${STATE._laneCollapsed?'▸ 레인 펼치기':'▾ 레인 접기'}</button></div>
     </div>
+    ${(() => { const rec = (STATE.recentBatches || []).map(id => DATA.batchRecords.find(b => b.id === id)).filter(Boolean); return rec.length ? `<div class="br-recent" data-br-recent><span class="mb-uo-sub">최근 연 배치</span>${rec.map(b => `<button class="btn btn-sm" data-br-recent-open="${escapeXmlAttr(b.id)}" ${pcsOn('click', 'openBatchRecordFromMaster', [b.id])}><span class="mono">${escapeXml(b.code)}</span> ${brStatusBadge(b.status)}</button>`).join('')}</div>` : ''; })()}
     <div class="dash-grid br-lane-grid">
       <div class="dash-col">
         <div class="dash-col-head">Client</div>
@@ -15486,6 +15572,7 @@ return `
 }
 function openBatchRecordFromMaster(batchId){
 const batch = DATA.batchRecords.find(b=>b.id===batchId); if(!batch) return;
+brRememberRecent(batchId);
 const tab = getActiveTab();
 tab.path = [{view:'brMasterList',label:'BR Master',tag:'BR'},{view:'batchSection',label:batch.code,tag:batch.code}];
 tab.ctx = {...tab.ctx, batchId, sectionIdx:0};
@@ -16168,9 +16255,11 @@ logAudit('Batch Record', 'Record Value', `${b.code} · ${brValueLabel(b, key)}`,
 validateData(DATA);
 return true;
 }
+function brRememberRecent(batchId){ STATE.recentBatches = [batchId].concat((STATE.recentBatches || []).filter(x => x !== batchId)).slice(0, 5); }
 function openBatchRecord(batchId){
 const batch = DATA.batchRecords.find(b=>b.id===batchId);
 if(!batch) return;
+brRememberRecent(batchId);
 goTo('batchSection', { batchId, sectionIdx:0 }, { tag: batch.code, replace:false });
 }
 function getActiveBatch(){
@@ -17412,6 +17501,7 @@ const cur = b.lots[key] || (b.lots[key] = {});
 if((cur[field] || '') === v) return false;
 const old = cur[field] || '';
 if(v) cur[field] = v; else delete cur[field];
+cur.by = pcsActor(); cur.at = pcsNow();
 if(String(reason || '').trim()){
 logAudit('Batch Record', 'Correct', `${b.code} · ${row.nodeName} · ${row.item.name} · ${field} 정정 — ${String(reason).trim()}`, old, v, { batchId: b.id, key });
 validateData(DATA); pcsSaveSoon(); return true;
@@ -17473,6 +17563,29 @@ return `${b ? b.code : 'BR'}-DEV-${String(n).padStart(2, '0')}`;
 }
 var DEV_CLASSES = [['minor', 'Minor (품질 영향 없음)'], ['major', 'Major (품질 영향 가능)'], ['critical', 'Critical (품질 영향 확실)']];
 var DEV_STATUSES = ['Open', 'Under Review', 'Closed'];
+var DEV_ROOT_CAUSES = ['사람 (작업 실수)', '설비·장비', '자재', '방법·절차', '환경', '원인 불명 (조사 후 종결)'];
+var DEV_IMPACTS = ['품질 영향 없음', '영향 가능 — 평가 후 수용', '품질 영향 있음 — 처분 필요'];
+function devStageOf(d){ return !d ? '' : d.status === 'Closed' ? '종결' : d.status === 'Under Review' ? '조사·CAPA' : '조사 전'; }
+function devOverdue(d, today){ return !!(d && d.status !== 'Closed' && d.dueDate && String(today || '').slice(0, 10) > d.dueDate); }
+function devPriorOf(d){ return ((d && d.history) || []).filter(h => h.status === 'Under Review').slice(-1).map(h => ({ step: '조사', by: h.by })); }
+function devCloseMissing(o){
+const m = [], x = o || {};
+if(!DEV_ROOT_CAUSES.includes(x.rootCause)) m.push('근본원인 분류');
+if(!DEV_IMPACTS.includes(x.impact)) m.push('품질영향 평가');
+if(!String(x.capa || '').trim()) m.push('CAPA (없으면 "해당 없음")');
+return m;
+}
+function brSetDeviationMeta(devId, patch){
+const d = (DATA.deviations || []).find(x => x.id === devId);
+if(!d || d.status === 'Closed' || !(pcsMay('br.record').ok || pcsMay('dev.close').ok)) return false;
+const p = patch || {}, changes = [];
+if('assignee' in p && String(p.assignee || '') !== String(d.assignee || '')){ changes.push(['담당자', d.assignee || '', p.assignee || '']); d.assignee = String(p.assignee || ''); }
+if('dueDate' in p){ const v = p.dueDate ? brNormDate(p.dueDate) : ''; if(p.dueDate && !v) return false; if(v !== (d.dueDate || '')){ changes.push(['기한', d.dueDate || '', v]); d.dueDate = v; } }
+if(!changes.length) return false;
+changes.forEach(([k, o, n]) => logAudit('Deviation', 'Update', `${d.no} · ${k}: ${k === '담당자' ? pcsPersonLabel(o) || '(없음)' : o || '(없음)'} → ${k === '담당자' ? pcsPersonLabel(n) || '(없음)' : n || '(없음)'}`, o, n, { batchId: d.batchId }));
+validateData(DATA); pcsSaveSoon();
+return true;
+}
 function brAddDeviation(batchId, o){
 const b = DATA.batchRecords.find(x => x.id === batchId);
 if(!b || !pcsMay('br.record').ok) return null;
@@ -17488,16 +17601,20 @@ validateData(DATA);
 pcsSaveSoon();
 return d.id;
 }
-function brSetDeviationStatus(devId, status, note){
+function brSetDeviationStatus(devId, status, note, o){
 const d = (DATA.deviations || []).find(x => x.id === devId);
 if(!d || !DEV_STATUSES.includes(status) || d.status === status) return false;
-if(status === 'Closed' && !pcsMay('dev.close').ok) return false;
+const may = status === 'Closed' ? pcsMay('dev.close', devPriorOf(d)) : null;
+if(may && !may.ok) return false;
 if(!String(note || '').trim()) return false;
+if(status === 'Closed' && devCloseMissing(o).length) return false;
 const old = d.status;
 d.status = status;
-d.history = (d.history || []).concat({ status, by: pcsActor(), at: pcsNow(), note: String(note).trim() });
-if(status === 'Closed'){ d.closedBy = pcsActor(); d.closedAt = pcsNow(); }
-logAudit('Deviation', 'Status Change', `${d.no}: ${old} → ${status}`, old, status, { batchId: d.batchId, reason: String(note || '').trim() });
+d.history = (d.history || []).concat({ status, by: pcsActor(), role: pcsRole(), at: pcsNow(), note: String(note).trim() });
+if(status === 'Under Review'){ d.investigator = pcsActor(); if(o && o.assignee) d.assignee = String(o.assignee); if(o && o.dueDate && brNormDate(o.dueDate)) d.dueDate = brNormDate(o.dueDate); }
+if(status === 'Closed'){ d.closedBy = pcsActor(); d.closedAt = pcsNow(); d.rootCause = o.rootCause; d.impact = o.impact; d.capa = String(o.capa).trim();
+if(o.sign) d.closeSign = { meaning: 'Deviation Closure Approval', by: pcsActor(), role: pcsRole(), at: pcsNow(), self: !!may.self }; }
+logAudit('Deviation', 'Status Change', `${d.no}: ${old} → ${status}${status === 'Closed' ? ` · 근본원인 ${d.rootCause} · ${d.impact} · CAPA ${d.capa}${may.self ? ' · ' + PCS_SELF_NOTE : ''}` : ''}`, old, status, { batchId: d.batchId, reason: String(note || '').trim() });
 validateData(DATA);
 pcsSaveSoon();
 return true;
@@ -17604,12 +17721,14 @@ const rows = list.map(d => `<tr data-br-dev="${escapeXmlAttr(d.id)}">
       <td>${escapeXml(d.label || '-')}</td><td>${escapeXml(d.description)}</td>
       <td><span class="badge ${d.status === 'Closed' ? 'badge-green' : d.status === 'Under Review' ? 'badge-amber' : 'badge-red'}"><span class="badge-dot"></span>${escapeXml(d.status)}</span></td>
       <td class="mono" style="font-size:11px;">${escapeXml(d.raisedBy || '')}<br>${escapeXml(d.raisedAt || '')}</td>
-      <td>${d.status !== 'Closed' ? `<button class="btn btn-sm" data-br-dev-next ${pcsOn('click', 'brDeviationNextUi', [d.id])}>${d.status === 'Open' ? '검토 중으로' : '종결'}</button>` : ''}</td></tr>`).join('')
-|| `<tr><td colspan="7" style="text-align:center; padding:14px; color:var(--ink-400);">기록된 일탈이 없습니다.</td></tr>`;
+      <td style="font-size:11px;" data-br-dev-owner>${escapeXml(pcsPersonLabel(d.assignee) || '-')}<br><span class="${devOverdue(d, pcsNow()) ? 'dev-overdue' : 'mono'}">${escapeXml(d.dueDate ? '기한 ' + d.dueDate : '')}</span></td>
+      <td style="font-size:11px;">${d.status === 'Closed' ? `${escapeXml(d.closedBy || '')}<br>${escapeXml(d.closedAt || '')}${d.rootCause ? `<div class="mb-uo-sub" data-br-dev-capa>${escapeXml(d.rootCause)} · ${escapeXml(d.impact || '')} · CAPA ${escapeXml(d.capa || '')}</div>` : ''}${d.closeSign ? '<div class="mb-uo-sub">✍ 전자서명</div>' : ''}` : ''}</td>
+      <td style="white-space:nowrap;">${d.status !== 'Closed' ? `<button class="btn btn-sm" data-br-dev-next ${pcsOn('click', 'brDeviationNextUi', [d.id])}>${d.status === 'Open' ? '조사 시작' : '종결'}</button> <button class="btn btn-sm" title="담당자·기한" data-br-dev-meta ${pcsOn('click', 'brDeviationMetaUi', [d.id])}>담당·기한</button>` : ''}</td></tr>`).join('')
+|| `<tr><td colspan="9" style="text-align:center; padding:14px; color:var(--ink-400);">기록된 일탈이 없습니다.</td></tr>`;
 return `<div class="field-group" data-br-devs><div class="field-label">${icon('info')}Deviation (${list.length})
       ${can ? `<button class="btn btn-sm" style="margin-left:auto;" data-br-dev-add ${pcsOn('click', 'brAddDeviationUi', [b.id, '', ''])}>${icon('plus')}<span style="margin-left:4px;">일탈 기록</span></button>` : ''}</div>
     ${oos.length ? `<div class="wi-check bad" data-br-oos>⛔ 기준 밖 기록 ${oos.length}건 — ${escapeXml(oos.slice(0, 3).map(o => o.label).join(' · '))}${oos.length > 3 ? ` 외 ${oos.length - 3}건` : ''}${can ? ' · 일탈로 남기세요' : ''}</div>` : ''}
-    <table class="wi-sampling-table"><thead><tr><th>No.</th><th>등급</th><th>대상</th><th>내용</th><th>상태</th><th>기록</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    <table class="wi-sampling-table"><thead><tr><th>No.</th><th>등급</th><th>대상</th><th>내용</th><th>상태</th><th>기록</th><th>담당 · 기한</th><th>종결</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 function brDevTargetOptions(b){
 const base = k => String(k || '').split('@')[0];
@@ -17637,14 +17756,43 @@ if(brAddDeviation(batchId, { description: r.description, classification: r.class
 render(); uiToast(useKey ? '일탈을 기록하고 기준 밖 기록과 이었습니다' : '일탈을 기록했습니다');
 }
 }
+const devPeopleOptions = cur => [{ value: '', label: '(지정 안 함)' }].concat((DATA.peopleMaster || []).map(p => ({ value: p.id, label: pcsPersonLabel(p.id) })))
+.concat(cur && !(DATA.peopleMaster || []).some(p => p.id === cur) ? [{ value: cur, label: cur }] : []);
 async function brDeviationNextUi(devId){
 const d = (DATA.deviations || []).find(x => x.id === devId);
 if(!d) return;
 const next = d.status === 'Open' ? 'Under Review' : 'Closed';
-if(next === 'Closed' && !pcsMayOrTell('dev.close')) return;
-const note = await uiPrompt('', '', { title: `일탈 ${next === 'Closed' ? '종결' : '검토 시작'}`, label: next === 'Closed' ? '종결 사유·조치' : '검토 내용', okLabel: '확인' });
-if(!note || !note.trim()) return;
-if(brSetDeviationStatus(devId, next, note)) render(); else uiAlert('상태를 바꾸지 못했습니다(권한 또는 사유).', { title: 'Deviation' });
+if(next === 'Closed' && !pcsMayOrTell('dev.close', devPriorOf(d))) return;
+if(next === 'Under Review'){
+const r = await uiForm({ title: `일탈 ${d.no} — 조사 시작`, okLabel: '조사 시작', fields: [
+{ key: 'note', label: '조사 계획·검토 내용', type: 'textarea', required: true },
+{ key: 'assignee', label: '담당자', type: 'select', value: d.assignee || '', options: devPeopleOptions(d.assignee) },
+{ key: 'dueDate', label: '조치 기한 (YYYY-MM-DD)', value: d.dueDate || '', placeholder: 'YYYY-MM-DD' }] });
+if(!r || !String(r.note || '').trim()) return;
+if(r.dueDate && !brNormDate(r.dueDate)){ uiAlert('기한은 YYYY-MM-DD로 적어 주세요.', { title: 'Deviation' }); return; }
+if(brSetDeviationStatus(devId, next, r.note, { assignee: r.assignee, dueDate: r.dueDate })) render(); else uiAlert('상태를 바꾸지 못했습니다(권한 또는 사유).', { title: 'Deviation' });
+return;
+}
+const r = await uiForm({ title: `일탈 ${d.no} — 종결`, okLabel: '다음: 전자서명', message: d.investigator ? `조사 시작: ${d.investigator} — 종결은 다른 사람이 합니다.` : '', fields: [
+{ key: 'rootCause', label: '근본원인 분류', type: 'select', value: d.rootCause || '', options: [{ value: '', label: '(고르세요)' }].concat(DEV_ROOT_CAUSES.map(v => ({ value: v, label: v }))) },
+{ key: 'impact', label: '품질영향 평가', type: 'select', value: d.impact || '', options: [{ value: '', label: '(고르세요)' }].concat(DEV_IMPACTS.map(v => ({ value: v, label: v }))) },
+{ key: 'capa', label: 'CAPA 번호·내용 (없으면 "해당 없음")', value: d.capa || '', required: true, placeholder: '예: CAPA-2026-011 필터 교체 주기 단축' },
+{ key: 'note', label: '조사 결과·조치', type: 'textarea', required: true }] });
+if(!r) return;
+const miss = devCloseMissing(r);
+if(miss.length){ uiAlert(`종결하려면 ${miss.join(' · ')}이(가) 필요합니다.`, { title: 'Deviation 종결' }); return; }
+const sig = await pcsESign({ title: `${d.no} 종결`, meaning: 'Deviation Closure Approval', record: ['Deviation', d.id, d.no], self: pcsMay('dev.close', devPriorOf(d)).self });
+if(!sig) return;
+if(brSetDeviationStatus(devId, next, r.note, Object.assign({}, r, { sign: sig }))) render(); else uiAlert('상태를 바꾸지 못했습니다(권한 또는 사유).', { title: 'Deviation' });
+}
+async function brDeviationMetaUi(devId){
+const d = (DATA.deviations || []).find(x => x.id === devId); if(!d) return;
+const r = await uiForm({ title: `일탈 ${d.no} — 담당자·기한`, okLabel: '저장', fields: [
+{ key: 'assignee', label: '담당자', type: 'select', value: d.assignee || '', options: devPeopleOptions(d.assignee) },
+{ key: 'dueDate', label: '조치 기한 (YYYY-MM-DD)', value: d.dueDate || '', placeholder: 'YYYY-MM-DD' }] });
+if(!r) return;
+if(r.dueDate && !brNormDate(r.dueDate)){ uiAlert('기한은 YYYY-MM-DD로 적어 주세요.', { title: 'Deviation' }); return; }
+if(brSetDeviationMeta(devId, r)){ render(); uiToast('담당자·기한을 저장했습니다', { kind: 'success' }); }
 }
 function brTodayHtml(){
 const list = brTodayList();
@@ -17737,13 +17885,14 @@ function seedBrGmpRecords(){
 const auditLen = DATA.auditTrail.length;
 const open = (DATA.batchRecords || []).find(b => b.status === 'Open');
 const dev = (DATA.batchRecords || []).find(b => b.status === 'Deviation');
-const lotNo = (p, i) => `${p}-26${String(100 + i * 7).slice(-3)}`;
-(DATA.batchRecords || []).filter(b => b.status !== 'Draft').forEach(b => {
+const lotNo = (p, i, bi) => `${p}-26${String(100 + bi * 41 + i * 7).padStart(3, '0').slice(-3)}`, p2 = n => String(n).padStart(2, '0');
+(DATA.batchRecords || []).filter(b => b.status !== 'Draft').forEach((b, bi) => {
 b.lots = b.lots || {};
+const by = b.startedBy ? pcsPersonLabel(b.startedBy).replace(/ \(.*\)$/, '') : (b.createdBy || '김에이'), at = b.startedAt || b.createdAt || '';
 brLotRows(b).forEach((r, i) => {
 b.lots[r.key] = r.kind === 'equipment'
-? { lot: r.item.tag || 'TAG-확인', note: '사용 전 점검 완료' }
-: { lot: lotNo(r.solution ? 'PREP' : 'LOT', i), expiry: r.solution ? '2027-01-15' : '2027-06-30' };
+? { lot: r.item.tag || 'TAG-확인', note: '사용 전 점검 완료', by, at }
+: { lot: lotNo(r.solution ? 'PREP' : 'LOT', i, bi), expiry: r.solution ? `2027-01-${p2(15 + bi)}` : `2027-${p2(3 + bi)}-30`, by, at };
 });
 });
 if(dev){
@@ -17758,7 +17907,7 @@ if(!(DATA.deviations || []).some(x => x.batchId === dev.id)){
 DATA.deviations = DATA.deviations || [];
 DATA.deviations.push({ id: 'dev_seed1', no: `${dev.code}-DEV-01`, batchId: dev.id, pmId: dev.pmId, key: doKey.key, label: doKey.label,
 description: '배양 3일차 DO가 27%로 기준(30–80%) 아래로 내려감 — 산소 유량 조절 후 45%로 회복', classification: 'major', status: 'Under Review',
-raisedBy: '김에이', raisedAt: '2026-06-12 11:20',
+raisedBy: '김에이', raisedAt: '2026-06-12 11:20', investigator: 'Seungeun.Oh', assignee: 'usr_001', dueDate: '2026-07-12',
 history: [{ status: 'Open', by: '김에이', at: '2026-06-12 11:20', note: 'DO 27% 확인' },
 { status: 'Under Review', by: 'Seungeun.Oh', at: '2026-06-12 15:00', note: '세포 생존율·역가 영향 평가 중' }] });
 }
@@ -18065,25 +18214,27 @@ const a = t(from), b = t(to); return a == null || b == null ? null : Math.max(0,
 function devLogRows(devs, batches, pms, f, today){
 const q = String((f || {}).q || '').toLowerCase().trim();
 return (devs || []).map(d => { const b = (batches || []).find(x => x.id === d.batchId) || null, pm = (pms || []).find(p => p.id === (d.pmId || (b && b.pmId))) || null;
-return { d, b, pm, open: d.status !== 'Closed', days: devAgeDays(d.raisedAt, d.status === 'Closed' ? d.closedAt : today) }; })
+return { d, b, pm, open: d.status !== 'Closed', days: devAgeDays(d.raisedAt, d.status === 'Closed' ? d.closedAt : today), pastDue: devOverdue(d, today), stage: devStageOf(d) }; })
 .filter(r => {
 const day = String(r.d.raisedAt || '').slice(0, 10);
 if(f && f.status && (f.status === 'open' ? !r.open : r.d.status !== f.status)) return false;
 if(f && f.cls && r.d.classification !== f.cls) return false;
 if(f && f.from && day < f.from) return false;
 if(f && f.to && day > f.to) return false;
-return !q || [r.d.no, r.d.label, r.d.description, r.d.raisedBy, r.d.closedBy, r.b && r.b.code, r.pm && r.pm.code].some(v => String(v || '').toLowerCase().includes(q));
+if(f && f.overdue && !devOverdue(r.d, today)) return false;
+return !q || [r.d.no, r.d.label, r.d.description, r.d.raisedBy, r.d.closedBy, r.d.assignee && pcsPersonLabel(r.d.assignee), r.d.capa, r.b && r.b.code, r.pm && r.pm.code].some(v => String(v || '').toLowerCase().includes(q));
 }).sort((x, y) => String(y.d.raisedAt || '').localeCompare(String(x.d.raisedAt || '')));
 }
 function devLogCounts(rows){
-const c = { total: rows.length, open: 0, closed: 0, critical: 0, overdue: 0 };
-rows.forEach(r => { if(r.open){ c.open++; if(r.days != null && r.days > 30) c.overdue++; } else c.closed++; if(r.d.classification === 'critical' && r.open) c.critical++; });
+const c = { total: rows.length, open: 0, closed: 0, critical: 0, overdue: 0, pastDue: 0, noOwner: 0 };
+rows.forEach(r => { if(r.open){ c.open++; if(r.days != null && r.days > 30) c.overdue++; if(r.pastDue) c.pastDue++; if(!r.d.assignee) c.noOwner++; } else c.closed++; if(r.d.classification === 'critical' && r.open) c.critical++; });
 return c;
 }
 
 function devLogState(){ if(!STATE.devLog) STATE.devLog = { q: '', status: '', cls: '', from: '', to: '' }; return STATE.devLog; }
 function devLogSet(k, v){ devLogState()[k] = v; render(); if(k === 'q'){ const i = document.getElementById('devLogSearch'); if(i){ i.focus(); const t = i.value; i.value = ''; i.value = t; } } }
 function devLogReset(){ STATE.devLog = null; render(); }
+function devLogToggle(devId){ const f = devLogState(); f.open = f.open === devId ? '' : devId; render(); }
 function devLogList(){ return devLogRows(DATA.deviations, DATA.batchRecords, DATA.processMaps, devLogState(), pcsNow().slice(0, 10)); }
 function devLogOpen(batchId){
 const b = (DATA.batchRecords || []).find(x => x.id === batchId); if(!b) return;
@@ -18091,9 +18242,10 @@ openBatchRecord(b.id); getActiveTab().ctx.sectionIdx = Math.max(0, (b.sections |
 }
 const DEV_CLASS_LABEL = c => ((DEV_CLASSES.find(x => x[0] === c) || [])[1] || c || '').replace(/ \(.*\)$/, '');
 function devLogExport(){
-const rows = devLogList(), head = ['일탈 번호', 'Process Map', '배치', '대상', '등급', '상태', `발생 (${pcsTzLabel()})`, '기록자', '경과일', `종결 (${pcsTzLabel()})`, '종결자', '내용', '마지막 경과'];
+const rows = devLogList(), head = ['일탈 번호', 'Process Map', '배치', '대상', '등급', '상태', `발생 (${pcsTzLabel()})`, '기록자', '경과일', `종결 (${pcsTzLabel()})`, '종결자', '내용', '마지막 경과', '단계', '담당자', '조치 기한', '기한 초과', '근본원인', '품질영향', 'CAPA'];
 const body = rows.map(r => { const last = (r.d.history || []).slice(-1)[0] || {};
-return [r.d.no, r.pm ? r.pm.code : '', r.b ? r.b.code : '', r.d.label || '', DEV_CLASS_LABEL(r.d.classification), r.d.status, r.d.raisedAt || '', r.d.raisedBy || '', r.days == null ? '' : r.days, r.d.closedAt || '', r.d.closedBy || '', r.d.description || '', last.note || '']; });
+return [r.d.no, r.pm ? r.pm.code : '', r.b ? r.b.code : '', r.d.label || '', DEV_CLASS_LABEL(r.d.classification), r.d.status, r.d.raisedAt || '', r.d.raisedBy || '', r.days == null ? '' : r.days, r.d.closedAt || '', r.d.closedBy || '', r.d.description || '', last.note || '',
+r.stage, pcsPersonLabel(r.d.assignee), r.d.dueDate || '', r.pastDue ? 'Y' : '', r.d.rootCause || '', r.d.impact || '', r.d.capa || '']; });
 pfdDownloadBlob(new Blob(['\ufeff' + pcsCsv([head].concat(body))], { type: 'text/csv;charset=utf-8' }), pcsExportName('Deviation-Log', { code: '', ext: 'csv', ascii: true }));
 logAudit('Deviation', 'Export', `일탈 대장 ${rows.length}건 CSV 내보내기`, null, rows.length);
 }
@@ -18102,25 +18254,32 @@ const f = devLogState(), rows = devLogList(), c = devLogCounts(rows), all = (DAT
 const sel = (k, label, opts) => `<label class="audit-f"><span>${label}</span><select data-dev-f="${k}" ${pcsOn('change', 'pcsCallWithValue', ['devLogSet', k])}><option value="">전체</option>${opts.map(([v, l]) => `<option value="${escapeXmlAttr(v)}" ${f[k] === v ? 'selected' : ''}>${escapeXml(l)}</option>`).join('')}</select></label>`;
 const date = (k, label) => `<label class="audit-f"><span>${label}</span><input type="date" value="${escapeXmlAttr(f[k])}" data-dev-f="${k}" ${pcsOn('change', 'pcsCallWithValue', ['devLogSet', k])}></label>`;
 const tone = { Open: 'badge-red', 'Under Review': 'badge-amber', Closed: 'badge-green' };
-const body = rows.map(r => `<tr class="dev-log-row ${r.open ? 'open' : ''}" data-dev-row="${escapeXmlAttr(r.d.id)}" ${pcsOn('click', 'devLogOpen', [r.d.batchId])}>
+const body = rows.map(r => `<tr class="dev-log-row ${r.open ? 'open' : ''} ${f.open === r.d.id ? 'expanded' : ''}" data-dev-row="${escapeXmlAttr(r.d.id)}" ${pcsOn('click', 'devLogToggle', [r.d.id])}>
       <td class="mono">${escapeXml(r.d.no)}</td><td class="mono">${escapeXml(r.b ? r.b.code : '-')}<div class="mb-uo-sub">${escapeXml(r.pm ? r.pm.code : '')}</div></td>
       <td>${escapeXml(r.d.label || '-')}</td><td>${escapeXml(DEV_CLASS_LABEL(r.d.classification))}</td>
       <td><span class="badge ${tone[r.d.status] || 'badge-gray'}"><span class="badge-dot"></span>${escapeXml(r.d.status)}</span></td>
       <td class="mono">${escapeXml(r.d.raisedAt || '')}<div class="mb-uo-sub">${escapeXml(r.d.raisedBy || '')}</div></td>
       <td class="mono ${r.open && r.days > 30 ? 'dev-overdue' : ''}" data-dev-days>${r.days == null ? '–' : r.days + '일'}</td>
+      <td data-dev-owner>${escapeXml(pcsPersonLabel(r.d.assignee) || '–')}<div class="mb-uo-sub">${escapeXml(r.stage)}</div></td>
+      <td class="mono ${r.pastDue ? 'dev-overdue' : ''}" data-dev-due${r.pastDue ? ' data-dev-pastdue' : ''}>${escapeXml(r.d.dueDate || '–')}${r.pastDue ? '<div class="mb-uo-sub">기한 지남</div>' : ''}</td>
       <td class="mono">${escapeXml(r.d.closedAt || '–')}<div class="mb-uo-sub">${escapeXml(r.d.closedBy || '')}</div></td>
       <td>${escapeXml(String(r.d.description || '').slice(0, 80))}</td>
-      <td><button class="btn btn-sm" title="이 일탈의 전체 이력" data-dev-history="${escapeXmlAttr(r.d.id)}" ${pcsOn('click', 'devHistory_h', [r.d.id])}>${icon('history')}</button></td></tr>`).join('');
+      <td style="white-space:nowrap;"><button class="btn btn-sm" title="이 배치의 일탈 기록으로" data-dev-goto="${escapeXmlAttr(r.d.id)}" ${pcsOn('click', 'devLogOpenRow_h', [r.d.batchId])}>기록 보기</button> <button class="btn btn-sm" title="이 일탈의 전체 이력" data-dev-history="${escapeXmlAttr(r.d.id)}" ${pcsOn('click', 'devHistory_h', [r.d.id])}>${icon('history')}</button></td></tr>
+      ${f.open === r.d.id ? `<tr class="dev-log-detail" data-dev-detail="${escapeXmlAttr(r.d.id)}"><td colspan="12">
+        <div class="dev-detail-grid"><div><b>내용</b><div>${escapeXml(r.d.description || '')}</div></div>
+          <div><b>근본원인 · 품질영향 · CAPA</b><div>${r.d.rootCause ? `${escapeXml(r.d.rootCause)} · ${escapeXml(r.d.impact || '')} · ${escapeXml(r.d.capa || '')}` : '<span class="mb-uo-sub">종결 때 적습니다</span>'}</div>${r.d.closeSign ? `<div class="mb-uo-sub">✍ ${escapeXml(r.d.closeSign.meaning)} · ${escapeXml(r.d.closeSign.by)} (${escapeXml(r.d.closeSign.role || '')}) · ${escapeXml(r.d.closeSign.at)}</div>` : ''}</div></div>
+        <div class="dev-detail-hist">${(r.d.history || []).map(h => `<div><span class="badge badge-gray">${escapeXml(h.status)}</span> <span class="mono">${escapeXml(h.at || '')}</span> ${escapeXml(h.by || '')} — ${escapeXml(h.note || '')}</div>`).join('')}</div>
+      </td></tr>` : ''}`).join('');
 return `<div class="view-head"><div><span class="view-eyebrow">QA · 실사 대응</span><h1 class="view-title">Deviation 대장</h1>
-      <p class="view-sub">모든 배치의 일탈을 한곳에서 봅니다. 줄을 누르면 그 배치의 일탈 기록으로 갑니다. 종결은 배치 화면에서 합니다.</p></div>
+      <p class="view-sub">모든 배치의 일탈을 한곳에서 봅니다. 줄을 누르면 내용·경과가 펼쳐지고, "기록 보기"는 그 배치의 일탈 기록으로 갑니다. 담당·기한·종결은 배치 화면에서 합니다.</p></div>
       <div class="view-actions"><button class="btn" data-dev-export ${pcsOn('click', 'devLogExport', [])}>${icon('download')}<span style="margin-left:4px;">CSV 내보내기</span></button></div></div>
-    <div class="dev-log-chips" data-dev-counts><span class="badge badge-red"><span class="badge-dot"></span>열림 ${c.open}</span><span class="badge badge-green"><span class="badge-dot"></span>종결 ${c.closed}</span>${c.critical ? `<span class="badge badge-red" data-dev-critical>열린 Critical ${c.critical}</span>` : ''}${c.overdue ? `<span class="badge badge-amber" data-dev-overdue>30일 넘게 열림 ${c.overdue}</span>` : ''}</div>
+    <div class="dev-log-chips" data-dev-counts><span class="badge badge-red"><span class="badge-dot"></span>열림 ${c.open}</span><span class="badge badge-green"><span class="badge-dot"></span>종결 ${c.closed}</span>${c.critical ? `<span class="badge badge-red" data-dev-critical>열린 Critical ${c.critical}</span>` : ''}${c.overdue ? `<span class="badge badge-amber" data-dev-overdue>30일 넘게 열림 ${c.overdue}</span>` : ''}${c.pastDue ? `<button class="badge badge-red dev-chip-btn" data-dev-pastdue-chip ${pcsOn('click', 'devLogSet', ['overdue', f.overdue ? '' : '1'])}>${f.overdue ? '✓ ' : ''}조치 기한 지남 ${c.pastDue}</button>` : ''}${c.noOwner ? `<span class="badge badge-gray" data-dev-noowner>담당자 없음 ${c.noOwner}</span>` : ''}</div>
     <div class="audit-filters">
       <div class="search-bar" style="max-width:300px;">${icon('search')}<input id="devLogSearch" placeholder="번호·배치·내용·사람…" value="${escapeXmlAttr(f.q)}" ${pcsOn('input', 'pcsCallWithValue', ['devLogSet', 'q'])}></div>
       ${sel('status', '상태', [['open', '열림(종결 전)']].concat(DEV_STATUSES.map(s => [s, s])))}${sel('cls', '등급', DEV_CLASSES.map(([v, l]) => [v, DEV_CLASS_LABEL(v) || l]))}${date('from', '발생 시작')}${date('to', '발생 끝')}
       <button class="btn btn-sm" ${pcsOn('click', 'devLogReset', [])}>초기화</button><span class="audit-count" data-dev-count>${rows.length}건 / 전체 ${all}건</span></div>
-    <div class="data-table-wrap"><table class="data-table dev-log-table" data-dev-log><thead><tr><th>일탈 번호</th><th>배치</th><th>대상</th><th>등급</th><th>상태</th><th>발생 · 기록자</th><th>경과</th><th>종결 · 종결자</th><th>내용</th><th></th></tr></thead>
-      <tbody>${body || `<tr><td colspan="10" style="text-align:center; color:var(--ink-400); padding:24px;">${all ? '조건에 맞는 일탈이 없습니다.' : '기록된 일탈이 없습니다.'}</td></tr>`}</tbody></table></div>`;
+    <div class="data-table-wrap"><table class="data-table dev-log-table" data-dev-log><thead><tr><th>일탈 번호</th><th>배치</th><th>대상</th><th>등급</th><th>상태</th><th>발생 · 기록자</th><th>경과</th><th>담당 · 단계</th><th>조치 기한</th><th>종결 · 종결자</th><th>내용</th><th></th></tr></thead>
+      <tbody>${body || `<tr><td colspan="12" style="text-align:center; color:var(--ink-400); padding:24px;">${all ? '조건에 맞는 일탈이 없습니다.' : '기록된 일탈이 없습니다.'}</td></tr>`}</tbody></table></div>`;
 }
 
 function auditOpenFor(o){
@@ -18230,28 +18389,97 @@ function pmProgress(pmId){
 const pm = DATA.processMaps.find(p => p.id === pmId); if(!pm) return null;
 const uos = pmTreeRows(getPmTreeNodes(pmId)).filter(r => r.kind === 'uo').map(r => r.node);
 const pkgs = (DATA.approvalPackages || []).filter(p => p.pmId === pmId), last = pkgs[pkgs.length - 1] || null, mbr = getLatestMbrVersion(pmId);
-return { pm, uoTotal: uos.length, uoApproved: uos.filter(n => uoStatusOf(n.id) === 'Approved').length, wiReleased: uos.filter(n => wiStatusOf(n.id) === 'released').length,
+const uoApproved = uos.filter(n => uoStatusOf(n.id) === 'Approved').length, wiReleased = uos.filter(n => wiStatusOf(n.id) === 'released').length, today = pcsNow().slice(0, 10);
+const lastAt = (DATA.auditTrail || []).filter(a => a.pmId === pmId).reduce((m, a) => String(a.timestamp) > m ? String(a.timestamp) : m, '');
+return { pm, uoTotal: uos.length, uoApproved, wiReleased,
 comments: rcOpen(rcOfPm(pmId)).length, blockers: pmBlockerCount(pmId), pkg: last ? { no: last.no, stage: apStage(last, apStatusOf).stage } : null, mbr: mbr ? mbr.label : '',
-batches: (DATA.batchRecords || []).filter(b => b.pmId === pmId).length };
+batches: (DATA.batchRecords || []).filter(b => b.pmId === pmId).length,
+pct: pmProgressPct(uos.length, uoApproved, wiReleased), devOpen: (DATA.deviations || []).filter(d => d.pmId === pmId && d.status !== 'Closed').length,
+lastChange: lastAt ? pcsNow(lastAt).slice(0, 10) : '', target: pm.targetDate || '', late: !!(pm.targetDate && pm.status !== 'Approved' && today > pm.targetDate),
+dLeft: pm.targetDate ? pcsDaysUntil(today, pm.targetDate) : null };
+}
+function pcsDaysUntil(today, day){ const t = s => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(String(s || '')); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : null; }; const a = t(today), b = t(day); return a == null || b == null ? null : Math.round((b - a) / 86400000); }
+function pmProgressPct(total, approved, wi){ return total ? Math.round((approved / total * 50) + (wi / total * 50)) : 0; }
+function pmSetTargetDate(pmId, date){
+const pm = DATA.processMaps.find(p => p.id === pmId); if(!pm || !pcsMay('content.edit').ok) return false;
+const v = date ? brNormDate(date) : ''; if(date && !v) return false;
+if((pm.targetDate || '') === v) return false;
+const old = pm.targetDate || ''; if(v) pm.targetDate = v; else delete pm.targetDate;
+logAudit('Process Map', 'Update', `${pm.code} · 목표일: ${old || '(없음)'} → ${v || '(없음)'}`, old, v, { pmId });
+validateData(DATA); pcsSaveSoon(); return true;
+}
+async function pmTargetUi(pmId){
+const pm = DATA.processMaps.find(p => p.id === pmId); if(!pm || !pcsMayOrTell('content.edit')) return;
+const v = await uiPrompt('', pm.targetDate || '', { title: `${pm.code} 목표일`, label: '목표일 (YYYY-MM-DD, 비우면 지움)', okLabel: '저장', required: false, placeholder: 'YYYY-MM-DD' });
+if(v == null) return;
+if(String(v).trim() && !brNormDate(v)){ uiAlert('YYYY-MM-DD로 적어 주세요.', { title: '목표일' }); return; }
+if(pmSetTargetDate(pm.id, String(v).trim())) render();
+}
+
+function dashWaitingRows(today){
+const P = DATA.peopleMaster || [], rows = {}, age = at => devAgeDays(at, today);
+const row = (key, name) => rows[key] || (rows[key] = { key, name, ap: 0, dev: 0, devLate: 0, rc: 0, ssr: 0, maxDays: 0 });
+const bump = (r, k, at) => { r[k]++; const d = age(at); if(d != null && d > r.maxDays) r.maxDays = d; };
+const who = v => { const p = P.find(x => x.id === v || x.name === v); return p ? [p.id, pcsPersonLabel(p.id)] : v ? [v, String(v)] : ['', '(지정 안 됨)']; };
+(DATA.approvalPackages || []).forEach(pkg => { const st = apStage(pkg, apStatusOf); if(st.stage === 'Approved' || st.stage === 'Returned') return;
+const [k, n] = who(apStageAssignee(pkg, st.stage)); const h = (pkg.history || []).slice(-1)[0]; bump(row(k, n), 'ap', (h && h.at) || pkg.createdAt); });
+(DATA.deviations || []).forEach(d => { if(d.status === 'Closed') return; const [k, n] = who(d.assignee); const r = row(k, n); bump(r, 'dev', d.raisedAt); if(devOverdue(d, today)) r.devLate++; });
+(DATA.reviewComments || []).forEach(c => { if(!RC_OPEN.includes(c.status) || c.status !== 'open') return; const [k, n] = who(c.by); bump(row(k, n), 'rc', c.at); });
+(DATA.supplementalSampleRequests || []).forEach(s => { if(s.status !== 'Requested') return; const [k, n] = who(s.requestedBy); bump(row(k, n), 'ssr', s.requestedAt); });
+return Object.values(rows).sort((a, b) => (b.maxDays - a.maxDays) || a.name.localeCompare(b.name));
+}
+function renderDashboardWaiting(){
+const rows = dashWaitingRows(pcsNow().slice(0, 10)); if(!rows.length) return '';
+const n = (v, late) => v ? `<b${late ? ' class="dev-overdue"' : ''}>${v}</b>` : '<span class="mb-uo-sub">–</span>';
+return `<div class="dash-section-head" style="margin-top:8px;"><h3>${icon('info')} 사람별 대기 현황 <span style="font-weight:400; color:var(--ink-500);">${rows.length}명</span></h3></div>
+    <div class="card" style="padding:0; overflow:auto;" data-dash-waiting><table class="data-table"><thead><tr><th>사람</th><th>결재 차례</th><th>맡은 일탈</th><th>답을 기다리는 의견</th><th>승인 대기 추가 샘플</th><th>가장 오래 기다림</th></tr></thead>
+      <tbody>${rows.map(r => `<tr data-wait-row="${escapeXmlAttr(r.key)}"><td>${escapeXml(r.name)}</td><td>${n(r.ap)}</td><td>${n(r.dev, r.devLate)}${r.devLate ? ` <span class="mb-uo-sub">(기한 지남 ${r.devLate})</span>` : ''}</td><td>${n(r.rc)}</td><td>${n(r.ssr)}</td><td class="mono ${r.maxDays > 30 ? 'dev-overdue' : ''}">${r.maxDays}일</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+function dashSummarySheets(today){
+const s = dashboardStats(DATA), prog = (DATA.processMaps || []).filter(p => !p._virtual).map(p => pmProgress(p.id)).filter(Boolean);
+const devs = devLogRows(DATA.deviations, DATA.batchRecords, DATA.processMaps, { status: 'open' }, today);
+return {
+'KPI': [['항목', '값'], ['기준일', today], ['Process Map', s.pmTotal], ['검토·승인 대기 Process Map', s.pmPending], ['승인된 Process Map', s.pmApproved], ['Batch Record', s.brTotal], ['진행 중 배치', s.brOpen], ['일탈 배치', s.brDeviation], ['열린 일탈', s.devOpen], ['Unit Operation', s.uoTotal], ['WI 발행', s.wiReleased]],
+'과제 진행': [['코드', '이름', '상태', '진행률(%)', 'UO 승인', 'WI 발행', '미해결 의견', '막는 문제', '열린 일탈', '결재 묶음', 'MBR', '배치', '목표일', '지연', '마지막 변경']].concat(prog.map(r =>
+[r.pm.code, r.pm.name, r.pm.status, r.pct, `${r.uoApproved}/${r.uoTotal}`, `${r.wiReleased}/${r.uoTotal}`, r.comments, r.blockers == null ? '' : r.blockers, r.devOpen, r.pkg ? `${r.pkg.no} ${r.pkg.stage}` : '', r.mbr, r.batches, r.target, r.late ? 'Y' : '', r.lastChange])),
+'대기 현황': [['사람', '결재 차례', '맡은 일탈', '기한 지난 일탈', '답을 기다리는 의견', '승인 대기 추가 샘플', '가장 오래 기다림(일)']].concat(dashWaitingRows(today).map(r => [r.name, r.ap, r.dev, r.devLate, r.rc, r.ssr, r.maxDays])),
+'열린 일탈': [['일탈 번호', '배치', '등급', '상태', '단계', '담당자', '조치 기한', '기한 지남', '경과일', '내용']].concat(devs.map(r => [r.d.no, r.b ? r.b.code : '', DEV_CLASS_LABEL(r.d.classification), r.d.status, r.stage, pcsPersonLabel(r.d.assignee), r.d.dueDate || '', r.pastDue ? 'Y' : '', r.days == null ? '' : r.days, r.d.description || ''])),
+};
+}
+async function dashExportSummary(){
+const today = pcsNow().slice(0, 10), sheets = dashSummarySheets(today), XLSX = window.XLSX || null;
+if(XLSX){
+const wb = XLSX.utils.book_new();
+Object.entries(sheets).forEach(([n, aoa]) => { const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = aoa[0].map((h, i) => ({ wch: Math.min(40, Math.max(8, ...aoa.map(r => String(r[i] == null ? '' : r[i]).length + 2))) })); XLSX.utils.book_append_sheet(wb, ws, n); });
+pfdDownloadBlob(new Blob([XLSX.write(wb, { bookType: 'xlsx', type: 'array' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), pcsExportName('Dashboard-Summary', { code: '', ext: 'xlsx', ascii: true }));
+} else {
+const rows = []; Object.entries(sheets).forEach(([n, aoa]) => { rows.push([`[${n}]`]); aoa.forEach(r => rows.push(r)); rows.push([]); });
+pfdDownloadBlob(new Blob(['\ufeff' + pcsCsv(rows)], { type: 'text/csv;charset=utf-8' }), pcsExportName('Dashboard-Summary', { code: '', ext: 'csv', ascii: true }));
+}
+logAudit('Dashboard', 'Export', `오늘자 요약 내보내기 (${XLSX ? 'XLSX' : 'CSV'}) · 과제 ${sheets['과제 진행'].length - 1}건`, null, Object.keys(sheets).join(', '));
+uiToast('오늘자 요약을 내려받았습니다', { kind: 'success' });
 }
 function renderDashboardProgress(){
 const rows = (DATA.processMaps || []).map(p => pmProgress(p.id)).filter(Boolean);
 if(!rows.length) return '';
 const chip = (cls, t, attr) => `<span class="pm-prog-chip ${cls}" ${attr || ''}>${escapeXml(t)}</span>`;
-return `<div class="dash-section-head" style="margin-top:8px;"><h3>${icon('workflow')} 과제 진행</h3></div>
+return `<div class="dash-section-head" style="margin-top:8px; display:flex; align-items:center; gap:10px;"><h3>${icon('workflow')} 과제 진행</h3><button class="btn btn-sm" style="margin-left:auto;" data-dash-export ${pcsOn('click', 'dashExportSummary', [])}>${icon('download')}<span style="margin-left:4px;">오늘자 요약 내보내기</span></button></div>
     <div class="card dash-list-card" data-pm-progress>${rows.map(r => `<div class="dash-list-row pm-prog-row" data-pm-prog="${escapeXmlAttr(r.pm.id)}" ${pcsOn('click', 'openProcessMapInNewTab', [r.pm.id])}>
       <span class="pm-prog-name"><b>${escapeXml(r.pm.code)}</b> <span class="mb-uo-sub">${escapeXml(r.pm.name)}</span></span>
-      <span class="pm-prog-bar" title="Unit Operation 승인 ${r.uoApproved}/${r.uoTotal}"><i style="width:${r.uoTotal ? Math.round(r.uoApproved / r.uoTotal * 100) : 0}%"></i></span>
+      <span class="pm-prog-bar" title="진행률 ${r.pct}% — UO 승인 ${r.uoApproved}/${r.uoTotal} · WI 발행 ${r.wiReleased}/${r.uoTotal}"><i style="width:${r.pct}%"></i></span><b class="pm-prog-pct" data-prog-pct>${r.pct}%</b>
       ${chip(r.uoTotal && r.uoApproved === r.uoTotal ? 'ok' : '', `UO 승인 ${r.uoApproved}/${r.uoTotal}`, 'data-prog-uo')}${chip(r.uoTotal && r.wiReleased === r.uoTotal ? 'ok' : '', `WI ${r.wiReleased}/${r.uoTotal}`, 'data-prog-wi')}
       ${chip(r.comments ? 'warn' : 'ok', `미해결 의견 ${r.comments}`, 'data-prog-rc')}${r.blockers == null ? '' : chip(r.blockers ? 'bad' : 'ok', `막는 문제 ${r.blockers}`, 'data-prog-block')}
-      ${r.pkg ? chip(r.pkg.stage === 'Approved' ? 'ok' : '', `결재 ${r.pkg.no} ${r.pkg.stage}`, 'data-prog-ap') : ''}${r.mbr ? chip('ok', `MBR ${r.mbr}`) : ''}${r.batches ? chip('', `배치 ${r.batches}`) : ''}
+      ${r.pkg ? chip(r.pkg.stage === 'Approved' ? 'ok' : '', `결재 ${r.pkg.no} ${r.pkg.stage}`, 'data-prog-ap') : ''}${r.mbr ? chip('ok', `MBR ${r.mbr}`) : ''}${r.batches ? chip('', `배치 ${r.batches}`) : ''}${r.devOpen ? chip('bad', `열린 일탈 ${r.devOpen}`, 'data-prog-dev') : ''}
+      <button class="pm-prog-chip ${r.late ? 'bad' : ''}" data-prog-target title="목표일 정하기" ${pcsOn('click', 'pmTargetUi_h', [r.pm.id])}>${r.target ? `목표 ${escapeXml(r.target)}${r.pm.status === 'Approved' ? ' · 승인됨' : r.late ? ` · ${-r.dLeft}일 지남` : r.dLeft != null ? ` · D-${r.dLeft}` : ''}` : '목표일 정하기'}</button>${r.lastChange ? `<span class="mb-uo-sub" data-prog-last>변경 ${escapeXml(r.lastChange)}</span>` : ''}
       <span class="badge ${PM_APPROVAL_BADGE[r.pm.status] || 'badge-gray'}" style="flex:none;"><span class="badge-dot"></span>${escapeXml(r.pm.status)}</span></div>`).join('')}</div>`;
 }
 
 function seedBatchAudit(){
+seedHistoryAudit();
 if((DATA.auditTrail || []).some(a => a.batchId)) return;
-const put = (b, action, detail, oldV, newV, at, by, role) =>
-logAudit('Batch Record', action, `${b.code || b.id}: ${detail}`, oldV, newV, { batchId: b.id, at: at || b.startedAt || b.createdAt, by: by || 'system', byRole: role || 'System' });
+const put = (b, action, detail, oldV, newV, at, by, role, cat, reason) =>
+logAudit(cat || 'Batch Record', action, `${b.code || b.id}: ${detail}`, oldV, newV, { batchId: b.id, at: at || b.startedAt || b.createdAt, by: by || 'system', byRole: role || 'System', reason: reason || '' });
 (DATA.batchRecords || []).forEach(b => {
 if(b.status === 'Draft') return;
 put(b, 'Status Change', `기록 시작 (MBR ${b.mbrVersion || 'v1.0'})`, 'Draft', 'Open', b.startedAt, b.startedBy || 'usr_003', 'Operator');
@@ -18262,15 +18490,30 @@ const vals = (s.parameters || []).filter(p => brFilled((b.values || {})[p.id])).
 if(vals) put(b, 'Update', `${s.title}: 기록값 ${vals}건 입력`, null, `${vals}건`, (b.esignSignedAt || {})[(s.esign || [])[0] && s.esign[0].id], 'usr_003', 'Operator');
 (s.esign || []).forEach(e => {
 const i = brSignInfo(b, e.id);
-if(i) put(b, 'Sign', `${s.title} — ${signRoleLabel(e.signRole)}`, null, i.by, i.at, i.by, i.role);
+if(i) put(b, 'Sign', `${s.title} — ${signRoleLabel(e.signRole)}`, null, i.by, i.at, i.by, i.role, 'E-Signature');
 });
 });
-BR_FINAL.forEach(f => { const i = brFinalInfo(b, f.key); if(i) put(b, 'Sign', `최종 ${signRoleLabel(f.signRole)}`, null, i.by, i.at, i.by, i.role); });
+BR_FINAL.forEach(f => { const i = brFinalInfo(b, f.key); if(i) put(b, 'Sign', `최종 ${signRoleLabel(f.signRole)}`, null, i.by, i.at, i.by, i.role, 'E-Signature'); });
 (brDeviationsOf(b.id) || []).forEach(d => {
-put(b, 'Create', `일탈 ${d.no || d.id} 발생 — ${d.title || d.what || ''}`, null, 'Open', d.at || d.openedAt, d.by || 'usr_001', 'Supervisor');
-if(d.status === 'Closed') put(b, 'Approve', `일탈 ${d.no || d.id} 종결`, 'Open', 'Closed', d.closedAt, d.closedBy || 'usr_010', 'QA');
+const H = (d.history && d.history.length) ? d.history : [{ status: 'Open', by: d.raisedBy, at: d.raisedAt, note: d.description }];
+H.forEach((h, i) => put(b, i ? 'Status Change' : 'Create', i ? `${d.no}: ${H[i - 1].status} → ${h.status}` : `${d.no} (${d.classification || ''})`, i ? H[i - 1].status : null, i ? h.status : d.no, h.at, h.by, h.role || '', 'Deviation', h.note || ''));
 });
 if(b.status !== 'Open') put(b, 'Status Change', `상태 변경`, 'Open', b.status, b.statusAt, b.statusBy || 'usr_010', 'QA');
+});
+DATA.auditTrail.sort((a, b) => String(a.timestamp).localeCompare(String(b.timestamp)));
+}
+function seedHistoryAudit(){
+if((DATA.auditTrail || []).some(a => /\(기존 기록\)$/.test(a.detail || ''))) return;
+const put = (cat, action, detail, oldV, newV, at, by, ctx) => { if(!at || isNaN(new Date(String(at).replace(' ', 'T')))) return; logAudit(cat, action, `${detail} (기존 기록)`, oldV, newV, Object.assign({ at, by: by || 'system', byRole: '' }, ctx || {})); };
+(DATA.processMaps || []).forEach(pm => {
+(pm.approvalHistory || []).forEach((h, i, H) => put('Process Map', 'Status Change', `${pm.code}: ${i ? H[i - 1].status : 'Draft'} → ${h.status}`, i ? H[i - 1].status : 'Draft', h.status, h.at, h.by, { pmId: pm.id }));
+const old = (DATA.nodes || []).filter(n => n.pmId === pm.id && (n.uoHistory || []).some(h => h.note === '기존 승인본'));
+if(old.length){ const h = old[0].uoHistory.find(x => x.note === '기존 승인본'); put('Unit Operation', 'Approve', `${pm.code}: Unit Operation ${old.length}개 기존 승인본(v1)`, null, 'Approved', h.at, h.by, { pmId: pm.id }); }
+});
+(DATA.supplementalSampleRequests || []).forEach(r => {
+if(r.requestedAt) put('Supplemental Sample', 'Create', `${r.no} ${r.sampleType || ''}`, null, 'Requested', r.requestedAt, pcsPersonLabel(r.requestedBy).replace(/ \(.*\)$/, '') || r.requestedBy, { reason: r.reason || '' });
+(r.history || []).forEach(h => put('Supplemental Sample', 'Status Change', `${r.no}: → ${h.status}`, null, h.status, h.at, h.by, { reason: h.reason || '' }));
+if(!(r.history || []).length && r.approvedAt) put('Supplemental Sample', 'Status Change', `${r.no}: Requested → Approved`, 'Requested', 'Approved', r.approvedAt, r.approvedBy);
 });
 DATA.auditTrail.sort((a, b) => String(a.timestamp).localeCompare(String(b.timestamp)));
 }
@@ -29818,6 +30061,7 @@ if(!pkg) return { ok:false, reason:'결재 묶음이 없습니다.' };
 const may = pcsMay('uo.return'); if(!may.ok) return { ok:false, reason: may.reason };
 const pool = (nodeIds && nodeIds.length ? nodeIds : pkg.nodeIds).filter(id => pkg.nodeIds.includes(id) && uoStatusOf(id) !== 'Approved' && uoStatusOf(id) !== 'Draft');
 if(!pool.length) return { ok:false, reason:'반려할 Unit Operation이 없습니다.' };
+const denied = pool.map(id => pcsMay('uo.return', uoPriorOf(id))).find(m => !m.ok); if(denied) return { ok:false, reason: denied.reason };
 const note = String(reason || '').trim();
 pool.forEach(id => {
 if(uoSetStatus(id, 'Draft', `반려 · ${pkg.no}${note ? ' · ' + note : ''}`)){
@@ -29905,8 +30149,15 @@ apOpenModal(r.pkg.id);
 }
 
 function apOpenModal(apId){ STATE.apView = { id: apId, checked: new Set(), error: '' }; apRenderModal(); }
+function apReasonToComments(nodeIds, pkg, reason){
+const t = String(reason || '').trim(); if(!t) return 0; let n = 0;
+(nodeIds || []).forEach(id => { if(rcOpen(rcOf(id)).some(c => c.text === t)) return; if(addReviewComment(id, { kind: 'uo', label: `${pkg.no} 반려` }, t)) n++; });
+return n;
+}
+function apSelectAll(on){ const v = STATE.apView; if(!v) return; const pkg = (DATA.approvalPackages || []).find(p => p.id === v.id); const st = pkg && apStage(pkg, apStatusOf); v.checked = new Set(on && st ? st.active.filter(m => m.status !== 'Approved').map(m => m.id) : []); apRenderModal(); }
 function apRenderModal(){
 const v = STATE.apView; if(!v) return;
+pcsKeepScrollSave();
 const pkg = (DATA.approvalPackages || []).find(p => p.id === v.id);
 if(!pkg){ closeGlobalModal(); return; }
 const pm = DATA.processMaps.find(m => m.id === pkg.pmId);
@@ -29923,7 +30174,7 @@ return `<div class="ap-row disabled" data-ap-removed="${escapeXmlAttr(r.nodeId)}
 const hist = (pkg.history || []).slice().reverse().map(h => `<div class="pm-history-row"><span class="badge badge-gray">${escapeXml(h.action)}</span><span class="pm-history-by">${escapeXml(h.by || '-')}${h.role ? ' (' + escapeXml(h.role) + ')' : ''} · UO ${(h.nodeIds || []).length}개 → ${escapeXml(h.to || '')}${h.note ? ' · ' + escapeXml(h.note) : ''}</span><span class="pm-history-at mono">${escapeXml(h.at)}</span></div>`).join('');
 apModalRoot().innerHTML = `
     <div class="modal-overlay" data-on-click="if_cb546e">
-      <div class="modal-card" style="max-width:700px;" data-ap-modal="${escapeXmlAttr(pkg.id)}">
+      <div class="modal-card" style="max-width:760px; max-height:92vh;" data-ap-modal="${escapeXmlAttr(pkg.id)}">
         <div class="modal-header" style="display:flex; align-items:center; gap:10px;">${escapeXml(pkg.no)} · ${escapeXml(pkg.title)} <span style="margin-left:auto;">${rcOpen(rcOfPm(pkg.pmId)).length ? `<span class="badge badge-amber" data-ap-rc-total><span class="badge-dot"></span>미해결 의견 ${rcOpen(rcOfPm(pkg.pmId)).length}</span> ` : ''}${uoBadge(st.stage)}</span></div>
         <div class="modal-body">
           <div class="pm-meta-grid" style="margin-bottom:12px;">
@@ -29932,7 +30183,8 @@ apModalRoot().innerHTML = `
             <div class="pm-meta-cell"><div class="pm-meta-label">상신</div><div class="pm-meta-val">${escapeXml(pkg.createdBy)} · ${escapeXml(pkg.createdAt)}</div></div>
           </div>
           <div class="ap-route-wrap" data-ap-route-view><b>결재선</b>${st.step && apStageAssignee(pkg, st.stage) && !apIsMe(apStageAssignee(pkg, st.stage)) ? `<span class="mb-uo-sub" data-ap-not-me> — 지금 차례는 ${escapeXml(apPersonName(apStageAssignee(pkg, st.stage)))}입니다. 대신 처리하면 이력에 남습니다.</span>` : ''}${apRouteSelects(pkg.route, 'apUiSetRoute', [pkg.id], st.stage, !open)}</div>
-          <div class="ap-list" style="max-height:38vh; overflow:auto;">${rows}</div>
+          <label class="ap-row ap-all" data-ap-all><input type="checkbox" ${open && v.checked.size && v.checked.size === st.active.filter(m => m.status !== 'Approved').length ? 'checked' : ''} ${open ? pcsOn('change', 'apSelectAllUi', []) : 'disabled'}> <b>전체 선택</b>${(pkg.removed || []).length ? `<span class="badge badge-gray" data-ap-removed-n style="margin-left:auto;"><span class="badge-dot"></span>반려 ${(pkg.removed || []).length}건</span>` : ''}</label>
+          <div class="ap-list" data-keep-scroll="ap-list-${escapeXmlAttr(pkg.id)}" style="max-height:60vh; overflow:auto;">${rows}</div>
           ${v.error || deny ? `<p class="pcs-import-msg error" style="white-space:pre-line;">${escapeXml(v.error || deny)}</p>` : ''}
           ${hist ? `<details class="uo-card-history" style="margin-top:10px;"><summary>묶음 이력 (${pkg.history.length})</summary><div class="pm-history-list">${hist}</div></details>` : ''}
         </div>
@@ -29944,7 +30196,9 @@ apModalRoot().innerHTML = `
         </div>
       </div>
     </div>`;
+pcsKeepScrollRestore();
 }
+function apSelectAllUi(){ const v = STATE.apView; if(!v) return; const pkg = (DATA.approvalPackages || []).find(p => p.id === v.id); const st = pkg && apStage(pkg, apStatusOf); const all = st ? st.active.filter(m => m.status !== 'Approved').length : 0; apSelectAll(!(all && v.checked.size === all)); }
 function apToggleMember(nodeId){ const v = STATE.apView; if(!v) return; if(v.checked.has(nodeId)) v.checked.delete(nodeId); else v.checked.add(nodeId); apRenderModal(); }
 async function apAdvanceFromModal(){
 const v = STATE.apView; if(!v) return;
@@ -29969,6 +30223,7 @@ const ids = selectedOnly ? [...v.checked] : null;
 const reason = await uiPrompt('', '', { title: selectedOnly ? `선택한 ${ids.length}개 반려` : `${pkg.no} 전체 반려`, label:'반려 사유', okLabel:'반려', placeholder:'예: P&ID 태그 확인 필요' });
 if(!reason || !reason.trim()) return;
 const r = apReturn(v.id, ids, reason);
+if(r.ok) apReasonToComments(r.returned, pkg, reason);
 v.error = r.ok ? '' : r.reason; v.checked = new Set();
 render(); apRenderModal();
 }
@@ -30093,7 +30348,7 @@ const out = [];
 const ret = uoReturnInfo(n.id);
 if(ret) out.push({ kind: 'returned', nodeId: n.id, pmId: n.pmId, name: n.name, text: ret.reason, by: ret.by, at: ret.at });
 const open = rcOpen(rcOf(n.id));
-if(open.length) out.push({ kind: 'comment', nodeId: n.id, pmId: n.pmId, name: n.name, text: `검토 의견 ${open.length}건`, by: open[0].by, at: open[0].at, n: open.length });
+if(open.length) out.push({ kind: 'comment', nodeId: n.id, pmId: n.pmId, name: n.name, text: `검토 의견 ${open.length}건 · ${rcTargetText(open[0]) || 'Unit Operation'}`, by: open[0].by, at: open[0].at, n: open.length });
 if(uoStatusOf(n.id) === 'Approved' && typeof uoMasterDrift === 'function' && uoMasterDrift(n.id).length)
 out.push({ kind: 'drift', nodeId: n.id, pmId: n.pmId, name: n.name, text: '쓰는 마스터 값이 바뀌어 재검토가 필요합니다', by: '', at: '' });
 });
@@ -39741,7 +39996,7 @@ const PCS_CALLABLE = new Set([
 'pcsFbSaveStoredFromInputs',
 'apOpenModal',
 'apOpenCreate',
-'apToggleCreate',
+'apToggleCreate', 'apSelectAllUi', 'brDeviationMetaUi', 'devLogToggle', 'ssrSetStatusFilter', 'ssrTogglePick', 'ssrPickAll', 'ssrBulkUi', 'dashExportSummary',
 'apSetCreateTitle',
 'apCreateSelectAll',
 'apSubmitCreate',
@@ -40182,6 +40437,8 @@ pfdFreezeAuto_h(event, a){ pfdFreezeCalloutTable(a[0], a[1]); renderPfdBoardCanv
 pfdPrepRef_h(event, a){ pfdSetPrepRef(a[0], a[1], this.value ? JSON.parse(this.value) : null); renderPfdBoardCanvas(); refreshPfdBoardRightPanel(); },
 pfdNavSampling_h(event, a){ event.stopPropagation(); pfdOpenSampling(a[0]); },
 devHistory_h(event, a){ event.stopPropagation(); auditOpenForDev(a[0]); },
+devLogOpenRow_h(event, a){ event.stopPropagation(); devLogOpen(a[0]); },
+pmTargetUi_h(event, a){ event.stopPropagation(); pmTargetUi(a[0]); },
 auditOpenRec_h(event, a){ event.stopPropagation(); auditOpenRecord(a[0]); },
 pfdSmpField_h(event, a){ pfdSmpField(a[0], a[1], this.value); },
 pfdSmpRetain_h(event, a){ pfdSmpField(a[0], `tests.${a[1]}.retain`, this.checked); },
