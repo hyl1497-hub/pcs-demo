@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="pcs-api-base" content="">
 <meta name="pcs-firebase" content="{&quot;apiKey&quot;:&quot;AIzaSyASB4CKv15IwJUp8pIVKXFtOYwKlY7y1es&quot;,&quot;databaseURL&quot;:&quot;https://pcs-demo-18101-default-rtdb.asia-southeast1.firebasedatabase.app&quot;}">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-NUCCLNMIr9yhbAJObdHj8AYqlziXWtOB5c0PZTmaxno=' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-MR4veMih1KKMAqD7DpDqAm2eK2askc4tUxTwwG5qJpY=' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>PCS Platform · Process Control System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -2879,6 +2879,13 @@ tr[data-smp-retain] td:first-child { border-left:3px solid var(--teal-600); }
 .smp-tools .dr-kpi{cursor:pointer;}
 .smp-tools .dr-kpi.on{outline:2px solid var(--burgundy-700);}
 tr[data-smp-ssr] td{background:#FFF9E6;}
+.br-judge.none{background:#F3F4F6;color:#6B7280;border:1px solid #E5E7EB;}
+.br-lot-issue{display:block;font-size:11px;margin-top:3px;}
+.br-lot-issue.bad{color:#B91C1C;font-weight:700;}
+.br-lot-issue.warn{color:#B45309;}
+input.br-expired{border-color:#DC2626;background:#FEF2F2;}
+.qa-go{margin:4px 0 2px 18px;} .qa-go summary{cursor:pointer;font-size:11.5px;color:var(--burgundy-700);} .qa-go .btn{margin:3px 4px 0 0;}
+.br-daily-head-act{display:flex;gap:2px;justify-content:center;margin-top:2px;} .br-daily-head-act .btn{padding:0 5px;min-height:20px;font-size:10px;}
 </style>
 </head>
 <body>
@@ -5590,9 +5597,26 @@ if(typeof pcsPresenceAfterRender === 'function') pcsPresenceAfterRender();
 }
 
 
-var PCS_APP_VERSION = 'v175';
+var PCS_APP_VERSION = 'v176';
 
 const PCS_RELEASE_NOTES = [
+{ version: 'v176', date: '2026-12-27', title: "작업자·Batch Record 바로잡기 (기준 밖 서명 막기, 유효기한·Tag 점검, 단위 경고, 출하 판정 바로가기, 날짜별 기록 편집)",
+items: [
+"기준 밖 값(날짜별 기록 포함)이나 유효기한 지난 자재가 있는 단계는 일탈을 먼저 기록해야 서명됩니다(5-F-03). 서명 칸에 기준 밖 항목마다 '일탈 기록' 단추가 붙고, 누르면 그 기록과 이어진 일탈 창이 열립니다.",
+"칸 이름의 단위와 기준 단위가 다르면 칸 옆에 '단위: 기준 psi (칸 이름 bar)'로 알립니다(5-F-05).",
+"기준이 없는 칸에는 회색 '기준 미설정'을 보이고, 음수는 경고합니다(5-F-06).",
+"장비 Tag 칸에 지정 장비와 다른 Tag나 Equipment Master에 없는 Tag를 적으면 칸 아래에 알리고, 출하 판정 요약에도 '지정 장비와 다른 Tag N건'으로 올립니다(5-F-07).",
+"유효기한이 배치 시작일(없으면 오늘)보다 이른 자재는 붉게 표시하고 기준 밖 기록으로 셉니다 — 출하 판정·BR Report에도 나옵니다(5-F-08).",
+"출하 판정 요약의 각 줄을 펼치면 어느 단계의 어느 칸인지 단추가 나오고, 누르면 그 단계로 가서 칸에 초점을 둡니다. 기준 밖 줄은 일탈 기록, 샘플 줄은 샘플 목록으로 갑니다(5-F-09).",
+"같은 역할의 서명란이 두 번 나오던 것(기본 흐름 + 단계에 더한 서명)을 한 칸으로 합칩니다(5-F-10). 권한은 높은 쪽을 따릅니다.",
+"유효기한은 YYYY-MM-DD 글자로 받습니다(2027.06.30 · 20270630도 받아 바꿉니다)(5-F-11).",
+"날짜별 기록의 날짜 칸을 지울 수 있습니다 — 값이 있으면 사유를 받고 Audit Trail에 남깁니다(5-F-12).",
+"Lot 칸에 후보가 뜹니다 — 같은 배치에서 같은 자재에 적은 Lot, 다른 배치에서 쓴 Lot(5-F-13). Lot·유효기한을 한 번 적으면 같은 자재를 쓰는 다른 단계 빈 칸에도 적을지 묻습니다(5-E-02).",
+"날짜별 기록: 날짜 머리의 ✎로 하루치를 한 창에서 적고, '＋ 날짜'는 표 머리에 하나만 두었으며 며칠치를 한 번에 더할 수 있습니다(5-E-03, 5-E-04).",
+"BR Report 각 단계 안에 그 단계의 날짜별 표가 들어갑니다(5-E-05).",
+"새 Batch Record 창에서 시작일·배치 규모·제품 Lot을 받습니다(5-E-06) — 시작일은 날짜별 기록의 첫 날짜와 유효기한 판정 기준이 되고, 보고서 머리에 실립니다.",
+],
+try: ["BR Master → BATCH-2026-119-001(DSP) → 5단계 Viral Filtration → TMP 45 입력 → 서명 칸", "같은 배치 → 자재 Lot 표의 유효기한에 2026-01-01", "배치 맨 끝 출하 판정 요약 → '어디인지 보기'"] },
 { version: 'v175', date: '2026-12-27', title: "QC 바로잡기 (시험법 규격·자동 판정, 부적합→사유·일탈, 추가 샘플 반영, 통 수 계산, 검체 계획 일괄 입력)",
 items: [
 "시험법 Master에 규격·판정 하한/상한·결과 단위 칸이 생겼습니다(4-F-05). 배치 샘플 목록·BR Report·Excel에 규격이 같이 찍히고, 결과를 넣으면 규격과 비교해 적합/부적합이 자동으로 정해집니다('자동' 표시).",
@@ -14623,6 +14647,7 @@ if(!done && i % 3 === 2) return;
 s.limsNo = `LIMS-${String(b.code || '').replace(/[^0-9]/g, '').slice(-3) || '000'}-${String(i + 1).padStart(3, '0')}`;
 s.judge = !done && i % 7 === 5 ? 'pending' : 'pass';
 });
+if(done) smpSsrRows(b).forEach((r, k) => { b.ssrRecords = b.ssrRecords || {}; b.ssrRecords[r.ssr] = Object.assign({ limsNo: `LIMS-${String(b.code || '').replace(/[^0-9]/g, '').slice(-3) || '000'}-S${String(k + 1).padStart(2, '0')}`, judge: 'pass' }, b.ssrRecords[r.ssr] || {}); });
 });
 DATA.auditTrail.length = auditLen;
 }
@@ -16355,7 +16380,7 @@ parameters: step.parameters.map(p => { const i = wiParamInfo(nodeId, p);
 return Object.assign({}, p, i.master ? { masterName: i.master.name, unit: i.unit, setPoint: i.setPoint, low: i.low, high: i.high, criticality: i.criticality, rangeText: i.rangeText } : {}); }),
 sampling: step.sampling,
 training: step.training,
-esign: [...defaultFlow, ...step.esign],
+esign: brUniqEsign([...defaultFlow, ...step.esign]),
 }));
 }
 function generateMBRSectionsForProcessMap(pmId){
@@ -16379,9 +16404,23 @@ if(!String(d.storage || '').trim() && ms[0].storage) d.storage = ms[0].storage;
 return true;
 }
 
+var BR_PERM_RANK = ['Operator', 'Supervisor', 'Manager', 'QA', 'Admin'];
+function brUniqEsign(list, done){
+const out = [];
+(list || []).forEach(e => {
+const i = out.findIndex(x => x.signRole === e.signRole);
+if(i < 0){ out.push(e); return; }
+const a = out[i], keepB = done && done[e.id] && !(done[a.id]);
+const hi = BR_PERM_RANK.indexOf(e.permLevel) > BR_PERM_RANK.indexOf(a.permLevel) ? e.permLevel : a.permLevel;
+if(done && done[e.id] && done[a.id]){ out.push(e); return; }
+out[i] = Object.assign({}, keepB ? e : a, { permLevel: hi });
+});
+return out;
+}
+function brEsignOf(b, s){ return brUniqEsign((s && s.esign) || [], (b && b.esignDone) || {}); }
 function isSectionComplete(section, values, esignDone){
 const paramsOk = !section.parameters || section.parameters.every(p => brFilled(values[p.id]));
-const signsOk = !esignDone || !(section.esign || []).length || section.esign.every(e => !!esignDone[e.id]);
+const es = brUniqEsign(section.esign || [], esignDone || {}), signsOk = !esignDone || !es.length || es.every(e => !!esignDone[e.id]);
 return paramsOk && signsOk;
 }
 const brFilled = v => v !== undefined && v !== null && v !== '' && v !== false;
@@ -16393,7 +16432,7 @@ const vals = typeof brEffectiveValues === 'function' ? brEffectiveValues(b) : b.
 (b.sections || []).forEach((s, i)=>{
 (s.parameters || []).forEach(p=>{ if(!brFilled(vals[p.id])) out.push({ sec:i, kind:'param', key:p.id, label:p.label + (typeof brIsDaily === 'function' && brIsDaily(b, p.id) ? ' (날짜별)' : '') }); });
 (s.sampling || []).forEach(p=>{ if(!b.values['samp_' + p.id]) out.push({ sec:i, kind:'sampling', key:p.id, label:`${p.sampleType} 채취` }); });
-if(withSigns !== false) (s.esign || []).forEach(e=>{ if(!(b.esignDone || {})[e.id]) out.push({ sec:i, kind:'sign', label:`${signRoleLabel(e.signRole)} 서명` }); });
+if(withSigns !== false) brEsignOf(b, s).forEach(e=>{ if(!(b.esignDone || {})[e.id]) out.push({ sec:i, kind:'sign', label:`${s.title} · ${signRoleLabel(e.signRole)} 서명` }); });
 });
 return out;
 }
@@ -16410,8 +16449,13 @@ const BR_FINAL = [
 function brFinalInfo(b, key){ const f = (b.finalApproval || {})[key]; if(!f || !f.signed) return null; const p = !f.by && DATA.peopleMaster.find(x=>x.id === f.signerId); return { by: f.by || (p ? p.name : '-'), role: f.role || (p ? p.permLevel : ''), at: f.at || '' }; }
 const brSectionSigned = (b, s)=>(s.esign || []).some(e=>(b.esignDone || {})[e.id]);
 const brSame = (a, b)=>String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+function brSectionOos(b, section){
+const si = (b.sections || []).indexOf(section), keys = new Set((section.parameters || []).map(p => p.id));
+const base = k => String(k || '').split('@')[0], linked = new Set(brDeviationsOf(b.id).filter(d => d.key).map(d => base(d.key)));
+return brOutOfSpec(b).filter(o => (o.sec === si || keys.has(base(o.key))) && !linked.has(base(o.key)));
+}
 function brSignCheck(b, section, e, me, role){
-const list = section ? section.esign : BR_FINAL.map(f=>({ id:f.key, signRole:f.signRole })), done = {}, info = {};
+const list = section ? brEsignOf(b, section) : BR_FINAL.map(f=>({ id:f.key, signRole:f.signRole })), done = {}, info = {};
 list.forEach(x=>{ const i = section ? brSignInfo(b, x.id) : brFinalInfo(b, x.id); done[x.id] = !!i; info[x.id] = i; });
 if(!pcsSignLevelOk(role, e.signRole, e.permLevel)) return { ok:false, kind:'level', reason:`${e.signRole === 'qa_approved' ? 'QA' : e.permLevel} 이상만 서명할 수 있습니다 (지금 ${role || '-'})` };
 const order = domain.canSignEsignEntry(list, e.id, done, SIGNATURE_ROLES); if(!order.ok) return { ok:false, kind:'order', reason:order.reason };
@@ -16424,6 +16468,8 @@ const n = { param: miss.filter(m => m.kind === 'param').length, lot: miss.filter
 const what = [n.param ? `값 ${n.param}개` : '', n.lot ? `자재 Lot·장비 확인 ${n.lot}개` : ''].filter(Boolean).join(' · ');
 return { ok:false, kind:'state', miss, reason:`이 단계에 남은 칸 ${miss.length}개 (${what}): ${miss.slice(0, 5).map(m => m.label).join(', ')}${miss.length > 5 ? ` 외 ${miss.length - 5}개` : ''}` };
 }
+const oos = brSectionOos(b, section);
+if(oos.length) return { ok:false, kind:'oos', oos, reason:`기준 밖 기록 ${oos.length}건에 일탈이 없습니다 — 먼저 일탈을 기록하세요: ${oos.slice(0, 3).map(o => `${o.label.split(' · ').pop()} ${(o.judge || {}).text || ''}`.trim()).join(', ')}${oos.length > 3 ? ` 외 ${oos.length - 3}건` : ''}` };
 }
 if(!section){
 const rel = qaReleaseSummary(b), blocks = rel.items.filter(i => i.level === 'block' && i.key !== 'signs');
@@ -16549,18 +16595,25 @@ function brNew(pm, mbr, code){
 return { id: genId('br'), pmId: pm.id, code, mbrVersion: mbr.version, mbrVersionLabel: mbr.label, status:'Draft', createdAt: pcsNow(), createdBy: pcsActor(), sections: brSectionsFrom(mbr), values:{}, esignDone:{}, signInfo:{}, corrections:[], supplementalSamples:[],
 finalApproval:{ reviewer:{ signed:false, at:null }, approver:{ signed:false, at:null }, qaApproval:{ signed:false, at:null } } };
 }
-function createBatch(pmId){
+function createBatch(pmId, o){
 const latest = getLatestMbrVersion(pmId), pm = DATA.processMaps.find(m=>m.id===pmId);
 if(!latest){ uiAlert('승인된 Master Batch Record가 없어 Batch Record를 만들 수 없습니다.', { title:'Batch Record 만들기' }); return; }
 if(!pcsMayOrTell('br.create')) return;
 const batch = brNew(pm, latest, brNextCode(pm, DATA.batchRecords, new Date().getFullYear()));
+if(o){ const d = brNormDate(o.startDate); if(d){ batch.startDate = d; batch.dailyDates = [d]; } const sc = Number(o.scaleL); if(o.scaleL !== '' && o.scaleL != null && sc > 0) batch.scaleL = sc; if(String(o.productLot || '').trim()) batch.productLot = String(o.productLot).trim(); }
 store.addBatchRecord(batch); openBatchRecord(batch.id);
 }
 async function createBatchUi(pmId){
 const latest = getLatestMbrVersion(pmId), pm = DATA.processMaps.find(m=>m.id===pmId); if(!latest) return createBatch(pmId); if(!pcsMayOrTell('br.create')) return;
 const code = brNextCode(pm, DATA.batchRecords, new Date().getFullYear()), old = pm.baseline && latest.pcsVersion && latest.pcsVersion !== pm.baseline.version;
-if(await uiConfirm(`배치 번호: ${code}\n공정: ${pm.code} ${pm.name}\nMBR: ${latest.label}${latest.pcsVersion ? ` (기준선 ${latest.pcsVersion})` : ''}${old ? `\n\n⚠ 공정 기준선은 ${pm.baseline.version}으로 바뀌었습니다. 새 MBR을 만들어 승인받은 뒤 쓰는 것이 맞는지 확인하세요.` : ''}`, { title:'새 Batch Record', okLabel:'만들기', danger:!!old })) createBatch(pmId);
+const r = await uiForm({ title:'새 Batch Record', okLabel:'만들기', danger:!!old,
+message:`배치 번호: ${code}\n공정: ${pm.code} ${pm.name}\nMBR: ${latest.label}${latest.pcsVersion ? ` (기준선 ${latest.pcsVersion})` : ''}${old ? `\n\n⚠ 공정 기준선은 ${pm.baseline.version}으로 바뀌었습니다. 새 MBR을 만들어 승인받은 뒤 쓰는 것이 맞는지 확인하세요.` : ''}`,
+fields:[{ key:'startDate', label:'시작일 (YYYY-MM-DD — 날짜별 기록 첫 날짜·유효기한 판정 기준)', value: pcsNow().slice(0, 10) },
+{ key:'scaleL', label:'배치 규모 (L, 선택)', type:'number', value: brDefaultScale(pmId) },
+{ key:'productLot', label:'제품 Lot (선택)', placeholder:'예: TZ26-001' }] });
+if(r) createBatch(pmId, r);
 }
+function brDefaultScale(pmId){ const s = (typeof mbOrderedStreams === 'function' ? mbOrderedStreams(pmId) : []).filter(x => mbStepKind(x) === 'produce').pop(); return s && mbNum(s.s_output) != null ? mbNum(s.s_output) : ''; }
 
 function brCorrectValue(batchId, key, value, reason){
 const b = DATA.batchRecords.find(x=>x.id === batchId), why = String(reason || '').trim(); if(!b || !why || !['Open'].includes(b.status) || !pcsMay('br.record').ok) return false;
@@ -16676,7 +16729,7 @@ function brSignCard(b, section, e){
 const info = section ? brSignInfo(b, e.id) : brFinalInfo(b, e.id), label = signRoleLabel(e.signRole), lv = e.signRole === 'qa_approved' ? 'QA' : e.permLevel; let pad;
 if(info) pad = `<div class="sig-pad signed">${icon('check')}<span>${escapeXml(info.by)}${info.role ? ` (${escapeXml(info.role)})` : ''}${info.at ? ` · ${escapeXml(info.at)}` : ''}${info.self ? ' · 셀프' : ''}</span></div>`;
 else { const c = brSignCheck(b, section, e, pcsActor(), pcsRole()), why = brSignBlocked({ b, section, e }, section ? 'step' : 'final');
-pad = why ? `<div class="sig-pad disabled" title="${escapeXmlAttr(why)}">${icon('lock')}<span ${c.kind ? `data-sign-blocked="${c.kind}"` : ''}>${escapeXml(why)}</span></div>${c.kind === 'state' && (c.miss || []).length ? `<div class="br-miss-go" data-br-miss-go>${c.miss.slice(0, 5).map(m => `<button class="btn btn-sm" data-br-go="${escapeXmlAttr(m.key)}" ${pcsOn('click', 'brGoField', [m.key])}>${escapeXml(m.label)}</button>`).join('')}</div>` : ''}`
+pad = why ? `<div class="sig-pad disabled" title="${escapeXmlAttr(why)}">${icon('lock')}<span ${c.kind ? `data-sign-blocked="${c.kind}"` : ''}>${escapeXml(why)}</span></div>${c.kind === 'state' && (c.miss || []).length ? `<div class="br-miss-go" data-br-miss-go>${c.miss.slice(0, 5).map(m => `<button class="btn btn-sm" data-br-go="${escapeXmlAttr(m.key)}" ${pcsOn('click', 'brGoField', [m.key])}>${escapeXml(m.label)}</button>`).join('')}</div>` : ''}${c.kind === 'oos' ? `<div class="br-miss-go" data-br-oos-go>${c.oos.slice(0, 5).map(o => `<button class="btn btn-sm" data-br-oos-dev="${escapeXmlAttr(o.key)}" ${pcsOn('click', 'brAddDeviationUi', [b.id, String(o.key).split('@')[0], o.label])}>일탈 기록 — ${escapeXml(o.label.split(' · ').pop())}</button>`).join('')}</div>` : ''}`
 : `<div class="sig-pad" role="button" tabindex="0" ${pcsOn('click', 'openSignModal', [section ? 'step' : 'final', b.id, e.id, label, lv])}>${icon('sig')}<span>${escapeXml(pcsActor())} 이름으로 서명</span></div>`; }
 return `<div class="sig-card"><div class="sig-role">${escapeXml(label)} · 요구: ${escapeXml(lv)}</div>${pad}</div>`;
 }
@@ -16694,7 +16747,7 @@ uiToast('정정했습니다 — 이 단계의 전자서명은 다시 받아야 �
 render();
 }
 function brGoField(key){
-const top = document.querySelector(`[data-br-field="${CSS.escape(key)}"]`), daily = document.querySelector(`[data-br-daily="${CSS.escape(key)}"]`);
+const top = document.querySelector(`[data-br-field="${CSS.escape(key)}"]`) || document.querySelector(`[data-br-lot="${CSS.escape(key)}"]`), daily = document.querySelector(`[data-br-daily="${CSS.escape(key)}"]`);
 const el = top && !top.hasAttribute('data-br-field-daily') ? top : daily || top;
 if(!el) return;
 el.scrollIntoView({ block: 'center' });
@@ -16761,7 +16814,7 @@ batch.status === 'Approved' ? btn('배치 종료', 'setBatchStatus', [batch.id, 
 const training = section.training.length ? `<div class="field-group"><div class="field-label">${icon('graduation')}Training — 필요한 SOP</div>
       <table class="wi-training-table"><thead><tr><th>SOP Code</th><th>SOP Name</th><th>Role</th></tr></thead><tbody>${section.training.map(t=>`<tr><td class="cell-mono">${escapeXml(t.sopCode)}</td><td>${escapeXml(t.sopName)}</td><td>${escapeXml(t.role)}</td></tr>`).join('')}</tbody></table>
       <p class="pfd-insp-hint">사람별 이수 여부는 이 툴에 없습니다. 교육 시스템에서 확인하세요.</p></div>` : '';
-const esign = section.esign.length ? `<div class="field-group"><div class="field-label">${icon('userCheck')}E-Signature — 이 단계</div><div class="sig-grid">${section.esign.map(e=>brSignCard(batch, section, e)).join('')}</div></div>` : '';
+const esign = section.esign.length ? `<div class="field-group"><div class="field-label">${icon('userCheck')}E-Signature — 이 단계</div><div class="sig-grid">${brEsignOf(batch, section).map(e=>brSignCard(batch, section, e)).join('')}</div></div>` : '';
 const final = `<div class="field-group" style="margin-top:24px; padding-top:20px; border-top:2px solid var(--line);"><div class="field-label">${icon('userCheck')}Batch Record 최종 승인</div><p style="font-size:11.5px; color:var(--ink-500); margin:-6px 0 10px;">Reviewed By → Approved By → QA Approved 순서로 서명하면 자동으로 Approved가 됩니다.</p><div class="sig-grid">${BR_FINAL.map(f=>brSignCard(batch, null, { id:f.key, signRole:f.signRole, permLevel:f.perm })).join('')}</div></div>`;
 return `
     <div class="view-head">
@@ -16800,7 +16853,8 @@ return `<div class="pcs-uo-card"><div class="pcs-uo-title">${i+1}. ${escapeXml(s
         ${s.parameters.length ? `<div class="pcs-uo-label">기록</div>${T(['항목','기준','기록 값','판정'], s.parameters.map(p=>{ const daily = brIsDaily(batch, p.id), pv = daily ? brEffectiveValues(batch)[p.id] : batch.values[p.id], j = brJudge(p, pv);
           return `<tr><td>${escapeXml(p.label)}${p.criticality === 'CPP' ? ' (CPP)' : p.criticality === 'KPP' ? ' (KPP)' : ''}</td><td class="cell-mono">${escapeXml(p.rangeText || (p.setPoint == null ? '–' : String(p.setPoint)))}</td><td class="cell-mono">${show(pv)}${daily && brFilled(pv) ? ' <span class="mb-uo-sub">(날짜별 마지막)</span>' : ''}${fixed(p.id)}</td><td>${escapeXml(j.state === 'ok' ? '적합' : j.state === 'out' ? '기준 밖' : j.state === 'nonnum' ? '숫자 아님' : '–')}</td></tr>`; }).join(''))}` : ''}
         ${s.sampling.length ? `<div class="pcs-uo-label" style="margin-top:12px;">Sampling</div>${T(['채취','Sample Type','Qty','Description'], s.sampling.map(p=>`<tr><td>${batch.values['samp_'+p.id]?'✓':'—'}</td><td>${escapeXml(p.sampleType)}${p.supplemental ? ` (추가 ${escapeXml(p.ssrNo || '')})` : ''}</td><td>${escapeXml(String(p.qty))}</td><td>${escapeXml(p.desc)}</td></tr>`).join(''))}` : ''}
-        ${s.esign.length ? `<div class="pcs-uo-label" style="margin-top:12px;">서명</div>${T(['의미','서명자','시각'], s.esign.map(e=>`<tr><td>${escapeXml(signRoleLabel(e.signRole))}</td>${signTd(brSignInfo(batch, e.id))}</tr>`).join(''))}` : ''}</div>`; }).join('');
+        ${brReportSectionDailyHtml(batch, s)}
+        ${s.esign.length ? `<div class="pcs-uo-label" style="margin-top:12px;">서명</div>${T(['의미','서명자','시각'], brEsignOf(batch, s).map(e=>`<tr><td>${escapeXml(signRoleLabel(e.signRole))}</td>${signTd(brSignInfo(batch, e.id))}</tr>`).join(''))}` : ''}</div>`; }).join('');
 const cors = (batch.corrections || []).map(c=>`<tr><td>${escapeXml(c.label)}</td><td class="cell-mono">${show(c.from)}</td><td class="cell-mono">${show(c.to)}</td><td>${escapeXml(c.reason)}</td><td>${escapeXml(c.by)}</td><td class="cell-mono">${escapeXml(c.at)}</td></tr>`).join('');
 const meta = (k, v)=>`<div class="pm-meta-cell"><div class="pm-meta-label">${k}</div><div class="pm-meta-val">${v}</div></div>`; let n = 1; const H = t=>`<h3 class="pcs-report-h3">${n++}. ${t}</h3>`;
 return `
@@ -16810,7 +16864,7 @@ return `
       ${official ? '' : `<div class="br-unofficial" data-br-unofficial>${escapeXml(batch.status)} — 승인본 아님</div>`}
       <div class="pcs-report-header"><div><div class="pcs-report-eyebrow">BATCH RECORD REPORT</div><h2>${escapeXml(batch.code)}</h2><div class="pcs-report-sub">${pm?escapeXml(pm.code+' · '+pm.name):''} ${product?'· '+escapeXml(product.code):''}</div></div><div class="pcs-report-badge"><span class="badge ${brStatusBadge(batch.status)}"><span class="badge-dot"></span>${batch.status}</span></div></div>
       ${brSiblingsHtml(batch, true)}
-      <div class="pm-meta-grid" style="margin:18px 0 24px;">${meta('Batch Code', escapeXml(batch.code))}${meta('MBR Version', escapeXml(batch.mbrVersionLabel))}${meta('Status', batch.status)}${meta('시각 기준', escapeXml(pcsTzLabel()))}${meta('Created', escapeXml(`${batch.createdAt}${batch.createdBy ? ' · ' + batch.createdBy : ''}`))}</div>
+      <div class="pm-meta-grid" style="margin:18px 0 24px;">${meta('Batch Code', escapeXml(batch.code))}${meta('MBR Version', escapeXml(batch.mbrVersionLabel))}${meta('Status', batch.status)}${batch.startDate ? meta('시작일', escapeXml(batch.startDate)) : ''}${batch.scaleL ? meta('배치 규모', escapeXml(mbFmtQty(batch.scaleL) + ' L')) : ''}${batch.productLot ? meta('제품 Lot', escapeXml(batch.productLot)) : ''}${meta('시각 기준', escapeXml(pcsTzLabel()))}${meta('Created', escapeXml(`${batch.createdAt}${batch.createdBy ? ' · ' + batch.createdBy : ''}`))}</div>
       ${H(`SECTION DETAILS (${batch.sections.length} Steps)`)}${secs}
       ${H('MATERIALS · EQUIPMENT · DEVIATIONS')}${brReportExtraHtml(batch)}
       ${H('SAMPLES · TEST RESULTS (LIMS)')}${brReportSamplesHtml(batch)}
@@ -17192,6 +17246,7 @@ DATA.auditTrail.length = auditLen;
 function brJudge(p, raw){
 const hasRange = p && (p.low != null || p.high != null);
 const s = String(raw == null ? '' : raw).trim();
+if(s !== '' && s !== '-' && !hasRange && p && p.masterName && /^-\s*\d/.test(s)) return { state: 'warn', text: '음수 — 기준이 없어 판정하지 못합니다. 값을 확인하세요', low: null, high: null };
 if(!hasRange || s === '' || s === '-') return { state: 'none', text: '', low: p && p.low, high: p && p.high };
 const n = Number(s.replace(/,/g, ''));
 if(!isFinite(n)) return { state: 'nonnum', text: '숫자가 아닙니다', low: p.low, high: p.high };
@@ -17210,12 +17265,38 @@ const p = brDailyParamOf(b, r.key);
 const j = p ? brJudge(p, r.value) : { state: 'none' };
 if(j.state === 'out' || j.state === 'nonnum') out.push({ key: r.key + '@' + r.date, label: `${brValueLabel(b, r.key)} · ${r.date}`, judge: j, sec: -1 });
 });
+brLotIssues(b).filter(x => x.kind === 'expired').forEach(x => out.push({ key: x.key, label: x.label, judge: { state: 'out', text: x.text }, sec: x.sec }));
 (b.samples || []).forEach(sp => {
 if(sp.judge !== 'fail') return;
 out.push({ key: 'smp_' + sp.id, label: `샘플 ${sp.no}${sp.sampleType ? ` · ${sp.sampleType}` : ''}${sp.limsNo ? ` (LIMS ${sp.limsNo})` : ''}`,
 judge: { state: 'out', text: 'LIMS 부적합' }, sec: -1 });
 });
 return out;
+}
+function brRefDate(b){ return String((b && (b.startDate || '')) || pcsNow()).slice(0, 10); }
+function brLotIssues(b){
+const ref = brRefDate(b), out = [], secOf = nodeId => (b.sections || []).findIndex(s => s.nodeId === nodeId);
+brLotRows(b).forEach(r => {
+const v = (b.lots || {})[r.key] || {}, lot = String(v.lot || '').trim();
+if(r.kind === 'material' && v.expiry && /^\d{4}-\d{2}-\d{2}$/.test(v.expiry) && v.expiry < ref)
+out.push({ key: r.key, kind: 'expired', sec: secOf(r.nodeId), label: `${r.nodeName} · ${r.item.name} Lot ${lot || '-'}`, text: `유효기한 지남 (${v.expiry} < ${ref})` });
+if(r.kind === 'equipment' && lot && r.item.tag && !brSame(lot, r.item.tag)){
+const known = (getMasterArray('equipment') || []).some(e => brSame(e.tag, lot));
+out.push({ key: r.key, kind: known ? 'other-tag' : 'unknown-tag', sec: secOf(r.nodeId), label: `${r.nodeName} · ${r.item.name}`,
+text: known ? `지정 장비(${r.item.tag})와 다른 Tag ${lot}` : `Equipment Master에 없는 Tag ${lot} (지정 ${r.item.tag})` });
+}
+});
+return out;
+}
+var BR_UNIT_WORDS = ['bar', 'psi', 'kPa', 'MPa', 'mbar', 'L/min', 'mL/min', 'LMH', 'L', 'mL', 'g/L', 'mg/L', 'ppm', '°C', 'rpm', '%', 'h', 'min'];
+function brLabelUnit(label){
+const m = /\(([^()]*)\)\s*$/.exec(String(label || '')); if(!m) return '';
+const last = m[1].split(',').pop().trim();
+return BR_UNIT_WORDS.find(u => u.toLowerCase() === last.toLowerCase()) || '';
+}
+function brUnitMismatch(p){
+const lu = brLabelUnit(p && p.label), u = String((p && p.unit) || '').trim();
+return lu && u && u !== '-' && lu.toLowerCase() !== u.toLowerCase() ? { label: lu, unit: u } : null;
 }
 function brDailyParamOf(b, key){
 for(const s of b.sections || []){ const p = (s.parameters || []).find(x => x.id === key); if(p) return p; }
@@ -17231,6 +17312,12 @@ const bucket = nodeListRead(s.nodeId);
 (bucket.equipment || []).forEach(id => { const e = getMasterItem('equipment', id); if(e) rows.push({ kind: 'equipment', nodeId: s.nodeId, nodeName: s.nodeName, item: e, key: `eq_${s.nodeId}_${id}` }); });
 });
 return rows;
+}
+function brLotCandidates(b, r){
+const out = [], seen = new Set(), add = (lot, why) => { const v = String(lot || '').trim(); if(v && !seen.has(v.toLowerCase())){ seen.add(v.toLowerCase()); out.push({ lot: v, why }); } };
+brLotRows(b).filter(x => x.kind === 'material' && x.item.id === r.item.id && x.key !== r.key).forEach(x => add(((b.lots || {})[x.key] || {}).lot, `이 배치 ${x.nodeName}`));
+(DATA.batchRecords || []).filter(o => o.id !== b.id).slice().reverse().forEach(o => Object.entries(o.lots || {}).forEach(([k, v]) => { if(k.endsWith('_' + r.item.id)) add(v && v.lot, `${o.code}`); }));
+return out.slice(0, 8);
 }
 function brLotSuggestion(b, r, rows){
 if(String(((b.lots || {})[r.key] || {}).lot || '').trim()) return null;
@@ -17296,6 +17383,12 @@ devOpen: (DATA.deviations || []).filter(d => d.batchId === b.id && d.status !== 
 }).sort((a, b2) => (b2.oos - a.oos) || (b2.devOpen - a.devOpen) || (a.missing - b2.missing));
 }
 
+function brNormDate(s){
+const t = String(s || '').trim(); let m = /^(\d{4})[-./](\d{1,2})[-./](\d{1,2})$/.exec(t) || /^(\d{4})(\d{2})(\d{2})$/.exec(t);
+if(!m) return '';
+const y = +m[1], mo = +m[2], d = +m[3], dt = new Date(Date.UTC(y, mo - 1, d));
+return dt.getUTCFullYear() === y && dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === d ? `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}` : '';
+}
 function brLotSignedSteps(b, nodeId){
 return (b.sections || []).filter(s => s.nodeId === nodeId && (s.esign || []).some(e => e.signed)).map(s => s.title);
 }
@@ -17312,9 +17405,10 @@ if(!pcsMay('br.record').ok) return false;
 const rows = brLotRows(b), row = rows.find(r => r.key === key);
 if(!row) return false;
 if(brLotSignedSteps(b, row.nodeId).length && !String(reason || '').trim()) return false;
+let v = String(value == null ? '' : value).trim();
+if(field === 'expiry' && v){ v = brNormDate(v); if(!v) return false; }
 b.lots = b.lots || {};
 const cur = b.lots[key] || (b.lots[key] = {});
-const v = String(value == null ? '' : value).trim();
 if((cur[field] || '') === v) return false;
 const old = cur[field] || '';
 if(v) cur[field] = v; else delete cur[field];
@@ -17354,6 +17448,23 @@ b.dailyDates = (b.dailyDates || []).concat(d).sort();
 logAudit('Batch Record', '날짜 칸 추가', `${b.code} · ${d}`, null, d, { batchId: b.id });
 validateData(DATA); pcsSaveSoon();
 return true;
+}
+function brRemoveDailyDate(batchId, date, reason){
+const b = DATA.batchRecords.find(x => x.id === batchId);
+if(!b || !brCanEditValues(b) || !pcsMay('br.record').ok) return false;
+const rows = (b.dailyRows || []).filter(r => r.date === date), had = (b.dailyDates || []).includes(date);
+if(!had && !rows.length) return false;
+if(rows.length && !String(reason || '').trim()) return false;
+b.dailyDates = (b.dailyDates || []).filter(d => d !== date);
+b.dailyRows = (b.dailyRows || []).filter(r => r.date !== date);
+logAudit('Batch Record', '날짜 칸 지움', `${b.code} · ${date}${rows.length ? ` · 값 ${rows.length}개(${rows.map(r => `${brValueLabel(b, r.key)}=${r.value}`).join(', ')})` : ''}`, date, null, Object.assign({ batchId: b.id }, reason ? { reason: String(reason).trim() } : {}));
+validateData(DATA); pcsSaveSoon();
+return true;
+}
+function brAddDailyDates(batchId, start, n){
+let k = 0, d = String(start || '').trim();
+for(let i = 0; i < Math.min(60, Math.max(1, parseInt(n, 10) || 1)); i++){ if(brAddDailyDate(batchId, d)) k++; d = brNextDailyDate([d], d); }
+return k;
 }
 function devNextNo(batchId){
 const b = DATA.batchRecords.find(x => x.id === batchId);
@@ -17395,26 +17506,29 @@ function brDeviationsOf(batchId){ return (DATA.deviations || []).filter(d => d.b
 
 function brJudgeBadge(p, raw){
 const j = brJudge(p, raw);
-if(j.state === 'none') return '';
+const um = brUnitMismatch(p), unitTag = um ? `<span class="br-judge warn" data-br-unit-mismatch="${escapeXmlAttr(p.id)}" title="칸 이름은 ${escapeXmlAttr(um.label)}, 기준·판정은 ${escapeXmlAttr(um.unit)}입니다 — ${escapeXmlAttr(um.unit)}로 적으세요">⚠ 단위: 기준 ${escapeXml(um.unit)} (칸 이름 ${escapeXml(um.label)})</span>` : '';
+if(j.state === 'none') return unitTag + (p && p.masterName && p.low == null && p.high == null && !['CHECKBOX', 'DROPBOX', 'TIME'].includes(p.actualType) ? `<span class="br-judge none" data-br-nospec="${escapeXmlAttr(p.id)}">기준 미설정</span>` : '');
 const cls = j.state === 'ok' ? 'ok' : j.state === 'out' ? 'bad' : 'warn';
-return `<span class="br-judge ${cls}" data-br-judge="${escapeXmlAttr(p.id)}" data-judge="${j.state}">${j.state === 'ok' ? '✓ 적합' : j.state === 'out' ? `⛔ ${escapeXml(j.text)}` : `⚠ ${escapeXml(j.text)}`}</span>`;
+return unitTag + `<span class="br-judge ${cls}" data-br-judge="${escapeXmlAttr(p.id)}" data-judge="${j.state}">${j.state === 'ok' ? '✓ 적합' : j.state === 'out' ? `⛔ ${escapeXml(j.text)}` : `⚠ ${escapeXml(j.text)}`}</span>`;
 }
 function brLotsHtml(b, nodeId){
 const all = brLotRows(b), rows = all.filter(r => !nodeId || r.nodeId === nodeId);
 if(!rows.length) return '';
 const can = brCanEditValues(b) && pcsMay('br.record').ok;
+const issues = brLotIssues(b);
 const line = r => {
 const v = (b.lots || {})[r.key] || {};
 const prep = r.solution ? (solPrepSteps(b.pmId, 'sending', 1).find(x => x.stream.solutionId === r.item.id) || null) : null;
 const sg = can && !brLotLockText(b, r.key) ? brLotSuggestion(b, r, all) : null;
-return `<tr data-br-lot="${escapeXmlAttr(r.key)}">
+const iss = issues.filter(x => x.key === r.key), cands = r.kind === 'material' ? brLotCandidates(b, r) : [];
+return `<tr data-br-lot="${escapeXmlAttr(r.key)}"${iss.length ? ` data-br-lot-issue="${iss.map(x => x.kind).join(' ')}"` : ''}>
       <td>${escapeXml(r.item.name)}${r.kind === 'equipment' ? ` <span class="mb-uo-sub">${escapeXml(r.item.tag || '')}</span>` : ''}${prep ? ' <span class="badge badge-amber" style="font-size:9.5px;">조제</span>' : ''}</td>
       <td>${r.kind === 'equipment' ? 'Equipment' : r.solution ? '조제 용액' : 'Material'}</td>
-      <td><input class="field-input mono" style="min-width:120px;" value="${escapeXmlAttr(v.lot || '')}" placeholder="${r.kind === 'equipment' ? 'Tag/점검 확인' : prep ? '조제 Lot No.' : 'Lot No.'}" ${can ? '' : 'disabled'} aria-label="${escapeXmlAttr(r.item.name)} Lot" data-br-lot-no
+      <td>${cands.length ? `<datalist id="brLotDl_${escapeXmlAttr(r.key)}">${cands.map(c => `<option value="${escapeXmlAttr(c.lot)}">${escapeXml(c.why)}</option>`).join('')}</datalist>` : ''}<input class="field-input mono" style="min-width:120px;" ${cands.length ? `list="brLotDl_${escapeXmlAttr(r.key)}"` : ''} value="${escapeXmlAttr(v.lot || '')}" placeholder="${r.kind === 'equipment' ? 'Tag/점검 확인' : prep ? '조제 Lot No.' : 'Lot No.'}" ${can ? '' : 'disabled'} aria-label="${escapeXmlAttr(r.item.name)} Lot" data-br-lot-no
         ${pcsOn('change', 'pcsCallWithValue', ['brUiSetLot', b.id, r.key, 'lot'])}>${sg ? `<button class="btn btn-sm br-lot-sg" title="${escapeXmlAttr(sg.why)}" data-br-lot-sg="${escapeXmlAttr(r.key)}" ${pcsOn('click', 'brUiSetLot', [b.id, r.key, 'lot', sg.value])}>${escapeXml(sg.value)} 채우기</button>` : ''}</td>
-      <td><input class="field-input mono" type="date" value="${escapeXmlAttr(v.expiry || '')}" ${can ? '' : 'disabled'} aria-label="${escapeXmlAttr(r.item.name)} 유효기한" data-br-lot-exp
+      <td><input class="field-input mono${iss.some(x => x.kind === 'expired') ? ' br-expired' : ''}" type="text" inputmode="numeric" maxlength="10" placeholder="YYYY-MM-DD" style="width:110px;" value="${escapeXmlAttr(v.expiry || '')}" ${can && r.kind === 'material' ? '' : 'disabled'} aria-label="${escapeXmlAttr(r.item.name)} 유효기한" data-br-lot-exp
         ${pcsOn('change', 'pcsCallWithValue', ['brUiSetLot', b.id, r.key, 'expiry'])}></td>
-      <td><input class="field-input" value="${escapeXmlAttr(v.note || '')}" placeholder="비고" ${can ? '' : 'disabled'} aria-label="${escapeXmlAttr(r.item.name)} 비고"
+      <td>${iss.map(x => `<span class="br-lot-issue ${x.kind === 'expired' ? 'bad' : 'warn'}" data-br-lot-why="${x.kind}">${x.kind === 'expired' ? '⛔' : '⚠'} ${escapeXml(x.text)}</span>`).join('')}<input class="field-input" value="${escapeXmlAttr(v.note || '')}" placeholder="비고" ${can ? '' : 'disabled'} aria-label="${escapeXmlAttr(r.item.name)} 비고"
         ${pcsOn('change', 'pcsCallWithValue', ['brUiSetLot', b.id, r.key, 'note'])}></td></tr>`;
 };
 const nsg = can ? rows.filter(r => !brLotLockText(b, r.key) && brLotSuggestion(b, r, all)).length : 0;
@@ -17422,7 +17536,8 @@ return `<div class="field-group" data-br-lots><div class="field-label">${icon('b
     <table class="wi-sampling-table"><thead><tr><th>이름</th><th>종류</th><th>Lot / Tag</th><th>유효기한</th><th>비고</th></tr></thead><tbody>${rows.map(line).join('')}</tbody></table></div>`;
 }
 async function brUiSetLot(batchId, key, field, v){
-if(brSetLot(batchId, key, field, v)) return render();
+if(brSetLot(batchId, key, field, v)){ render(); return brOfferSameLot(batchId, key, field); }
+if(field === 'expiry' && String(v || '').trim() && !brNormDate(v)){ uiToast('유효기한은 YYYY-MM-DD로 적습니다(예: 2027-06-30)'); return render(); }
 const b = DATA.batchRecords.find(x => x.id === batchId);
 const lock = b ? brLotLockText(b, key) : '';
 if(!lock) return;
@@ -17440,25 +17555,46 @@ const keys = brDailyKeys(b).filter(k => (section.parameters || []).some(p => p.i
 if(!keys.length) return '';
 const can = brCanEditValues(b) && pcsMay('br.record').ok;
 const dates = brDailyDates(b, keys);
-const head = `<tr><th>항목</th>${dates.map(d => `<th class="mono">${escapeXml(d)}</th>`).join('')}<th></th></tr>`;
+const si = (b.sections || []).indexOf(section);
+const head = `<tr><th>항목</th>${dates.map(d => `<th class="mono" data-br-daily-date="${escapeXmlAttr(d)}">${escapeXml(d)}${can ? `<div class="br-daily-head-act"><button class="btn btn-sm" data-br-daily-day="${escapeXmlAttr(d)}" title="이 날짜를 한 창에서 적기" ${pcsOn('click', 'brUiFillDailyDay', [b.id, si, d])}>✎</button><button class="btn btn-sm" data-br-daily-del="${escapeXmlAttr(d)}" title="이 날짜 칸 지우기" ${pcsOn('click', 'brUiRemoveDailyDate', [b.id, d])}>✕</button></div>` : ''}</th>`).join('')}<th>${can ? `<button class="btn btn-sm" data-br-daily-add ${pcsOn('click', 'brUiAddDailyDate', [b.id])}>＋ 날짜</button>` : ''}</th></tr>`;
 const body = keys.map(k => `<tr data-br-daily="${escapeXmlAttr(k.key)}">
       <td>${escapeXml(k.param.label)}${k.param.masterName ? ` <span class="mb-uo-sub">${escapeXml(k.param.rangeText || '')}</span>` : ''}</td>
       ${dates.map(d => { const r = (b.dailyRows || []).find(x => x.key === k.key && x.date === d);
         return `<td><input class="field-input mono" style="width:90px;" value="${escapeXmlAttr(r ? r.value : '')}" ${can ? '' : 'disabled'} aria-label="${escapeXmlAttr(k.param.label + ' ' + d)}" data-br-daily-cell="${escapeXmlAttr(d)}"
           ${pcsOn('change', 'pcsCallWithValue', ['brUiSetDaily', b.id, k.key, d])}>${r ? brJudgeBadge(k.param, r.value) : ''}</td>`; }).join('')}
-      <td>${can ? `<button class="btn btn-sm" data-br-daily-add ${pcsOn('click', 'brUiAddDailyDate', [b.id, k.key])}>＋ 날짜</button>` : ''}</td></tr>`).join('');
+      <td></td></tr>`).join('');
 return `<div class="field-group" data-br-dailies><div class="field-label">${icon('history')}날마다 적는 기록</div>
     <table class="wi-sampling-table"><thead>${head}</thead><tbody>${body}</tbody></table>
     <span class="mb-uo-sub">배양처럼 같은 항목을 날마다 적는 단계입니다. 날짜를 더해 가며 적습니다.</span></div>`;
 }
 function brUiSetDaily(batchId, key, date, v){ if(brSetDaily(batchId, key, date, v)) render(); }
-async function brUiAddDailyDate(batchId, key){
+async function brUiAddDailyDate(batchId){
 const b = DATA.batchRecords.find(x => x.id === batchId); if(!b) return;
 const def = brNextDailyDate(brDailyDates(b, brDailyKeys(b)), pcsNow().slice(0, 10));
-const d = await uiPrompt('', def, { title: '날짜 추가', label: '기록할 날짜 (YYYY-MM-DD) — 모든 항목에 같은 날짜 칸이 생깁니다', okLabel: '추가' });
-if(!d) return;
-if(!/^\d{4}-\d{2}-\d{2}$/.test(d.trim())){ uiAlert('날짜는 YYYY-MM-DD 형식으로 적어 주세요.', { title: '날짜 추가' }); return; }
-if(brAddDailyDate(batchId, d.trim())) render(); else uiToast('이미 있는 날짜입니다');
+const r = await uiForm({ title: '날짜 추가', okLabel: '추가', message: '모든 항목에 같은 날짜 칸이 생깁니다.',
+fields: [{ key: 'd', label: '시작 날짜 (YYYY-MM-DD)', value: def, required: true }, { key: 'n', label: '며칠치 (하루씩 이어서 — v176)', type: 'number', value: 1 }] });
+if(!r) return;
+const d = brNormDate(r.d);
+if(!d){ uiAlert('날짜는 YYYY-MM-DD 형식으로 적어 주세요.', { title: '날짜 추가' }); return; }
+const k = brAddDailyDates(batchId, d, r.n);
+if(k){ render(); if(k > 1) uiToast(`날짜 칸 ${k}개를 더했습니다`, { kind: 'success' }); } else uiToast('이미 있는 날짜입니다');
+}
+async function brUiRemoveDailyDate(batchId, date){
+const b = DATA.batchRecords.find(x => x.id === batchId); if(!b) return;
+const n = (b.dailyRows || []).filter(r => r.date === date).length;
+let reason = '';
+if(n){ const r = await uiForm({ title: `${date} 칸 지우기`, okLabel: '지우기', message: `이 날짜에 적은 값 ${n}개도 함께 지워집니다. 사유를 적으세요 — Audit Trail에 남습니다.`, fields: [{ key: 'reason', label: '사유', type: 'textarea', required: true }] }); if(!r) return; reason = r.reason; }
+else if(!(await uiConfirm(`${date} 날짜 칸을 지울까요? (적은 값 없음)`, { okLabel: '지우기' }))) return;
+if(brRemoveDailyDate(batchId, date, reason)) render();
+}
+async function brUiFillDailyDay(batchId, sectionIdx, date){
+const b = DATA.batchRecords.find(x => x.id === batchId), s = b && b.sections[sectionIdx]; if(!s) return;
+const keys = brDailyKeys(b).filter(k => (s.parameters || []).some(p => p.id === k.key));
+const cur = k => ((b.dailyRows || []).find(r => r.key === k && r.date === date) || {}).value || '';
+const r = await uiForm({ title: `${date} 한 번에 적기`, okLabel: '저장', fields: keys.map(k => ({ key: k.key, label: `${k.param.label}${k.param.rangeText ? ` (기준 ${k.param.rangeText})` : ''}`, value: cur(k.key) })) });
+if(!r) return;
+let n = 0; keys.forEach(k => { if(r[k.key] !== undefined && brSetDaily(batchId, k.key, date, r[k.key])) n++; });
+render(); if(n) uiToast(`${date} — ${n}칸을 적었습니다`, { kind: 'success' });
 }
 function brDeviationHtml(b){
 const list = brDeviationsOf(b.id), oos = brOutOfSpec(b);
@@ -17525,13 +17661,14 @@ return `<div class="card" style="padding:14px 16px; margin-bottom:16px;" data-br
 }
 function brReportExtraHtml(b){
 const lots = brLotRows(b), devs = brDeviationsOf(b.id), oos = brOutOfSpec(b), daily = (b.dailyRows || []).slice().sort((x, y) => String(x.date).localeCompare(String(y.date)));
-const lotRows = lots.map(r => { const v = (b.lots || {})[r.key] || {};
-return `<tr><td>${escapeXml(r.nodeName)}</td><td>${escapeXml(r.item.name)}</td><td>${r.kind === 'equipment' ? 'Equipment' : 'Material'}</td><td class="mono">${escapeXml(v.lot || '–')}</td><td class="mono">${escapeXml(v.expiry || '–')}</td><td>${escapeXml(v.note || '')}</td></tr>`; }).join('');
+const iss = brLotIssues(b);
+const lotRows = lots.map(r => { const v = (b.lots || {})[r.key] || {}, li = iss.filter(x => x.key === r.key);
+return `<tr${li.length ? ` data-br-report-lot-issue="${li.map(x => x.kind).join(' ')}"` : ''}><td>${escapeXml(r.nodeName)}</td><td>${escapeXml(r.item.name)}</td><td>${r.kind === 'equipment' ? 'Equipment' : 'Material'}</td><td class="mono">${escapeXml(v.lot || '–')}</td><td class="mono">${escapeXml(v.expiry || '–')}</td><td>${escapeXml([v.note || '', ...li.map(x => (x.kind === 'expired' ? '⛔ ' : '⚠ ') + x.text)].filter(Boolean).join(' · '))}</td></tr>`; }).join('');
 return `
     <div class="pcs-table-caption">자재 Lot · 장비 확인</div>
     <table class="pcs-report-table" data-br-report-lots><thead><tr><th>Unit Operation</th><th>이름</th><th>종류</th><th>Lot / Tag</th><th>유효기한</th><th>비고</th></tr></thead>
       <tbody>${lotRows || '<tr><td colspan="6">기록 없음</td></tr>'}</tbody></table>
-    ${daily.length ? `<div class="pcs-table-caption">날짜별 기록</div>
+    ${daily.length ? `<div class="pcs-table-caption">날짜별 기록 (전체 — 단계별 표는 각 단계 안에)</div>
       <table class="pcs-report-table" data-br-report-daily><thead><tr><th>날짜</th><th>항목</th><th>값</th><th>판정</th><th>기록자</th></tr></thead>
         <tbody>${daily.map(r => { const p = brDailyParamOf(b, r.key), j = p ? brJudge(p, r.value) : { state: 'none', text: '' };
           return `<tr><td class="mono">${escapeXml(r.date)}</td><td>${escapeXml(brValueLabel(b, r.key))}</td><td class="mono">${escapeXml(r.value)}</td><td>${escapeXml(j.state === 'ok' ? '적합' : j.state === 'out' ? '기준 밖' : j.state === 'nonnum' ? '숫자 아님' : '–')}</td><td>${escapeXml(r.by || '')}</td></tr>`; }).join('')}</tbody></table>` : ''}
@@ -17629,6 +17766,27 @@ history: [{ status: 'Open', by: '김에이', at: '2026-06-12 11:20', note: 'DO 2
 }
 validateData(DATA);
 DATA.auditTrail.length = auditLen;
+}
+function brReportSectionDailyHtml(b, s){
+const keys = brDailyKeys(b).filter(k => (s.parameters || []).some(p => p.id === k.key));
+if(!keys.length) return '';
+const dates = brDailyDates(b, keys); if(!dates.length) return '';
+const cell = (k, d) => { const r = (b.dailyRows || []).find(x => x.key === k.key && x.date === d); if(!r) return '<td class="mono">–</td>'; const j = brJudge(k.param, r.value); return `<td class="mono">${escapeXml(r.value)}${j.state === 'out' ? ' ⛔' : j.state === 'nonnum' || j.state === 'warn' ? ' ⚠' : ''}</td>`; };
+return `<div class="pcs-uo-label" style="margin-top:12px;" data-br-report-sec-daily>날짜별 기록</div><table class="pcs-report-table"><thead><tr><th>항목</th>${dates.map(d => `<th class="mono">${escapeXml(d.slice(5))}</th>`).join('')}</tr></thead><tbody>${keys.map(k => `<tr><td>${escapeXml(k.param.label)}</td>${dates.map(d => cell(k, d)).join('')}</tr>`).join('')}</tbody></table>`;
+}
+function brSameLotBlanks(b, key, field){
+const rows = brLotRows(b), r = rows.find(x => x.key === key); if(!r || r.kind !== 'material') return [];
+return rows.filter(x => x.kind === 'material' && x.item.id === r.item.id && x.key !== key && !String(((b.lots || {})[x.key] || {})[field] || '').trim() && !brLotLockText(b, x.key));
+}
+async function brOfferSameLot(batchId, key, field){
+if(field !== 'lot' && field !== 'expiry') return;
+const b = DATA.batchRecords.find(x => x.id === batchId); if(!b) return;
+const v = ((b.lots || {})[key] || {})[field]; if(!v) return;
+const blanks = brSameLotBlanks(b, key, field); if(!blanks.length) return;
+const name = (brLotRows(b).find(x => x.key === key) || {}).item.name;
+if(!(await uiConfirm(`${name} — 다른 단계 ${blanks.length}곳(${blanks.map(x => x.nodeName).join(', ')})의 빈 ${field === 'lot' ? 'Lot' : '유효기한'} 칸에도 "${v}"를 적을까요?`, { title: '같은 자재 빈 칸', okLabel: '모두 적기' }))) return;
+let n = 0; blanks.forEach(x => { if(brSetLot(batchId, x.key, field, v)) n++; });
+render(); if(n) uiToast(`${n}곳에 같은 값을 적었습니다`, { kind: 'success' });
 }
 
 const DR_ISSUE_KINDS = {
@@ -17861,13 +18019,14 @@ return `
 }
 
 function qaReleaseSummaryOf(d){
-const items = [], add = (level, key, text) => items.push({ level, key, text });
+const items = [], add = (level, key, text, go) => items.push(Object.assign({ level, key, text }, go && go.length ? { go } : {}));
 const devs = d.devs || [], closed = k => devs.some(v => v.key === k && v.status === 'Closed');
 const rec = (d.missing || []).filter(m => m.kind !== 'sign'), sign = (d.missing || []).filter(m => m.kind === 'sign');
-rec.length ? add('block', 'records', `빠진 기록 ${rec.length}개`) : add('ok', 'records', '모든 기록이 채워졌습니다');
-sign.length ? add('block', 'signs', `단계 서명 ${sign.length}개가 남았습니다`) : add('ok', 'signs', '단계 서명이 모두 끝났습니다');
-const oos = d.oos || [], loose = oos.filter(o => !devs.some(v => v.key === o.key));
-if(loose.length) add('block', 'oos', `일탈을 열지 않은 기준 밖 기록 ${loose.length}건`);
+const goOf = (list, kind) => list.slice(0, 12).map(m => ({ sec: m.sec, key: m.key, label: m.label, kind }));
+rec.length ? add('block', 'records', `빠진 기록 ${rec.length}개`, goOf(rec, 'field')) : add('ok', 'records', '모든 기록이 채워졌습니다');
+sign.length ? add('block', 'signs', `단계 서명 ${sign.length}개가 남았습니다`, goOf(sign, 'sign')) : add('ok', 'signs', '단계 서명이 모두 끝났습니다');
+const oos = d.oos || [], base = k => String(k || '').split('@')[0], loose = oos.filter(o => !devs.some(v => base(v.key) === base(o.key)));
+if(loose.length) add('block', 'oos', `일탈을 열지 않은 기준 밖 기록 ${loose.length}건`, goOf(loose, 'oos'));
 else add(oos.length ? 'info' : 'ok', 'oos', oos.length ? `기준 밖 ${oos.length}건 — 모두 일탈로 다룸` : '기준 밖 기록이 없습니다');
 const open = devs.filter(v => v.status !== 'Closed');
 open.length ? add('block', 'devs', `종결되지 않은 일탈 ${open.length}건`) : add(devs.length ? 'info' : 'ok', 'devs', devs.length ? `일탈 ${devs.length}건 모두 종결` : '일탈이 없습니다');
@@ -17875,17 +18034,20 @@ const smp = d.samples || [];
 if(!smp.length && d.planned) add('block', 'samples', `샘플 목록을 아직 만들지 않았습니다(계획 ${d.planned}개)`);
 else {
 const pend = smp.filter(s => !s.judge || s.judge === 'pending'), fail = smp.filter(s => s.judge === 'fail' && !closed('smp_' + s.id));
-if(pend.length) add('block', 'samples', `판정이 나지 않은 샘플 ${pend.length}개`);
-if(fail.length) add('block', 'samples-fail', `종결된 일탈 없이 부적합인 샘플 ${fail.length}개`);
+if(pend.length) add('block', 'samples', `판정이 나지 않은 샘플 ${pend.length}개`, pend.slice(0, 12).map(s => ({ key: s.id, label: s.no, kind: 'sample' })));
+if(fail.length) add('block', 'samples-fail', `종결된 일탈 없이 부적합인 샘플 ${fail.length}개`, fail.slice(0, 12).map(s => ({ key: s.id, label: s.no, kind: 'sample' })));
 if(!pend.length && !fail.length) add('ok', 'samples', smp.length ? `샘플 ${smp.length}개 판정 완료` : '샘플이 없습니다');
 }
+const tags = d.lotIssues || [];
+if(tags.length) add('info', 'tags', `지정 장비와 다른 Tag ${tags.length}건 — ${tags.slice(0, 2).map(t => t.text).join(' · ')}`, goOf(tags, 'field'));
 const f = d.final || [];
 add('info', 'final', `최종 승인 서명 ${f.filter(Boolean).length} / ${f.length}`);
 const blocks = items.filter(i => i.level === 'block').length;
 return { verdict: blocks ? 'hold' : 'ready', items, blocks };
 }
 function qaReleaseSummary(b){
-return qaReleaseSummaryOf({ oos: brOutOfSpec(b), devs: brDeviationsOf(b.id), samples: b.samples || [], planned: (b.samples || []).length ? 0 : smpPlanRows(b).length,
+return qaReleaseSummaryOf({ oos: brOutOfSpec(b), devs: brDeviationsOf(b.id), samples: (b.samples || []).length ? smpBatchRows(b) : [], planned: (b.samples || []).length ? 0 : smpPlanRows(b).length,
+lotIssues: brLotIssues(b).filter(x => x.kind !== 'expired'),
 missing: brMissing(b, true), final: BR_FINAL.map(f => !!((b.finalApproval || {})[f.key] || {}).signed) });
 }
 function qaReleaseCardHtml(b, forPaper){
@@ -17893,7 +18055,7 @@ const s = qaReleaseSummary(b), mark = { block: '✕', ok: '✓', info: '·' };
 return `<div class="qa-release ${s.verdict}" data-qa-release="${s.verdict}">
     <div class="qa-release-head"><b>출하 판정 요약</b><span class="badge ${s.verdict === 'ready' ? 'badge-green' : 'badge-red'}"><span class="badge-dot"></span>${s.verdict === 'ready' ? '판정할 수 있음' : `보류 — ${s.blocks}가지`}</span>
       ${forPaper ? '' : `<span class="mb-uo-sub">기록·서명·기준 밖·일탈·샘플을 한곳에서 봅니다. 최종 승인은 이 판정과 따로 서명합니다.</span>`}</div>
-    <ul class="qa-release-list">${s.items.map(i => `<li class="${i.level}" data-qa-item="${i.key}"><span class="qa-mark">${mark[i.level]}</span>${escapeXml(i.text)}</li>`).join('')}</ul></div>`;
+    <ul class="qa-release-list">${s.items.map(i => `<li class="${i.level}" data-qa-item="${i.key}"><span class="qa-mark">${mark[i.level]}</span>${escapeXml(i.text)}${!forPaper && i.go ? `<details class="qa-go" data-qa-go="${i.key}"><summary>어디인지 보기</summary>${i.go.map(g => `<button class="btn btn-sm" data-qa-go-item="${escapeXmlAttr(g.key)}" ${pcsOn('click', 'qaGoTarget', [b.id, g.kind, g.sec == null ? -1 : g.sec, String(g.key), g.label])}>${g.sec != null && g.sec >= 0 && b.sections[g.sec] ? `${g.sec + 1}. ` : ''}${escapeXml(g.label)}</button>`).join('')}</details>` : ''}</li>`).join('')}</ul></div>`;
 }
 
 function devAgeDays(from, to){
@@ -18111,6 +18273,12 @@ if(d.status === 'Closed') put(b, 'Approve', `일탈 ${d.no || d.id} 종결`, 'Op
 if(b.status !== 'Open') put(b, 'Status Change', `상태 변경`, 'Open', b.status, b.statusAt, b.statusBy || 'usr_010', 'QA');
 });
 DATA.auditTrail.sort((a, b) => String(a.timestamp).localeCompare(String(b.timestamp)));
+}
+function qaGoTarget(batchId, kind, sec, key, label){
+const b = DATA.batchRecords.find(x => x.id === batchId); if(!b) return;
+if(kind === 'sample') return openBatchSamples(batchId);
+if(kind === 'oos') return brAddDeviationUi(batchId, String(key).split('@')[0], label);
+if(sec >= 0 && b.sections[sec]){ goTo('batchSection', { sectionIdx: sec }, { replace: true, tag: b.code }); setTimeout(() => brGoField(key), 60); }
 }
 
 const PFD_SHAPE_CATEGORIES = [
@@ -39707,7 +39875,7 @@ const PCS_CALLABLE = new Set([
 'createNewProduct',
 'cwizExecute',
 'cwizGoStep2',
-'mbFocusVessel', 'mbUiSetBatches', 'rptCompareUi', 'mbUiFillPrep', 'smpRaiseDeviationUi', 'smpSetFilter', 'smpBulkLimsUi', 'smpBulkJudgeUi', 'smpRequestSsrUi', 'smpCopyPlanUi',
+'mbFocusVessel', 'mbUiSetBatches', 'rptCompareUi', 'mbUiFillPrep', 'smpRaiseDeviationUi', 'smpSetFilter', 'smpBulkLimsUi', 'smpBulkJudgeUi', 'smpRequestSsrUi', 'smpCopyPlanUi', 'qaGoTarget', 'brUiRemoveDailyDate', 'brUiFillDailyDay',
 'cwizSetCode',
 'deleteMasterItem',
 'deleteSuppSampleReq',
