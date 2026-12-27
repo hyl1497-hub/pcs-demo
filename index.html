@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="pcs-api-base" content="">
 <meta name="pcs-firebase" content="{&quot;apiKey&quot;:&quot;AIzaSyASB4CKv15IwJUp8pIVKXFtOYwKlY7y1es&quot;,&quot;databaseURL&quot;:&quot;https://pcs-demo-18101-default-rtdb.asia-southeast1.firebasedatabase.app&quot;}">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-6VGALO/3EV4Bf9IWr1gcG/XOIlnUqpg5SXvSVzCwFq8=' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-zPq5u2JcElvQZtGsvSeJRIMIr1ETIGFcxDjPxIr3h+c=' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>PCS Platform · Process Control System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -2860,6 +2860,15 @@ tr[data-smp-retain] td:first-child { border-left:3px solid var(--teal-600); }
 .sol-cost{margin-top:8px; font-size:12.5px;}
 .mrg-locked{margin-top:8px; display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:12.5px;}
 .cwiz-why{font-size:12px;color:var(--text-sub);margin:0 0 10px;}
+.mbx-kpi-unverified{color:#B91C1C;font-weight:700;}
+.pcs-mb-unverified{color:#B91C1C;font-weight:600;border:1px solid #FCA5A5;background:#FEF2F2;padding:6px 10px;border-radius:6px;}
+.mb-flash{outline:3px solid #F59E0B;outline-offset:2px;}
+.sol-nb{display:inline-flex;gap:4px;align-items:center;}
+.mbx-tabs .mbx-tab{flex:1 1 0; min-width:0; text-align:center; overflow:hidden; text-overflow:ellipsis;}
+.sol-fill{margin:6px 0;}
+.bom-ctrl{position:sticky; top:0; z-index:5;}
+.bom-ctrl-total{font-weight:700; color:var(--burgundy-900); font-family:'IBM Plex Mono',monospace; font-size:12px;}
+.mb-cmp-scale{display:flex; flex-wrap:wrap; gap:14px; align-items:center; font-size:12px; margin:0 0 10px;}
 </style>
 </head>
 <body>
@@ -5031,7 +5040,7 @@ function eqSubLabelText(s, oldEq, newEq){
   return { changed };
 }
 function substituteEquipment(pmId, substitutions) {
-  const warnings = [], relabeled = [], needCheck = [];
+  const warnings = [], relabeled = [], needCheck = [], mbVesselChanged = [];
   const pmNodes = DATA.nodes.filter(n => n.pmId === pmId);
 
   substitutions.forEach(({ oldMasterId, newMasterId }) => {
@@ -5087,6 +5096,11 @@ function substituteEquipment(pmId, substitutions) {
       }
     });
 
+    // v174(3-F-03): Mass Balance Step의 회수 용기(조제 용기 포함)도 새 장비로 — 조제 계획이 옛 600 L 용기로 4회 조제를 셈했다
+    ((DATA.massBalance && DATA.massBalance[pmId] && DATA.massBalance[pmId].streams) || []).forEach(st => {
+      ['s_vessel', 'r_vessel'].forEach(k => { if (st[k] === oldMasterId) { st[k] = newMasterId; mbVesselChanged.push(st.stepName || st.id); } });
+    });
+
     // linkedParams 호환성 경고
     if (oldEq && newEq) {
       const oldParams = new Set(oldEq.linkedParams || []);
@@ -5102,7 +5116,7 @@ function substituteEquipment(pmId, substitutions) {
     logAudit('Process Map', 'Substitute Equipment', `${oldMasterId} → ${newMasterId} in PM ${pmId}`);
   });
 
-  return { warnings, relabeled, needCheck };
+  return { warnings, relabeled, needCheck, mbVessels: [...new Set(mbVesselChanged)] };
 }
 
 
@@ -5679,9 +5693,28 @@ function render(){
 }
 
 
-var PCS_APP_VERSION = 'v173';
+var PCS_APP_VERSION = 'v174';
 
 const PCS_RELEASE_NOTES = [
+  { version: 'v174', date: '2026-12-27', title: "Mass Balance·조제 계획·BOM·PCS Report 바로잡기 (배양→정제 연결, 검증 미통과 표시, 조제 소요량 비례, 표 번호)",
+    items: [
+      "Protein A Capture 투입이 배양 회수에 이어집니다(3-F-01, 3-F-08). 투입 = 앞 Step 회수 × 모음 배치, 투입 농도 = 앞 Step 회수 농도. 배양 회수를 1,800 L로 줄이면 ProA 투입이 13,500 L가 되고, Titer를 10 g/L로 올리면 정제 쪽 농도·산출이 따라 오릅니다. 계산식에 {pool}(모음 배치)을 쓸 수 있습니다.",
+      "Step 값을 바꾸면 그 값을 쓰는 계산식을 바로 다시 계산합니다('다시 계산'을 누르지 않아도). 손으로 고친 계산식 칸은 덮어쓰지 않고 '어긋남'으로 남깁니다.",
+      "흐름·분기 검증이 오류면 누적 수율 KPI 카드와 PCS Report Table 2에 '검증 미통과'와 오류 내용을 붙입니다(3-F-02).",
+      "복제 마법사에서 바꾼 장비가 Mass Balance Step의 회수·조제 용기에도 들어갑니다(3-F-03). 옛 600 L 용기로 4회 조제를 세던 것이 새 용기 용량으로 다시 계산됩니다.",
+      "조제 성분 BOM 소요량을 '총 조제량 × 조성비'로 한 번에 셉니다(3-F-05). 배치 수에 정확히 비례합니다(1배치 9.45 kg → 2배치 18.9 kg).",
+      "사내 조제 용액을 받아 쓰는 BOM 줄은 규칙 여유 대신 조제 여유율 한 번만 붙여, 조제 계획의 만들 양과 같은 값이 됩니다(3-F-06). 근거 칸에 그렇게 적고, 사실과 다르던 보고서 주석도 고쳤습니다.",
+      "용액의 Specification에 '(Basal + Glucose + Gln)'처럼 적은 성분이 조성에 없으면 조성 창과 BOM Report 머리에 알립니다(3-F-09). 조성이 비어 있는 사내 조제품도 알립니다.",
+      "공정 수율 흐름 그래프의 In/Out/Loss와 누적 수율을 칸으로 나눠 겹치지 않게 했고, 부피가 느는 Step은 '부피 증가'로 적습니다(3-F-12).",
+      "양 표시 자릿수를 통일했습니다(3-F-13) — 1,000 이상 정수, 100 이상 소수 1자리, 1 이상 2자리. kg은 늘 소수 1자리(102.0 kg). 조제 계획·BOM Report·보고서 Table 3에 같은 규칙을 씁니다.",
+      "PCS Report 7장 표 번호를 빠진 표 없이 차례로 매깁니다(3-F-15). 다른 Product로 복제하면 본문에 남은 원본 제품 이름·코드를 새 것으로 바꿉니다.",
+      "시나리오 비교 표는 보고서에 기본으로 싣지 않고, '표·주석 편집'에서 '시나리오 비교 표 싣기'를 켰을 때만 싣습니다(3-F-16).",
+      "조제 Step 패널에 'ƒx 1배치 만들 양을 Step 투입·회수에 넣기' 단추가 생겼습니다(3-E-01).",
+      "배치 수가 PCS 공통 설정이 됐습니다(3-E-02). 조제 Step 패널과 BOM Report 어디서 바꿔도 같고, 보고서 Table 3도 그 배치 수로 냅니다.",
+      "BOM Report 위 막대가 화면에 붙어 따라오고, 총 금액과 계산된 줄 수를 함께 보입니다(3-E-03).",
+      "Step 상세 패널의 탭을 같은 폭으로 고정해 Step을 바꿔도 탭 자리가 그대로입니다(3-E-04). 조제 용기 경고 옆 '용기 바꾸기'가 용기 칸으로 바로 데려갑니다(3-E-05). 시나리오 비교 화면에 두 PCS의 규모·Scale Factor·배치 수를 보입니다(3-E-06).",
+    ],
+    try: ["Mass Balance → Production Bioreactor 회수 2000 → 1800 → Protein A 투입", "Mass Balance → Production Medium Prep → 운전·용기 → 배치 수·만들 양 넣기·용기 바꾸기", "PCS Report → 표·주석 편집 → 시나리오 비교 표 싣기"] },
   { version: 'v173', date: '2026-12-27', title: "PFD·복제 마법사 다듬기 (장비 치환이 도면까지, 새 코드, 필터 추천, Set Point 이름, 글상자)",
     items: [
       "복제 마법사에서 바꾼 장비가 PFD 도면에도 반영됩니다(2-F-02). 그 장비를 붙인 도형은 새 장비를 가리키고, 도형 글에 옛 Tag가 있으면 새 Tag로 바뀝니다. 장비가 붙지 않은 도형이라도 옛 장비 용량(예: 600 L)을 적은 용기 도형이 그 장에 하나뿐이면 새 장비를 붙이고 글자를 장비 값으로 바꿉니다. 그래도 용량이 맞지 않는 도형은 완료 창에 '도형 글자 확인 필요'로 보여 줍니다.",
@@ -6858,7 +6891,13 @@ function cwizExecute() {
 
   // Update productId
   const newPm = DATA.processMaps.find(m=>m.id===newPmId);
+  const oldProduct = newPm && DATA.products.find(p => p.id === newPm.productId);
   if (newPm && wiz.productId) newPm.productId = wiz.productId;
+  // v174(3-F-15): 다른 Product로 복제하면 본문에 남은 원본 제품 이름·코드를 새 것으로(보고서 2장에 "Hyunseokimab"이 남았다)
+  if (newPm && product && oldProduct && oldProduct.id !== product.id) {
+    const d = pcsSwapProductText(newPm.description, oldProduct, product);
+    if (d !== newPm.description) store.updateProcessMap(newPm.id, 'description', d);
+  }
 
   // Apply equipment substitutions
   const eqChanges = (wiz.eqSubs||[]).filter(s => s.oldMasterId !== s.newMasterId);
@@ -6867,6 +6906,7 @@ function cwizExecute() {
     const subResult = substituteEquipment(newPmId, eqChanges);
     warnings = subResult.warnings || [];
     wiz._relabeled = (subResult.relabeled || []).length;
+    wiz._mbVessels = subResult.mbVessels || [];
     (subResult.needCheck || []).forEach(c => warnings.push(`도형 글자 확인 필요: ${escapeXml(c.uo)} · "${escapeXml(c.label)}" — 새 설비 용량과 다릅니다. PFD에서 글자를 고치거나 설비를 붙인 뒤 '설비 값으로'를 누르세요`));
   }
 
@@ -6882,7 +6922,7 @@ function cwizExecute() {
       </div>
       <div class="kg-item" style="background:#E8F5E9;">Process Map: <strong>${escapeXml(wiz.newCode || '')} ${escapeXml(wiz.newName)}</strong> (${newPmId})</div>
       <div class="kg-item">노드: ${DATA.nodes.filter(n=>n.pmId===newPmId).length}개 복제됨</div>
-      ${eqChanges.length ? `<div class="kg-item">장비 치환: ${eqChanges.length}건 적용${wiz._relabeled ? ` · 도형 글자 ${wiz._relabeled}개 새 Tag로 바꿈` : ''}</div>` : ''}
+      ${eqChanges.length ? `<div class="kg-item">장비 치환: ${eqChanges.length}건 적용${wiz._relabeled ? ` · 도형 글자 ${wiz._relabeled}개 새 Tag로 바꿈` : ''}${(wiz._mbVessels || []).length ? ` · Mass Balance 용기 ${wiz._mbVessels.length} Step` : ''}</div>` : ''}
       ${warnings.length ? `<div class="kg-section"><h4>경고</h4>${warnings.map(w=>`<div class="kg-item kg-gap"><span class="kg-dot kg-dot-amber"></span>${w}</div>`).join('')}</div>` : ''}
       <div class="kg-section" style="margin-top:12px;"><h4>정합성 검사: ${total === 0 ? 'All Clear' : total + '건 발견'}</h4></div>
     </div>
@@ -7486,6 +7526,13 @@ async function removeProcessNode(id){
   render();
 }
 function pcsCodeName(code, name){ const c = String(code || '').trim(), n = String(name || '').trim(); return !n || n === c ? c : !c ? n : `${c} ${n}`; }
+function pcsSwapProductText(text, from, to){
+  let t = String(text || ''); if(!t || !from || !to) return t;
+  const esc = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  if(from.name && to.name) t = t.replace(new RegExp(esc(from.name) + '(\\s*\\([^)]*\\))?', 'g'), to.name);
+  if(from.code && to.code && from.code !== to.code) t = t.replace(new RegExp(esc(from.code), 'g'), to.code);
+  return t;
+}
 function renderProcessMap(){
   const tab = getActiveTab(); const ctx = tab.ctx;
   const pm = DATA.processMaps.find(m=>m.id===ctx.pmId);
@@ -7909,10 +7956,7 @@ function renderPcsReport(){
       ${rptAfterSection(pm, 6)}
 
       <h3 class="pcs-report-h3">7. MASS BALANCE SUMMARY</h3>
-      ${pcsReportMbSummaryHtml(pm)}
-      ${pcsReportSolutionHtml(pm)}
-      ${pcsReportSamplingHtml(pm)}
-      ${pcsReportCompareHtml(pm)}
+      ${pcsRenumberTables(pcsReportMbSummaryHtml(pm) + pcsReportSolutionHtml(pm) + pcsReportSamplingHtml(pm) + (rptEditsOf(pm).compare ? pcsReportCompareHtml(pm) : ''), 2)}
       ${rptAfterSection(pm, 7)}
 
       ${pcsReportTailHtml(pm, approvalRows, generatedAt)}
@@ -8096,6 +8140,10 @@ async function pmApprovalGateOk(pmId){
   const ok = await uiConfirm(selfLine + head + body + tail, { title: self ? '셀프 승인 확인' : '점검 결과 확인', okLabel:'확인하고 진행', danger:true });
   if(ok && blockers.length) logAudit('Process Map', 'Approve with Issues', `${pm.code}: ${next} 진행 · 점검 ${blockers.length}건 남음 — ${blockers.slice(0, 5).join(' / ')}`, null, next, { pmId });
   return !!ok;
+}
+function pcsRenumberTables(html, start){
+  let n = start || 1;
+  return String(html || '').replace(/(<div class="pcs-table-caption">Table )(\d+)( —)/g, (m, a, num, b) => `${a}${n++}${b}`);
 }
 var PM_NODE_KINDS = {   // var: 앞 조각이 로드 중에 부를 수 있다(LESSONS v70 TDZ)
   stage: { label: '공정 단계', short: 'Stage', desc: 'Unit Operation을 묶는 단계 — 승인 대상이 아닙니다' },
@@ -11034,6 +11082,14 @@ function rptSetAutoSpec(pmId, on){
   logAudit('Report', '설비 사양·용도별 부피 표', `${pm.code} · ${on ? '싣기' : '빼기'}`, null, null, { pmId });
   validateData(DATA); return true;
 }
+function rptSetCompare(pmId, on){
+  const pm = rptGuard(pmId); if(!pm) return false;
+  const e = rptEnsure(pm);
+  if(!!e.compare === !!on) return false;
+  if(on) e.compare = true; else delete e.compare;
+  logAudit('Report', '시나리오 비교 표', `${pm.code} · ${on ? '싣기' : '빼기'}`, null, null, { pmId });
+  validateData(DATA); return true;
+}
 function rptAddNote(pmId, anchor, text){
   const pm = rptGuard(pmId); if(!pm) return null;
   const t = String(text || '').trim();
@@ -11161,6 +11217,7 @@ function renderReportToolbar(pmId, editable){
       <input type="file" id="clientTplInput_${escapeXmlAttr(pmId)}" accept=".xlsx,.xls,.xlsm" hidden data-on-change="clientTplFile_h" data-a-change="${pcsArgs([pmId])}">
       <div class="report-toolbar-sep"></div>
       <label class="rpt-bar-hint" title="PFD 도면에 넣는 것이 기본입니다. 보고서에도 필요할 때만 켜세요"><input type="checkbox" data-rpt-autospec ${rptEditsOf(pm).autoSpec ? 'checked' : ''} data-on-change="rptAutoSpec_h" data-a-change="${pcsArgs([pmId])}"> 설비 사양·용도별 부피 표 싣기</label>
+      ${typeof mbCompareCandidates === 'function' && mbCompareCandidates(pmId).length ? `<label class="rpt-bar-hint" title="검토 중 시나리오가 고객용 보고서에 따라 나가지 않게 기본은 뺍니다"><input type="checkbox" data-rpt-compare ${rptEditsOf(pm).compare ? 'checked' : ''} ${pcsOn('change', 'rptCompareUi', [pmId])}> 시나리오 비교 표 싣기</label>` : ''}
       <button class="btn btn-sm" data-rpt-add-section data-on-click="rptSectionAddUi" data-a-click="${pcsArgs([pmId])}">§+ 새 섹션</button>
       <div class="report-toolbar-sep"></div>
       <span class="rpt-bar-hint">서식(새 섹션 본문):</span>
@@ -11377,6 +11434,7 @@ function pcsReportUseModel(ns){
   });
   return { key: 'uoUse:' + n.id, kind: 'uoUse', rows };
 }
+function rptCompareUi(pmId){ const el = document.querySelector('[data-rpt-compare]'); if(el && rptSetCompare(pmId, el.checked)) render(); }
 function openBomReport(pmId){
   goTo('bomReport', { reportPmId: pmId }, { label:'BOM Report', tag:'BOM' });
 }
@@ -11391,7 +11449,7 @@ function renderBomReport(){
   /* v113: 수량 = BOM 소요량 규칙(17b_uo_mass_balance.js) — PFD 인스턴스 수(기본) · 배치당 고정량 · Mass Balance Step 투입/회수량 × 계수 + 준비 여유.
      Sending/Receiving과 배치 수를 바꾸면 다시 계산하고, 줄마다 근거(어느 UO의 어느 값)를 적는다. */
   const site = ctx.bomSite === 'receiving' ? 'receiving' : 'sending';
-  const batches = Math.max(1, parseInt(ctx.bomBatches, 10) || 1);
+  const batches = Math.max(1, parseInt(ctx.bomBatches, 10) || mbBatchesOf(pm.id));
   const reqRows = bomRequirementRowsForPm(pm.id, site, batches);
   const uoBlocks = [];
   reqRows.forEach(r=>{
@@ -11423,7 +11481,7 @@ function renderBomReport(){
   const grandTotalCost = grandTotals.reduce((sum,g)=> sum + g.cost, 0);
   const prep = bomPrepSummary(reqRows);
   const stats = bomRowStats(reqRows);   // v133
-  const fmt = v => v == null ? '–' : Number(v).toLocaleString('ko-KR', { maximumFractionDigits:3 });
+  const fmt = v => v == null ? '–' : mbFmtQty(Number(v));   // v174(3-F-13)
   const siteLabel = site === 'receiving' ? 'Receiving Site' : 'Sending Site';
 
   const generatedAt = pcsNowTz();
@@ -11448,7 +11506,7 @@ function renderBomReport(){
       <b>소요량 계산</b>
       <span>규모</span>${['sending','receiving'].map(v=>`<button class="btn btn-sm ${site===v?'btn-primary':''}" data-bom-site="${v}" data-on-click="bomReportSet" data-a-click="${pcsArgs(['bomSite', v])}">${v==='sending'?'Sending':'Receiving'}</button>`).join('')}
       <span>배치 수</span><input class="pfd-detail-input" id="bomBatchesInput" style="width:70px;" type="number" min="1" step="1" value="${batches}" aria-label="배치 수" ${pcsOn('change', 'pcsCallWithValue', ['bomReportSet', 'bomBatches'])}>
-      <span class="bom-stats" data-bom-stats>${stats.unset ? `<span class="bom-stat unset" data-bom-stat-unset>규칙 미설정 ${stats.unset}</span>` : ''}${stats.error ? `<span class="bom-stat error">계산 안 됨 ${stats.error}</span>` : ''}${stats.warn ? `<span class="bom-stat warn">경고 ${stats.warn}</span>` : ''}${!stats.unset && !stats.error && !stats.warn ? '<span class="bom-stat ok">모든 Material 계산됨</span>' : ''}</span>
+      ${bomCtrlTotalHtml(grandTotalCost, reqRows)}<span class="bom-stats" data-bom-stats>${stats.unset ? `<span class="bom-stat unset" data-bom-stat-unset>규칙 미설정 ${stats.unset}</span>` : ''}${stats.error ? `<span class="bom-stat error">계산 안 됨 ${stats.error}</span>` : ''}${stats.warn ? `<span class="bom-stat warn">경고 ${stats.warn}</span>` : ''}${!stats.unset && !stats.error && !stats.warn ? '<span class="bom-stat ok">모든 Material 계산됨</span>' : ''}</span>
       <button class="btn btn-sm ${ctx.bomEdit ? 'btn-primary' : ''}" data-bom-edit-toggle data-on-click="bomReportSet" data-a-click="${pcsArgs(['bomEdit'])}">${icon('edit')} 규칙 일괄 편집</button>
     </div>
     ${ctx.bomEdit ? bomRuleEditorHtml(pm.id, reqRows, ctx) : ''}
@@ -11816,6 +11874,7 @@ function renderPmPanelMenu(node){
       ${esign.length ? esign.map(e=>`<div style="font-size:11.5px; padding:2px 0;">${e.permLevel||''} — ${e.signRole||''}</div>`).join('') : '<div style="font-size:11.5px; color:var(--ink-400);">없음</div>'}
     </div>`;
 }
+function bomCtrlTotalHtml(cost, rows){ return `<span class="bom-ctrl-total" data-bom-ctrl-total title="아래 '전체 종합'의 합계와 같습니다">총 ${cost ? cost.toLocaleString('ko-KR') + ' KRW' : '–'} · 계산된 줄 ${rows.filter(r => r.total != null).length}/${rows.length}</span>`; }
 
 function pcsDiffFields(before, after, fields, labelOf){
   const keys = fields && fields.length ? fields : [...new Set(Object.keys(before || {}).concat(Object.keys(after || {})))];
@@ -14240,7 +14299,7 @@ function solRecipeEditorHtml(item){
         <tbody>${rows || `<tr><td colspan="5" class="mb-uo-sub">성분이 없습니다 — 아래에서 추가하세요</td></tr>`}</tbody></table>
       <button class="btn btn-sm" data-sol-add data-on-click="solUiAddComp" data-a-click="${pcsArgs([item.id])}">＋ 성분 추가</button>
       <span class="mb-uo-sub">기준량 ${escapeXml(String(r.basisQty))} ${escapeXml(r.basisUnit)}에 넣는 양을 적으면, 조제 Step에서 만들 양에 맞춰 비례 계산합니다.</span>
-      ${solVesselFieldHtml(item, r)}${solCostLineHtml(item)}
+      ${solVesselFieldHtml(item, r)}${solCostLineHtml(item)}${solSpecWarnHtml(item)}
     </div>`;
 }
 function solVesselFieldHtml(item, r){
@@ -14280,18 +14339,21 @@ function solPrepPanelHtml(pmId, s, editable){
     const none = sols.filter(m => !solHasRecipe(m)).length;
     return `<div class="sol-box" data-sol-prep="${escapeXmlAttr(s.id)}">${sel}<span class="mb-uo-sub">조제 단계입니다 — 만들 용액을 고르면 쓰는 양을 모아 만들 양과 조제 횟수를 계산합니다.${none ? ` 조성이 아직 없는 용액 ${none}개는 Material Master에서 조성을 적어야 성분 소요량이 나옵니다.` : ''}</span></div>`;
   }
-  const p = solPlan(pmId, s.solutionId, site, 1, s[(site === 'receiving' ? 'r_' : 's_') + 'vessel'], s.overage);
-  const use = p.rows.map(r => `<tr><td>${escapeXml(r.number || '')} ${escapeXml(r.node.name)}</td><td class="mono">${r.total == null ? '–' : solRound(r.total)}</td><td>${escapeXml(p.unit)}</td><td class="mb-uo-sub">${escapeXml(r.source || '')}</td></tr>`).join('');
-  const comps = p.comps.map(c => `<tr data-sol-need="${escapeXmlAttr(c.comp.id)}"><td>${escapeXml(c.name)}</td><td class="mono">${c.per == null ? '–' : c.per}</td><td class="mono">${c.need == null ? '–' : c.need}</td><td>${escapeXml(c.unit)}</td></tr>`).join('');
+  const nb = mbBatchesOf(pmId), p = solPlan(pmId, s.solutionId, site, nb, s[(site === 'receiving' ? 'r_' : 's_') + 'vessel'], s.overage);
+  const use = p.rows.map(r => `<tr><td>${escapeXml(r.number || '')} ${escapeXml(r.node.name)}</td><td class="mono">${r.total == null ? '–' : mbFmtQty(r.total)}</td><td>${escapeXml(p.unit)}</td><td class="mb-uo-sub">${escapeXml(r.source || '')}</td></tr>`).join('');
+  const comps = p.comps.map(c => `<tr data-sol-need="${escapeXmlAttr(c.comp.id)}"><td>${escapeXml(c.name)}</td><td class="mono">${c.per == null ? '–' : c.per}</td><td class="mono">${c.need == null ? '–' : mbFmtQty(c.need)}</td><td>${escapeXml(c.unit)}</td></tr>`).join('');
   return `<div class="sol-box" data-sol-prep="${escapeXmlAttr(s.id)}">
       ${sel}
       <div class="sol-plan" data-sol-plan>
-        <span>쓰는 양 <b class="mono">${p.useQty == null ? '–' : p.useQty}</b> ${escapeXml(p.unit)}${p.ruleOvQty != null && p.useQty != null && p.ruleOvQty !== p.useQty ? ` <span class="mb-uo-sub" data-sol-ruleov>(소요량 규칙 여유를 뺀 양 — BOM은 ${solRound(p.ruleOvQty)} ${escapeXml(p.unit)})</span>` : ''}</span>
-        <span>→ 만들 양 <b class="mono">${p.makeQty == null ? '–' : p.makeQty}</b> ${escapeXml(p.unit)} <span class="mb-uo-sub">(여유 ${p.overage}%)</span></span>
-        <span>조제 ${p.times == null ? '–' : p.times}회${p.capacity ? ` · 용기 ${p.capacity} L` : ''}${p.times > 1 && p.perBatch != null ? ` · 1회 ${solRound(p.perBatch)} ${escapeXml(p.unit)}` : ''}</span>
+        <span>쓰는 양 <b class="mono">${p.useQty == null ? '–' : mbFmtQty(p.useQty)}</b> ${escapeXml(p.unit)}${p.ruleOvQty != null && p.useQty != null && p.ruleOvQty !== p.useQty ? ` <span class="mb-uo-sub" data-sol-ruleov>(소요량 규칙 여유를 뺀 양 — 여유는 아래 조제 여유율로 한 번만 붙이고, BOM도 이 만들 양을 씁니다)</span>` : ''}</span>
+        <label class="sol-nb">배치 수 <input class="pfd-detail-input" type="number" min="1" step="1" style="width:56px;" value="${nb}" aria-label="배치 수(PCS 공통)" title="BOM Report·PCS Report와 같이 쓰는 PCS 공통 배치 수" ${dis} data-sol-nb ${pcsOn('change', 'pcsCallWithValue', ['mbUiSetBatches', pmId])}></label>
+        <span>→ 만들 양 <b class="mono">${p.makeQty == null ? '–' : mbFmtQty(p.makeQty)}</b> ${escapeXml(p.unit)} <span class="mb-uo-sub">(여유 ${p.overage}%)</span></span>
+        <span>조제 ${p.times == null ? '–' : p.times}회${p.capacity ? ` · 용기 ${p.capacity} L` : ''}${p.times > 1 && p.perBatch != null ? ` · 1회 ${mbFmtQty(p.perBatch)} ${escapeXml(p.unit)}` : ''}</span>
         ${p.holdH != null ? `<span>유효시간 ${p.holdH} h</span>` : ''}
       </div>
-      ${p.warn.length ? `<div class="mb-uo-warn" data-sol-warn>⚠ ${p.warn.map(w => escapeXml(w)).join(' · ')}</div>` : ''}
+      ${p.warn.length ? `<div class="mb-uo-warn" data-sol-warn>⚠ ${p.warn.map(w => escapeXml(w)).join(' · ')}${p.times > 1 && editable ? ` <button class="btn btn-sm" data-sol-vessel-go ${pcsOn('click', 'mbFocusVessel', [s.id])}>용기 바꾸기</button>` : ''}</div>` : ''}
+      ${p.makeQty != null && s.id && !s.fromList ? (() => { const one = nb === 1 ? p : solPlan(pmId, s.solutionId, site, 1, s[(site === 'receiving' ? 'r_' : 's_') + 'vessel'], s.overage), pfx = site === 'receiving' ? 'r_' : 's_', same = mbNum(s[pfx + 'output']) != null && Math.abs(mbNum(s[pfx + 'output']) - one.makeQty) < 0.01;
+        return `<div class="sol-fill" data-sol-fill>${same ? `<span class="mb-uo-sub">Step 투입·회수 = 1배치 만들 양 ${mbFmtQty(one.makeQty)} ${escapeXml(p.unit)} ✓</span>` : `<button class="btn btn-sm" ${dis} data-sol-fill-btn ${pcsOn('click', 'mbUiFillPrep', [pmId, s.id])}>ƒx 1배치 만들 양 ${mbFmtQty(one.makeQty)} ${escapeXml(p.unit)}을 Step 투입·회수에 넣기</button>`}</div>`; })() : ''}
       <table class="data-table sol-table" data-sol-use><thead><tr><th>쓰는 Unit Operation</th><th>소요량</th><th>단위</th><th>근거</th></tr></thead>
         <tbody>${use || `<tr><td colspan="4" class="mb-uo-sub">쓰는 곳이 없습니다</td></tr>`}</tbody></table>
       <table class="data-table sol-table" data-sol-comps><thead><tr><th>성분</th><th>기준량당</th><th>1회 조제분</th><th>단위</th></tr></thead>
@@ -14300,21 +14362,21 @@ function solPrepPanelHtml(pmId, s, editable){
 }
 function pcsReportSolutionHtml(pm){
   const mb = ensureMb(pm.id), site = mb.activeVersion === 'receiving' ? 'receiving' : 'sending';
-  const preps = solPrepSteps(pm.id, site, 1), miss = solMissingPreps(pm.id, site, 1);
+  const nb = mbBatchesOf(pm.id), preps = solPrepSteps(pm.id, site, nb), miss = solMissingPreps(pm.id, site, nb);
   if(!preps.length && !miss.length) return '';
   const rows = preps.map((x, i) => {
     const p = x.plan;
     return `<tr data-report-sol-row="${escapeXmlAttr(x.stream.id)}"><td class="mono">${i + 1}</td><td>${escapeXml((p.item && p.item.name) || '-')}</td>
-      <td>${escapeXml(x.node ? x.node.name : '(UO 없음)')}</td><td class="mono">${p.useQty == null ? '–' : p.useQty}</td>
-      <td class="mono">${p.makeQty == null ? '–' : p.makeQty}</td><td class="mono">${escapeXml(p.unit)}</td>
+      <td>${escapeXml(x.node ? x.node.name : '(UO 없음)')}</td><td class="mono">${p.useQty == null ? '–' : mbFmtQty(p.useQty)}</td>
+      <td class="mono">${p.makeQty == null ? '–' : mbFmtQty(p.makeQty)}</td><td class="mono">${escapeXml(p.unit)}</td>
       <td class="mono">${p.times == null ? '–' : p.times}</td><td class="mono">${p.holdH == null ? '–' : p.holdH + ' h'}</td>
-      <td>${escapeXml(p.comps.filter(c => c.need != null).map(c => `${c.name} ${c.need} ${c.unit}`).join(', ') || '–')}</td></tr>`;
+      <td>${escapeXml(p.comps.filter(c => c.need != null).map(c => `${c.name} ${mbFmtQty(c.need)} ${c.unit}`).join(', ') || '–')}</td></tr>`;
   }).join('');
-  return `<div class="pcs-table-caption">Table 3 — Solution Preparation (조제 계획: 쓰는 양 → 만들 양)</div>
+  return `<div class="pcs-table-caption">Table 3 — Solution Preparation (조제 계획: 쓰는 양 → 만들 양 · ${nb}배치)</div>
     <table class="pcs-report-table" data-report-sol><thead><tr><th>No</th><th>Solution</th><th>조제 Unit Operation</th><th>쓰는 양</th><th>만들 양</th><th>Unit</th><th>조제 횟수</th><th>유효시간</th><th>조성(1회 조제분)</th></tr></thead>
       <tbody>${rows || `<tr><td colspan="9">조제 Step이 없습니다</td></tr>`}</tbody></table>
     ${miss.length ? `<p class="pcs-report-p" data-report-sol-missing style="color:#B45309;">조성은 있는데 만드는 Step이 없는 용액: ${miss.map(m => `${escapeXml(m.material.name)}(${escapeXml(m.uos.join(', '))})`).join(' · ')} — 조제 Unit Operation을 넣으세요.</p>` : ''}
-    <p class="pcs-report-p" style="font-size:11px; color:var(--ink-500);">만들 양 = 쓰는 양 × (1 + 여유율). 쓰는 양은 BOM 소요량과 같은 계산입니다. 조제 횟수는 조제 용기 용량으로 나눈 올림값이며, 유효시간 안에 쓰는지는 배치 시간표에서 확인합니다.</p>`;
+    <p class="pcs-report-p" style="font-size:11px; color:var(--ink-500);">만들 양 = 쓰는 양 × (1 + 조제 여유율). 쓰는 양은 소요량 규칙에서 규칙 여유를 뺀 양이고, BOM의 이 용액 줄도 같은 만들 양을 씁니다(여유를 두 번 붙이지 않음). 조제 횟수는 조제 용기 용량으로 나눈 올림값이며, 유효시간 안에 쓰는지는 배치 시간표에서 확인합니다.</p>`;
 }
 
 function seedUspMassBalance(){
@@ -14425,6 +14487,37 @@ function solApplyRecipes(recipes, fileName){
   if(n){ validateData(DATA); pcsSaveSoon(); }
   return n;
 }
+function mbFocusVessel(sid){
+  const box = document.querySelector(`[data-mb-ops="${CSS.escape(sid)}"]`) || document;
+  const sel = box.querySelector('select[data-mb-vessel]');
+  if(!sel){ uiToast('운전·용기 탭에서 회수 용기를 고르세요.'); return; }
+  sel.scrollIntoView({ block: 'center' }); sel.focus(); sel.classList.add('mb-flash'); setTimeout(() => sel.classList.remove('mb-flash'), 1500);
+}
+function mbUiSetBatches(pmId, v){ if(mbSetSetting(pmId, 'batches', v)) render(); }
+const SOL_SPEC_ALIAS = { gln: 'glutamin', glc: 'glucose', nacl: 'sodium chloride', kcl: 'potassium chloride', wfi: 'water', pbs: 'phosphate', naoh: 'sodium hydroxide', hcl: 'hydrochloric' };
+function solSpecMissing(item){
+  if(!item || !solIsSolution(item)) return [];
+  const spec = String(item.spec || ''), m = /\(([^)]*\+[^)]*)\)/.exec(spec), list = m ? m[1] : (/\s\+\s/.test(spec) ? spec : '');
+  if(!list) return [];
+  const names = solRecipeOf(item).comps.map(c => { const x = getMasterItem('material', c.materialId); return x ? [x.name, x.abbr, x.code].filter(Boolean).join(' ').toLowerCase() : ''; });
+  return list.split('+').map(t => t.trim()).filter(t => t.length >= 2).filter(t => {
+    const k = t.toLowerCase(), w = SOL_SPEC_ALIAS[k] || k;
+    return !names.some(n => n.includes(w) || n.includes(k));
+  });
+}
+function solSpecWarnHtml(item){
+  const miss = solSpecMissing(item);
+  return miss.length ? `<div class="mb-warn-box" data-sol-spec-warn style="margin-top:6px;">${icon('alert')}<div>Specification에 적힌 성분 <b>${escapeXml(miss.join(', '))}</b>이(가) 조성에 없습니다 — 조성에 넣어야 BOM·조제 계획에 나옵니다.</div></div>` : '';
+}
+function mbFillPrep(pmId, sid){
+  const s = getMbStreamById(pmId, sid); if(!s || mbStepKind(s) !== 'prep' || !s.solutionId) return false;
+  const site = ensureMb(pmId).activeVersion === 'receiving' ? 'receiving' : 'sending', pfx = site === 'receiving' ? 'r_' : 's_';
+  const p = solPlan(pmId, s.solutionId, site, 1, s[pfx + 'vessel'], s.overage);
+  if(p.makeQty == null) return false;
+  const a = mbSetStreamField(pmId, sid, pfx + 'input', String(p.makeQty)), b = mbSetStreamField(pmId, sid, pfx + 'output', String(p.makeQty));
+  return a || b;
+}
+function mbUiFillPrep(pmId, sid){ if(mbFillPrep(pmId, sid)){ render(); uiToast('조제 Step 투입·회수에 만들 양을 넣었습니다', { kind: 'success' }); } }
 
 const SMP_JUDGES = [['', '-'], ['pending', '시험 중'], ['pass', '적합'], ['fail', '부적합'], ['na', '해당 없음']];
 const SMP_JUDGE_CLASS = { pass: 'ok', fail: 'bad', pending: 'warn', na: '' };
@@ -25765,7 +25858,7 @@ function mbRenderSankey(pmId, ver){
   const streams=mbOrderedStreams(pmId);   // v113: UO 흐름 순서
   if(!streams.length) return '';
 
-  const W=700, PH=64, PAD=40, BAR=28;
+  const W=780, PH=64, PAD=40, BAR=28, BAR_MAX=300, TX=140+BAR_MAX+14;   // v174(3-F-12): 막대·글·누적을 칸으로 나눠 겹치지 않게
   const totalH=PAD*2+streams.length*PH;
   const cumYields=mbCalcCumYield(streams,pfx);
 
@@ -25773,7 +25866,7 @@ function mbRenderSankey(pmId, ver){
     const y=PAD+i*PH;
     const stepY=mbCalcStepYield(s,pfx);
     const cumY=cumYields[i];
-    const barW=stepY!==null ? Math.max(4,(stepY/100)*(W-200)) : 0;
+    const barW=stepY!==null ? Math.max(4,(Math.min(stepY,100)/100)*BAR_MAX) : 0;   // 100%를 넘는 부피 비율은 막대 끝까지 + 표시
     const col=stepY===null?'#CCC':stepY>=90?'#4CAF50':stepY>=70?'#FF9800':'#F44336';
     const inp=s[pfx+'input']||'–'; const out=s[pfx+'output']||'–'; const unit=s[pfx+'unit']||'';
     const loss=mbCalcLoss(s,pfx);
@@ -25781,10 +25874,10 @@ function mbRenderSankey(pmId, ver){
       <g>
         <text x="0" y="${y+18}" font-size="11" fill="#4A3040" font-weight="600">${escapeXml((s.stepName||'Step '+(i+1)).slice(0,18))}</text>
         <rect x="140" y="${y}" width="${barW}" height="${BAR}" rx="4" fill="${col}" opacity=".85"/>
-        ${barW<8?'':`<text x="${140+barW/2}" y="${y+BAR/2+4}" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">${stepY}%</text>`}
-        <text x="${140+Math.max(barW+4,60)}" y="${y+13}" font-size="10" fill="#666">In: ${escapeXml(String(inp))} ${escapeXml(unit)}</text>
-        <text x="${140+Math.max(barW+4,60)}" y="${y+25}" font-size="10" fill="#388E3C">Out: ${escapeXml(String(out))} ${escapeXml(unit)}</text>
-        <text x="${140+Math.max(barW+4,60)}" y="${y+37}" font-size="10" fill="#E53935">Loss: ${loss!==null?escapeXml(String(loss)):'–'} ${escapeXml(unit)}</text>
+        ${barW<8?'':`<text x="${140+barW/2}" y="${y+BAR/2+4}" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">${stepY}%${stepY>100?' ▸':''}</text>`}
+        <text x="${TX}" y="${y+13}" font-size="10" fill="#666">In: ${escapeXml(mbFmtQty(inp))} ${escapeXml(unit)}</text>
+        <text x="${TX}" y="${y+25}" font-size="10" fill="#388E3C">Out: ${escapeXml(mbFmtQty(out))} ${escapeXml(unit)}</text>
+        <text x="${TX}" y="${y+37}" font-size="10" fill="${loss!==null&&loss<0?'#2563EB':'#E53935'}">${loss!==null&&loss<0?'부피 증가':'Loss'}: ${loss!==null?escapeXml(mbFmtQty(Math.abs(loss))):'–'} ${escapeXml(unit)}</text>
         <text x="${W-2}" y="${y+18}" font-size="10" fill="#0D7A5F" text-anchor="end" font-weight="700">
           ${cumY!==null?'Cum: '+cumY+'%':''}
         </text>
@@ -26270,10 +26363,22 @@ function bomApplyPrep(pmId, site, nb, rows){
     const share = preps.filter(x => x.solutionId === s.solutionId).length;
     const p = solPlan(pmId, s.solutionId, site, nb, s[(site === 'receiving' ? 'r_' : 's_') + 'vessel'], s.overage, rows);
     if(p.makeQty == null || !p.useQty) continue;
+    /* v174(3-F-06): 사내 조제 용액을 받아 쓰는 줄은 규칙 여유가 아니라 조제 여유율 한 번으로 — 조제 계획의 만들 양과 BOM이 같은 값이 된다
+       (전에는 PBS 조제 54,934 L · BOM 54,687 L처럼 규칙 여유율이 섞이면 어긋났다) */
+    rows.forEach(r => {
+      if(r.material.id !== s.solutionId || r.made || r.totalRaw == null || (r.rule && r.rule.basis === 'recipe')) return;
+      const k = 1 + p.overage / 100;
+      Object.assign(r, { total: bomRound(r.totalRaw * k), perBatch: r.perBatchRaw != null ? bomRound(r.perBatchRaw * k) : r.perBatch, ovPct: p.overage, prepOv: true,
+        source: [r.source, `여유는 조제 여유율 ${p.overage}% 한 번(규칙 여유 대신)`].filter(Boolean).join(' · ') });
+    });
     const perShare = p.usePerBatch / p.useQty;
-    p.comps.forEach(c => {
+    /* v174(3-F-05): 1회 조제분(반올림) × 조제 횟수로 세면 배치 수에 비례하지 않았다(9.452 kg vs 18.9 kg) —
+       총 조제량 × 조성비로 한 번에 센다. 1회 조제분은 조제 계획 표시용 */
+    const whole = p.recipe ? solScaleComps(p.recipe, p.makeQty) : [];
+    p.comps.forEach((c, ci) => {
       if(!c.material || c.need == null) return;
-      const u = c.material.unit || c.unit, conv = mbConvertUnit(c.need * p.times / share, c.unit, u), total = conv == null ? c.need * p.times / share : conv;
+      const w = whole[ci] && whole[ci].comp === c.comp && whole[ci].need != null ? whole[ci].need : c.need * p.times;
+      const u = c.material.unit || c.unit, conv = mbConvertUnit(w / share, c.unit, u), total = conv == null ? w / share : conv;
       let r = rows.find(x => x.node.id === s.nodeId && x.material.id === c.material.id);
       if(r && !r.unset && r.rule.basis !== 'recipe') return;   // 사람이 정한 규칙이 먼저
       if(!r){
@@ -26605,7 +26710,7 @@ function mbOwnerSelect(pmId, s){
 function bomReportSet(key, value){
   const ctx = getActiveTab().ctx;
   if(key === 'bomSite') ctx.bomSite = value === 'receiving' ? 'receiving' : 'sending';
-  else if(key === 'bomBatches') ctx.bomBatches = Math.max(1, Math.min(999, parseInt(value, 10) || 1));
+  else if(key === 'bomBatches'){ ctx.bomBatches = Math.max(1, Math.min(999, parseInt(value, 10) || 1)); if(ctx.reportPmId) mbSetSetting(ctx.reportPmId, 'batches', ctx.bomBatches); }   // v174(3-E-02): PCS 공통 배치 수로 기억
   else if(key === 'bomEdit') ctx.bomEdit = value == null ? !ctx.bomEdit : !!value;   // v133 규칙 일괄 편집
   else if(key === 'bomEditFilter') ctx.bomEditFilter = ['all', 'todo'].includes(value) ? value : 'all';
   else return;
@@ -26613,8 +26718,12 @@ function bomReportSet(key, value){
 }
 function bomCostNotes(rows){
   const name = f => [...new Set((rows || []).filter(f).map(r => r.material.name))];
+  const specMiss = [...new Map((rows || []).filter(r => r.inhouse && typeof solSpecMissing === 'function').map(r => [r.material.id, r.material])).values()].map(m => [m, solSpecMissing(m)]).filter(x => x[1].length);
+  const empty = [...new Map((rows || []).filter(r => r.inhouse && typeof solHasRecipe === 'function' && !solHasRecipe(r.material)).map(r => [r.material.id, r.material.name])).values()];
   const own = name(r => r.inhouse), dup = (rows || []).filter(r => r.dup), lot = [...new Set((rows || []).map(r => r.lotBatches).filter(k => k > 1))];
   return [own.length ? `사내 조제품(${own.join(', ')})에는 구매 단가를 붙이지 않습니다 — 원료로 계산합니다.` : '',
+    ...specMiss.map(([m, miss]) => `⚠ ${m.name}: Specification에 적힌 ${miss.join(', ')}이(가) 조성에 없어 BOM에 나오지 않습니다 — Material Master에서 조성에 넣으세요.`),
+    empty.length ? `⚠ 조성이 없는 사내 조제품(${empty.join(', ')}) — 원료가 BOM에 나오지 않습니다.` : '',
     dup.length ? `두 번 센 것으로 보이는 줄 ${dup.length}개(${[...new Set(dup.map(r => `${r.node.name} · ${r.material.name}`))].join(', ')})가 합계에 들어 있습니다.` : '',
     lot.length ? `배양 ${lot.join('·')}배치를 모아 1 Lot으로 정제하는 Unit Operation이 있습니다. 배치당은 배양 1배치 몫이고, 합계는 도는 Lot 수(올림)로 셉니다.` : ''].filter(Boolean);
 }
@@ -26653,6 +26762,7 @@ function bomRuleEditorHtml(pmId, rows, ctx){
     <tbody>${tr || `<tr><td colspan="9" style="text-align:center; color:var(--ink-400); padding:14px;">손볼 줄이 없습니다 — 모든 Material의 소요량이 계산됩니다.</td></tr>`}</tbody></table></div>
   </section>`;
 }
+function mbBatchesOf(pmId){ const mb = (DATA.massBalance || {})[pmId]; const n = mb && parseInt(mb.batches, 10); return n > 0 ? n : 1; }
 var MB_EXTRA_KINDS = [
   ['buffer', '버퍼·희석액', 'in'], ['feed', 'Feed·첨가', 'in'],
   ['flowthrough', 'Flow-through', 'out'], ['strip', 'Strip·Regeneration', 'out'], ['waste', '폐액', 'out'],
@@ -26702,7 +26812,7 @@ function mbStepBalance(s, pfx){
     basis: massYield != null ? 'mass' : 'volume', cycles: mbCycles(s), extras: ex,
   };
 }
-const mbMassText = g => g == null ? '–' : g >= 1000 ? `${Math.round(g / 100) / 10} kg` : `${Math.round(g * 10) / 10} g`;
+const mbMassText = g => g == null ? '–' : g >= 1000 ? `${(Math.round(g / 100) / 10).toLocaleString('ko-KR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} kg` : `${Math.round(g * 10) / 10} g`;   // v174(3-F-13): kg은 늘 소수 1자리(102.0 kg · 91.1 kg)
 var MB_STEP_KINDS = [['step', '보통 단계 (수율 계산)'], ['produce', '생성 단계 (배양 — 여기서 제품이 생김)'], ['expand', '확장 단계 (종배양·Seed Train — 부피가 늘어남)'], ['prep', '조제 단계 (버퍼·배지 — 수율 계산 안 함)']];   // v152: 확장·조제 추가
 const mbStepKind = s => (s && MB_STEP_KINDS.some(k => k[0] === s.kind) ? s.kind : 'step');
 function mbColumnOf(s){
@@ -26853,6 +26963,7 @@ const mbFmt = (v, d) => {
   while(v !== 0 && Math.round(v * Math.pow(10, p)) === 0 && p < 4) p++;
   return (Math.round(v * Math.pow(10, p)) / Math.pow(10, p)).toLocaleString('ko-KR', { maximumFractionDigits: p });
 };
+const mbFmtQty = v => { const n = typeof v === 'number' ? v : parseFloat(v); if(v == null || v === '' || !isFinite(n)) return v == null || v === '' ? '–' : String(v); const a = Math.abs(n); return a >= 1000 ? mbFmt(n, 0) : a >= 100 ? mbFmt(n, 1) : a >= 1 ? mbFmt(n, 2) : mbFmt(n, 3); };
 const mbFmtMass = g => g == null ? '–' : g >= 1000 ? mbFmt(g / 1000, 2) + ' kg' : mbFmt(g, 1) + ' g';
 function mbYieldBasisTag(s, pfx){ const b = mbStepBalance(s, pfx); return b.basis === 'mass' ? '<span class="mb-basis mass" title="제품 질량(부피 × 농도) 기준">질량</span>' : (mbYieldOf(s, pfx) != null ? '<span class="mb-basis vol" title="농도가 없어 부피 비율로 계산 — 농도를 넣으면 질량 수율">부피</span>' : ''); }
 function mbDetailToggleHtml(s){
@@ -26976,7 +27087,19 @@ function seedMbPool(pmId){
   if(!(prodOut > 0) || !(inp > prodOut)) return;
   const auditLen = DATA.auditTrail.length;
   mbSetStreamField(pmId, proa.id, 'pool', String(Math.round(inp / prodOut * 10) / 10));
+  seedMbChain(pmId);
   DATA.auditTrail.length = auditLen;
+}
+function seedMbChain(pmId){
+  const st = ensureMb(pmId).streams, proa = st.find(x => x.stepName === 'Protein A Capture');
+  if(!proa || !proa.formulas || !mbFormulaStreamEditable(proa)) return;
+  const want = { s_input: ['{P:HCCF Volume}', '{prev.output} * {pool}'], s_concentrationIn: ['{P:Product Titer}', '{prev.conc}'] };
+  Object.entries(want).forEach(([f, [from, to]]) => {
+    if(proa.formulas[f] !== from) return;
+    const prev = proa.formulas[f]; proa.formulas = Object.assign({}, proa.formulas, { [f]: to });
+    const row = mbFormulaPlanFor(pmId).find(r => r.sid === proa.id && r.field === f);
+    if(!row || row.error || row.stale) proa.formulas = Object.assign({}, proa.formulas, { [f]: prev });   // 같은 값이 안 나오면 되돌린다
+  });
 }
 var MB_FORMULA_FIELDS = ['s_input', 's_output', 's_concentrationIn', 's_concentration', 'r_input', 'r_output', 'r_concentrationIn', 'r_concentration'];
 var MB_FORMULA_KEYS = { input: 'input', output: 'output', concIn: 'concentrationIn', conc: 'concentration' };
@@ -27008,7 +27131,7 @@ function mbFormulaTokens(src){
 function mbFormulaRefOk(ref){
   if(/^P:\s*\S/.test(ref)) return true;
   const k = ref.replace(/^prev\./, '');
-  return Object.prototype.hasOwnProperty.call(MB_FORMULA_KEYS, k) || (ref === k && (k === 'scale' || k === 'cycles'));
+  return Object.prototype.hasOwnProperty.call(MB_FORMULA_KEYS, k) || (ref === k && (k === 'scale' || k === 'cycles' || k === 'pool'));
 }
 function mbFormulaParse(expr){
   try {
@@ -27109,6 +27232,7 @@ function mbFormulaStep(s, prevVals, paramOf, scale){
       if(ref.startsWith('P:')) return paramOf(ref.slice(2));
       if(ref === 'scale') return scale;
       if(ref === 'cycles') return mbCycles(s);
+      if(ref === 'pool') return mbPoolNum(s);   // v174: 모음 배치 — 앞 단계 몇 배치를 모아 넣는지
       const prev = ref.startsWith('prev.'), key = pfx + MB_FORMULA_KEYS[ref.replace(/^prev\./, '')];
       if(prev){ if(!prevVals) throw new Error('앞 Step이 없습니다'); const v = num(prevVals[key]); if(v == null) throw new Error(`앞 Step의 ${MB_FORMULA_LABEL[key.slice(2)]} 값이 없습니다`); return v; }
       if(key === f) throw new Error('자기 자신을 참조합니다');
@@ -27165,9 +27289,10 @@ function mbSetFormula(pmId, sid, field, expr){
   validateData(DATA);
   return true;
 }
-function mbApplyFormulas(pmId){
+function mbApplyFormulas(pmId, skip){
   const changed = [];
-  mbFormulaPlanFor(pmId).filter(r => r.stale).forEach(r => {
+  /* v174: skip = 덮어쓰지 않을 칸 'sid|field' 묶음 — 방금 손으로 고친 칸과, 고치기 전부터 손으로 어긋나 있던 칸은 그대로 둔다(어긋남으로 남긴다) */
+  mbFormulaPlanFor(pmId).filter(r => r.stale && !(skip && skip.has(r.sid + '|' + r.field))).forEach(r => {
     const s = getMbStreamById(pmId, r.sid);
     if(!s || !mbFormulaStreamEditable(s)) return;
     changed.push({ sid: r.sid, field: r.field, from: r.current, to: String(r.value) });
@@ -27272,8 +27397,10 @@ function pcsReportMbSummaryHtml(pm){
   const rows = mbReportRows(ordered).map((r, i) => `${seam(r.s)}<tr data-report-mb-row="${escapeXmlAttr(r.s.id)}"><td class="mono">${i + 1}</td><td>${escapeXml(r.s.stepName || 'Step')}${r.kind === 'produce' ? ' <span class="pcs-mb-kind">생성</span>' : r.kind === 'prep' ? ' <span class="pcs-mb-kind">조제</span>' : ''}${(r.s.formulas && Object.keys(r.s.formulas).length) ? ' <span class="mb-fx">ƒx</span>' : ''}</td><td>${escapeXml(nodeName(r.s.nodeId))}</td>
       <td class="mono">${num(r.s.s_input)}</td><td class="mono">${num(r.s.s_output)}</td><td class="mono">${escapeXml(r.s.s_unit || 'L')}</td><td class="mono" data-report-mb-mass>${r.sm == null ? '–' : escapeXml(mbMassText(r.sm))}</td><td class="mono">${pct(r.sy, r.sb)}</td><td class="mono" title="${escapeXmlAttr(r.why || '')}">${pct(r.cs)}</td>
       ${hasR ? `<td class="mono">${num(r.s.r_input)}</td><td class="mono">${num(r.s.r_output)}</td><td class="mono">${r.rm == null ? '–' : escapeXml(mbMassText(r.rm))}</td><td class="mono">${pct(r.ry, r.rb)}</td><td class="mono">${pct(r.cr)}</td>` : ''}</tr>`).join('');
-  const mb = ensureMb(pm.id);
-  return `<div class="pcs-table-caption">Table 2 — Mass Balance Summary (Step별 수율, 흐름 순서) · Scale Factor ${escapeXml(String(mb.scaleFactor || 1))}${hasR ? '' : ' · Receiving 값 없음(Sending만)'}</div>
+  const mb = ensureMb(pm.id), errs = mbValidate(pm.id).filter(i => i.level === 'error');
+  /* v174(3-F-02): 흐름 검증이 오류인데도 수율·산출이 아무 표시 없이 실렸다 — GMP 문서로 나가면 틀린 줄 모른다 */
+  const bad = errs.length ? `<p class="pcs-report-p pcs-mb-unverified" data-report-mb-unverified>⛔ 흐름 검증 오류 ${errs.length}건 — 아래 수율·산출은 검증되지 않은 값입니다: ${escapeXml(errs.slice(0, 3).map(i => i.msg).join(' / '))}${errs.length > 3 ? ' …' : ''}</p>` : '';
+  return `<div class="pcs-table-caption">Table 2 — Mass Balance Summary (Step별 수율, 흐름 순서) · Scale Factor ${escapeXml(String(mb.scaleFactor || 1))}${hasR ? '' : ' · Receiving 값 없음(Sending만)'}${errs.length ? ' · 검증 미통과' : ''}</div>${bad}
     <table class="pcs-report-table pcs-mb-sum" data-report-mb data-report-mb-r="${hasR}"><thead><tr><th>No</th><th>Step</th><th>Unit Operation</th><th>${hasR ? 'Sending ' : ''}Input</th><th>Output</th><th>Unit</th><th>Product</th><th>Step Yield</th><th>Cumulative</th>${hasR ? '<th>Receiving Input</th><th>Output</th><th>Product</th><th>Step Yield</th><th>Cumulative</th>' : ''}</tr></thead><tbody>${rows}</tbody></table>
     <p class="pcs-report-p" style="font-size:11px; color:var(--ink-500);">수율은 제품 질량(부피 × 농도) 기준이며, <sup>V</sup> 표시는 농도가 없어 부피 비율로 계산한 값입니다. Product는 그 Step의 회수 제품 질량(회수 부피 × 농도)입니다. 생성 단계(배양)는 누적을 100%에서 다시 세고, 조제 단계(배지·버퍼)는 수율을 세지 않습니다. ƒx는 Parameter Master·앞 Step 값에서 계산식으로 구한 Step입니다.</p>`;
 }
@@ -27432,6 +27559,7 @@ function renderMbCompare(){
         <button class="btn" data-cmp-pptx ${pcsOn('click', 'mbExportScenarioPptx', [])}>${icon('download')}<span style="margin-left:4px;">PPTX 한 장</span></button>
         <button class="btn" data-on-click="openMassBalance" data-a-click="${pcsArgs([A.id])}">⚖ ${escapeXml(A.code)} Mass Balance</button></div></div>
     <div class="mb-cmp-flags">${warn(ma, A)}${warn(mb, B)}</div>
+    <div class="mb-cmp-scale" data-cmp-scale>${[A, B].map(p => { const m = ensureMb(p.id); return `<span><b>${escapeXml(p.code)}</b> 규모 ${escapeXml(m.scaleTarget || 'Lab→Pilot')} · Scale Factor ×${escapeXml(String(m.scaleFactor || 1))} · 배치 수 ${mbBatchesOf(p.id)}</span>`; }).join('')}<span class="mb-uo-sub">규모 비교(Scale Factor·Receiving)는 각 PCS Mass Balance의 Sending/Receiving 단추로 바꿔 봅니다</span></div>
     <div class="card" style="padding:0; overflow:auto; margin-bottom:16px;"><table class="data-table mb-cmp-table" data-mb-compare>
       <thead><tr><th rowspan="2">Step</th>${head(A)}${head(B)}<th rowspan="2" data-cmp-dir>회수 차이<div class="mb-uo-sub">${escapeXml(B.code)} − ${escapeXml(A.code)}</div></th><th rowspan="2">산출 질량 차이<div class="mb-uo-sub">${escapeXml(B.code)} − ${escapeXml(A.code)}</div></th></tr><tr>${sub}${sub}</tr></thead><tbody>${rows}</tbody></table></div>
     <div class="card" style="padding:14px 16px;"><b>Set Point가 다른 파라미터</b> <span class="mb-uo-sub">${diff.length}개 — PFD 연동 값, 없으면 Parameter Master 기본값</span>
@@ -27770,7 +27898,7 @@ var MB_FX_FN_SIGS = {
 var MB_FX_REFS = [
   ['input', '이 Step 투입'], ['output', '이 Step 회수'], ['concIn', '이 Step 투입 농도'], ['conc', '이 Step 회수 농도'],
   ['prev.input', '앞 Step 투입'], ['prev.output', '앞 Step 회수'], ['prev.concIn', '앞 Step 투입 농도'], ['prev.conc', '앞 Step 회수 농도'],
-  ['scale', 'Step Scale Factor'], ['cycles', '사이클 수'],
+  ['scale', 'Step Scale Factor'], ['cycles', '사이클 수'], ['pool', '모음 배치(앞 단계 몇 배치를 모아 넣는지)'],
 ];
 
 function mbFxSuggest(expr, caret, ctx, force){
@@ -28020,7 +28148,7 @@ function mbPageKpis(pmId, mb, streams, ctx){
   const c = mbIssueCounts(mbValidate(pmId));
   const fx = mbFormulaPlanFor(pmId), stale = fx.filter(r => r.stale).length, err = fx.filter(r => r.error).length;
   const yld = (v, site) => { const m = site === 's' ? sm.massS : sm.massR, why = site === 's' ? sm.whyS : sm.whyR;
-    return `<div class="mbx-kpi site-${site}" data-mb-kpi-cum="${site}"><div class="mbx-kpi-label">${site === 's' ? 'Sending' : 'Receiving'} 누적 수율${m && m.pool <= 1 ? ` · 산출 ${mbMassText(m.g)}` : ''}</div><div class="mbx-kpi-val ${mbYieldLevel(v)}">${v == null ? '–' : v + '%'}</div>${v == null && why ? `<div class="mb-cum-why" data-mb-cum-why>${escapeXml(why)}</div>` : ''}${m && m.pool > 1 ? `<div class="mbx-kpi-sub" data-mb-kpi-lot>산출 ${mbMassText(m.g)} / Lot(${mbFmt(m.pool, 1)}배치) · 배치당 ${mbMassText(m.perBatch)}</div>` : ''}${sm.need ? `<div class="mbx-kpi-sub" data-mb-kpi-filled>입력 ${site === 's' ? sm.filledS : sm.filledR} / ${sm.need} Step${sm.preps ? ` · 조제 ${sm.preps}개 제외(조제 계획에서 봅니다)` : ''}</div>` : ''}<div class="mbx-kpi-bar"><i style="width:${v == null ? 0 : Math.max(0, Math.min(100, v))}%"></i></div></div>`;
+    return `<div class="mbx-kpi site-${site}${c.error ? ' bad' : ''}" data-mb-kpi-cum="${site}"${c.error ? ' data-mb-kpi-unverified' : ''}><div class="mbx-kpi-label">${site === 's' ? 'Sending' : 'Receiving'} 누적 수율${m && m.pool <= 1 ? ` · 산출 ${mbMassText(m.g)}` : ''}</div><div class="mbx-kpi-val ${mbYieldLevel(v)}">${v == null ? '–' : v + '%'}</div>${v == null && why ? `<div class="mb-cum-why" data-mb-cum-why>${escapeXml(why)}</div>` : ''}${c.error && v != null ? `<div class="mbx-kpi-sub mbx-kpi-unverified">⛔ 검증 미통과 — 흐름 오류 ${c.error}건</div>` : ''}${m && m.pool > 1 ? `<div class="mbx-kpi-sub" data-mb-kpi-lot>산출 ${mbMassText(m.g)} / Lot(${mbFmt(m.pool, 1)}배치) · 배치당 ${mbMassText(m.perBatch)}</div>` : ''}${sm.need ? `<div class="mbx-kpi-sub" data-mb-kpi-filled>입력 ${site === 's' ? sm.filledS : sm.filledR} / ${sm.need} Step${sm.preps ? ` · 조제 ${sm.preps}개 제외(조제 계획에서 봅니다)` : ''}</div>` : ''}<div class="mbx-kpi-bar"><i style="width:${v == null ? 0 : Math.max(0, Math.min(100, v))}%"></i></div></div>`;
   };
   return `<div class="mbx-kpis">
     ${yld(sm.cumS, 's')}${yld(sm.cumR, 'r')}
@@ -28188,7 +28316,7 @@ async function bomExcelDownload(pmId){
   if(!XLSX){ uiAlert('Excel 라이브러리(SheetJS)를 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도하세요.', { title: 'BOM Excel' }); return; }
   const ctx = getActiveTab().ctx;
   const site = ctx.bomSite === 'receiving' ? 'receiving' : 'sending';
-  const batches = Math.max(1, parseInt(ctx.bomBatches, 10) || 1);
+  const batches = Math.max(1, parseInt(ctx.bomBatches, 10) || mbBatchesOf(ctx.reportPmId));
   const rows = bomRequirementRowsForPm(pm.id, site, batches);
   /* v157 F-10: 고객에게 보낼 때는 단가·금액을 뺀다. v160: 창으로 물으면 내려받기가 사용자 동작과 끊겨 파일 이름이 사라졌다 → 화면 토글로 */
   const withCost = !getActiveTab().ctx.bomNoCost;
@@ -38765,17 +38893,20 @@ function mbSetStreamField(pmId, sid, field, value){
   if(field === 'durationH' && String(value).trim() !== '' && !(parseFloat(value) > 0)) return false;   // v155: 운전 시간(h)
   if(field === 'solutionId' && value && !solIsSolution(getMasterItem('material', value))) return false;   // v152: 용액(Buffer·Media·Solution)만
   if(field === 'overage' && String(value).trim() !== '' && !(parseFloat(value) >= 0)) return false;
+  const fxWas = typeof mbFormulaPlanFor === 'function' && (ensureMb(pmId).streams || []).some(x => x.formulas) ? new Set(mbFormulaPlanFor(pmId).filter(r => r.stale).map(r => r.sid + '|' + r.field)) : null;
   const v = field === 'stepOrder' ? (parseInt(value, 10) || 1) : field === 'cycles' ? Math.max(1, parseInt(value, 10) || 1) : field === 'perCycle' ? !!value : String(value == null ? '' : value).trim();
   if((s[field] ?? (field === 'cycles' ? 1 : field === 'perCycle' ? false : '')) === v) return false;
   if((field === 'cycles' && v === 1) || (field === 'perCycle' && !v) || (field === 'kind' && v === 'step') || ((field === 'scale' || field === 's_vessel' || field === 'r_vessel' || /^col/.test(field) || field === 'solutionId' || field === 'overage' || field === 'durationH') && v === '')) delete s[field]; else s[field] = v;
-  logAudit('Mass Balance', 'Step 값 변경', `${pmId} · ${s.stepName || sid} · ${field} = ${v}`);
+  // v174(3-F-01): 값을 바꾸면 그 값을 쓰는 계산식(뒤 Step)을 바로 다시 계산한다 — 전에는 '다시 계산'을 눌러야 했다
+  const fxChanged = (MB_NUM_FIELDS.includes(field) || field === 'pool' || field === 'cycles' || field === 'scale') && typeof mbApplyFormulas === 'function' && fxWas ? mbApplyFormulas(pmId, new Set([...fxWas, sid + '|' + field])) : [];
+  logAudit('Mass Balance', 'Step 값 변경', `${pmId} · ${s.stepName || sid} · ${field} = ${v}${fxChanged.length ? ` · 계산식 다시 계산 ${fxChanged.length}칸` : ''}`);
   validateData(DATA);
   return true;
 }
 function mbSetSetting(pmId, field, value){
-  if(!['sharepointUrl','scaleTarget','scaleFactor','activeVersion'].includes(field)) return false;
+  if(!['sharepointUrl','scaleTarget','scaleFactor','activeVersion','batches'].includes(field)) return false;
   const mb = ensureMb(pmId);
-  const v = field === 'scaleFactor' ? (parseFloat(value) || 1) : field === 'activeVersion' ? (value === 'receiving' ? 'receiving' : 'sending') : String(value || '');
+  const v = field === 'scaleFactor' ? (parseFloat(value) || 1) : field === 'batches' ? Math.max(1, Math.min(999, parseInt(value, 10) || 1)) : field === 'activeVersion' ? (value === 'receiving' ? 'receiving' : 'sending') : String(value || '');
   if(mb[field] === v) return false;
   mb[field] = v;
   logAudit('Mass Balance', '설정 변경', `${pmId} · ${field} = ${v}`);
@@ -40172,6 +40303,7 @@ const PCS_CALLABLE = new Set([
   'createNewProduct',
   'cwizExecute',
   'cwizGoStep2',
+  'mbFocusVessel', 'mbUiSetBatches', 'rptCompareUi', 'mbUiFillPrep',
   'cwizSetCode',
   'deleteMasterItem',
   'deleteSuppSampleReq',
