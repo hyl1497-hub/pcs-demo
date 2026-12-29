@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="pcs-api-base" content="">
 <meta name="pcs-firebase" content="{&quot;apiKey&quot;:&quot;AIzaSyASB4CKv15IwJUp8pIVKXFtOYwKlY7y1es&quot;,&quot;databaseURL&quot;:&quot;https://pcs-demo-18101-default-rtdb.asia-southeast1.firebasedatabase.app&quot;}">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-GdM4alVWSOZ/qvtcRLqdgYN/xoGSHP37cRkGa00FLsI=' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-J3LvSlCGmYosgKU/QhpXUXyJ4kvaPl94x5i76oAUBQQ=' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>PCS Platform · Process Control System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -3071,7 +3071,7 @@ table td.mono,table th.mono{white-space:nowrap}
 .pmg-body{position:relative} .pmg-map{position:sticky;left:0;z-index:2;background:#fff;overflow:hidden} .pmg-map svg{display:block}
 .pmg-rows{position:absolute;inset:0} .pmg-lines{position:absolute;inset:0;z-index:0} .pmg-board{position:absolute;left:0;top:0} .pmg-cl,.pmg-rl{fill:none;stroke-dasharray:3 4} .pmg-cl{stroke:color-mix(in srgb,var(--ink-500) 55%,#fff)} .pmg-rl{stroke:color-mix(in srgb,var(--pmg-uo) 55%,#fff)} .pmg-rl.k-stage{stroke:color-mix(in srgb,var(--pmg-stage) 50%,#fff)} .pmg-rl.k-root{stroke:color-mix(in srgb,var(--ink-900) 45%,#fff)} .pmg-rl.k-step{stroke:var(--line)} .pmg-cross,.pmg-cross-map{fill:none;stroke:var(--red-600);stroke-width:1.8}
 .pmg-lattice{fill:none;stroke:var(--line-soft);stroke-width:1}
-.pmg-lattice,.pmg-hex:not(.sel){opacity:0;transition:opacity .15s} .pmg.hexon :is(.pmg-lattice,.pmg-hex),.pmg-dragging :is(.pmg-lattice,.pmg-hex),.pmg:has(:is([data-pmg-add],[data-pmg-plus]):is(:hover,:focus-visible)) :is(.pmg-lattice,.pmg-hex){opacity:1}
+.pmg-lattice{opacity:0;transition:opacity .15s} .pmg.hexon .pmg-lattice,.pmg-dragging .pmg-lattice,.pmg:has(:is([data-pmg-add],[data-pmg-plus]):is(:hover,:focus-visible)) .pmg-lattice{opacity:1}
 .pmg-ar{fill:#fff;stroke-width:1.7;stroke-linejoin:round} .pmg-ar.sel{fill:var(--red-600);stroke:var(--red-600)}
 .pmg-tree path{fill:none;stroke-width:1.5}
 .pmg-hex{stroke:color-mix(in srgb,var(--ink-500) 45%,#fff);stroke-width:1} .pmg-hex.k-stage{fill:color-mix(in srgb,var(--pmg-stage) 10%,#fff)} .pmg-hex.k-uo{fill:color-mix(in srgb,var(--pmg-uo) 9%,#fff)} .pmg-hex.k-step{fill:color-mix(in srgb,var(--pmg-step) 9%,#fff)}
@@ -3081,7 +3081,7 @@ table td.mono,table th.mono{white-space:nowrap}
 .pmg-name{position:sticky;left:0;z-index:3;flex:none;height:32px;pointer-events:none} .pmg-name > *{pointer-events:auto}
 .pmg-node{position:absolute;top:3px;height:26px;display:flex;align-items:center}
 .pmg-label{flex:1;min-width:0;height:26px;display:flex;align-items:center;gap:6px;padding:0 4px 0 6px;border:0;border-radius:var(--r-xs);background:transparent;font:inherit;font-size:var(--fs-md);font-weight:600;color:var(--ink-900);text-align:left;cursor:pointer;touch-action:manipulation}
-.pmg-label:hover{background:var(--pink-50)} .pmg-txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pmg-label:hover{background:rgba(255,255,255,.65)} .pmg-txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pmg-node.k-root .pmg-label{flex:0 1 auto;font-size:var(--fs-lg);font-weight:700;background:#fff} .pmg-node.k-stage .pmg-label{font-size:var(--fs-lg);font-weight:700;color:var(--pmg-stage)} .pmg-node.k-step .pmg-label{font-weight:500}
 .pmg-node.multi .pmg-label{box-shadow:0 0 0 2px var(--info)}
 .pmg-num{font-family:'IBM Plex Mono',monospace;font-size:var(--fs-xs);font-weight:500;color:var(--ink-500);flex:none}
@@ -5928,9 +5928,15 @@ if(typeof pcsPresenceAfterRender === 'function') pcsPresenceAfterRender();
 }
 
 
-var PCS_APP_VERSION = 'v200';
+var PCS_APP_VERSION = 'v201';
 
 const PCS_RELEASE_NOTES = [
+{ version: 'v201', date: '2026-12-29', title: "내용이 있는 육각은 늘 색칠",
+items: [
+"Process Map '맵' 보기에서 단계와 Unit Operation이 있는 칸은 다시 색칠한 육각으로 늘 보입니다. 회색 빈 육각만 추가하거나, 이름을 고치거나, 옮기는 동안에 나타납니다.",
+"'보기'의 설정 이름을 '빈 육각 늘 보이기'로 바꿨습니다.",
+],
+try: ["맵에서 '+ UO' 단추에 마우스를 올려 빈 육각이 나타나는지 보세요."] },
 { version: 'v200', date: '2026-12-29', title: "맵의 육각은 편집할 때만",
 items: [
 "Process Map '맵' 보기에서 육각 격자가 평소에는 보이지 않습니다. 단계나 Unit Operation을 추가하거나, 이름을 고치거나, 끌어서 옮기는 동안에만 빈 육각까지 나타납니다. 추가 단추에 마우스를 올려도 미리 보입니다.",
@@ -12564,7 +12570,7 @@ function pmgCornerTools(pm, folded){
 const t = (id, k, ic, label, title) => `<button type="button" class="pm-zoom-btn pm-tool-text ${pmgPref(k) ? 'on' : ''}" id="${id}" aria-pressed="${!!pmgPref(k)}" title="${title}" ${pcsOn('click', 'pmgSet', [k])}>${ic}<span class="pmg-tool-txt">${label}</span></button>`, off = new Set(pmViewPrefs().colOff || []);
 return t('pmgFlowBtn', 'flow', '⤷', '공정 흐름', 'Unit Operation 사이 흐름 화살표(긋기는 흐름도 보기에서)')
 + pmgMenu('pmgColsBtn', '열 ▾', '보일 열 고르기', PMG_COLS.filter(c => c.k !== 'appr').map(c => pmgCheck(`data-pmg-col="${c.k}"`, !off.has(c.k), 'pmgColToggle', [c.k], c.label, !off.has(c.k) && folded.includes(c.label) ? '좁아서 접힘' : '')).join('') + `<div class="pmg-col-all">${pmgCheck('data-pmg-col-all', pmgPref('colAll'), 'pmgSet', ['colAll'], '좁아도 접지 않기')}</div>`)
-+ pmgMenu('pmgViewBtn', '보기 ▾', '맵 보기 설정', pmgCheck('id="pmgHexBtn"', pmgPref('hexAll'), 'pmgSet', ['hexAll'], '육각 격자 늘 보이기', '끄면 추가·옮길 때만') + pmgCheck('id="pmgNumBtn"', pmViewPrefs().numbers, 'pmToggleNumbers', [], '번호 (1.2.1)') + pmgCheck('id="pmgLaneBtn"', pmgPref('lane'), 'pmgSet', ['lane'], '수율 레인')
++ pmgMenu('pmgViewBtn', '보기 ▾', '맵 보기 설정', pmgCheck('id="pmgHexBtn"', pmgPref('hexAll'), 'pmgSet', ['hexAll'], '빈 육각 늘 보이기', '끄면 추가·옮길 때만') + pmgCheck('id="pmgNumBtn"', pmViewPrefs().numbers, 'pmToggleNumbers', [], '번호 (1.2.1)') + pmgCheck('id="pmgLaneBtn"', pmgPref('lane'), 'pmgSet', ['lane'], '수율 레인')
 + `<div class="pmg-col-all"><label>레벨 <select class="pm-level-select" id="pmLevelSelect" aria-label="레벨까지 펼치기" ${pcsOn('change', 'pcsCallWithValue', ['pmExpandToLevelFor', pm.id])}><option value="">고르기</option><option value="1">1레벨까지</option><option value="2">2레벨까지</option><option value="3">3레벨까지</option><option value="0">모두 펼치기</option></select></label><label>태그 ${pmTagFilterSelectHtml(pm)}</label>
         <button type="button" class="pmg-mi" id="pmFocusBtn" ${pcsOn('click', 'pmToggleFocus')}>집중 보기 — 메뉴와 바 숨기기</button><button type="button" class="pmg-mi" ${pcsOn('click', 'pmShowKeyHelp')}>키보드 도움말 (?)</button></div>`);
 }
