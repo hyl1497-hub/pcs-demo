@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="pcs-api-base" content="">
 <meta name="pcs-firebase" content="{&quot;apiKey&quot;:&quot;AIzaSyASB4CKv15IwJUp8pIVKXFtOYwKlY7y1es&quot;,&quot;databaseURL&quot;:&quot;https://pcs-demo-18101-default-rtdb.asia-southeast1.firebasedatabase.app&quot;}">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-hAtM00jX1RwT0u8b+5cpoXmYFT2X/trEhjV0RIaonMM=' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-nzNudWriA7qxQCydHHlShkk4ceuBWToO5PixJl+S4TY=' https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>PCS Platform · Process Control System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -3076,16 +3076,15 @@ table td.mono, table th.mono{white-space:nowrap;}
 .pmg-head{position:sticky; top:0; z-index:6; display:flex; height:36px; background:#fff; border-bottom:1px solid var(--line); min-width:100%; width:max-content;}
 .pmg-corner{position:sticky; left:0; z-index:2; flex:none; display:flex; align-items:center; gap:10px; padding:0 14px; background:#fff; font-weight:600; color:var(--ink-500);} .pmg-corner, .pmg-add button{white-space:nowrap;} .pmg-corner b{color:var(--ink-900);}
 .pmg-add{margin-left:auto; display:flex; gap:5px;} .pmg-add button{height:24px; padding:0 9px; border:1px solid var(--line); border-radius:var(--r-sm); background:#fff; font:inherit; font-size:var(--fs-sm); font-weight:600; color:var(--ink-900); cursor:pointer;} .pmg-add button:hover{background:var(--pink-50); border-color:var(--bad-line);}
-.pmg-th{flex:none; display:flex; align-items:center; justify-content:center; font-weight:700; background:#fff; white-space:nowrap;} .pmg-th.left{justify-content:flex-start; padding-left:9px;} .pmg-th.pin{position:sticky; left:var(--pmg-map); z-index:2;}
+.pmg-th{flex:none; display:flex; align-items:center; justify-content:center; font-weight:700; background:#fff; white-space:nowrap;} .pmg-th.hot{color:var(--red-600);} .pmg-th.pin{position:sticky; left:var(--pmg-map); z-index:2;}
 .pmg-body{position:relative;} .pmg-map{position:sticky; left:0; z-index:2; background:#fff; overflow:hidden;} .pmg-map svg{display:block;}
-.pmg-rows{position:absolute; inset:0;} .pmg-lines{position:absolute; inset:0; z-index:0;} .pmg-lines > i{position:absolute; top:0; bottom:0; border-left:1px solid var(--line-soft);}
-.pmg-lattice{fill:none; stroke:var(--line-soft); stroke-width:1;} .pmg-guide{fill:none; stroke:var(--line); stroke-dasharray:3 3;}
+.pmg-rows{position:absolute; inset:0;} .pmg-lines{position:absolute; inset:0; z-index:0;} .pmg-board{position:absolute; left:0; top:0;} .pmg-cl, .pmg-rl{fill:none; stroke-dasharray:3 4;} .pmg-cl{stroke:color-mix(in srgb, var(--ink-500) 55%, #fff);} .pmg-rl{stroke:color-mix(in srgb, var(--pmg-uo) 55%, #fff);} .pmg-rl.k-stage{stroke:color-mix(in srgb, var(--pmg-stage) 50%, #fff);} .pmg-rl.k-root{stroke:color-mix(in srgb, var(--ink-900) 45%, #fff);} .pmg-rl.k-step{stroke:var(--line);} .pmg-cross, .pmg-cross-map{fill:none; stroke:var(--red-600); stroke-width:1.8;}
+.pmg-lattice{fill:none; stroke:var(--line-soft); stroke-width:1;}
 .pmg-tree path{fill:none; stroke-width:1.5;}
 .pmg-hex{stroke:color-mix(in srgb, var(--ink-500) 45%, #fff); stroke-width:1;} .pmg-hex.k-stage{fill:color-mix(in srgb, var(--pmg-stage) 10%, #fff);} .pmg-hex.k-uo{fill:color-mix(in srgb, var(--pmg-uo) 9%, #fff);} .pmg-hex.k-step{fill:color-mix(in srgb, var(--pmg-step) 9%, #fff);}
 .pmg-hex.sel{fill:var(--pink-100); stroke:var(--red-600); stroke-width:1.7;}
 .pmg-row{position:absolute; left:0; display:flex; height:32px; align-items:center; min-width:100%;}
-.pmg-row.k-uo::before{content:''; position:absolute; left:var(--pmg-map); right:0; top:50%; border-top:1px dashed var(--line);}
-.pmg-row.sel .pmg-cell, .pmg-row.sel .pmg-lanecell{background:var(--pink-50);} .pmg-row.dim{opacity:.35;}
+.pmg-row.dim{opacity:.35;}
 .pmg-name{position:sticky; left:0; z-index:3; flex:none; height:32px; pointer-events:none;} .pmg-name > *{pointer-events:auto;}
 .pmg-node{position:absolute; top:3px; height:26px; display:flex; align-items:center;}
 .pmg-label{flex:1; min-width:0; height:26px; display:flex; align-items:center; gap:6px; padding:0 4px 0 6px; border:0; border-radius:var(--r-xs); background:transparent; font:inherit; font-size:var(--fs-md); font-weight:600; color:var(--ink-900); text-align:left; cursor:pointer; touch-action:manipulation;}
@@ -3097,20 +3096,22 @@ table td.mono, table th.mono{white-space:nowrap;}
 .pmg-acts{position:absolute; right:-2px; top:1px; display:none; gap:2px; padding:1px; border-radius:var(--r-sm); background:#fff; box-shadow:var(--shadow-md);} .pmg-acts button{width:24px; height:22px; border:0; border-radius:var(--r-xs); background:transparent; color:var(--ink-900); font:inherit; font-size:var(--fs-lg); line-height:1; cursor:pointer;} .pmg-acts button:hover{background:var(--pink-100);}
 .pmg-node:hover .pmg-acts, .pmg-node.sel .pmg-acts, .pmg.editing .pmg-acts{display:flex;} .pmg-node:hover .pmg-tw, .pmg-node.sel .pmg-tw, .pmg.editing .pmg-tw{margin-right:52px;} .pmg-node.k-root .pmg-acts{position:static; box-shadow:none; background:transparent;}
 .pmg-dragging .pmg-acts{display:none !important;} .pmg-dragging .pmg-label{cursor:grabbing;}
-.pmg-cell{position:relative; flex:none; height:30px; padding:3px 2px; box-sizing:border-box;} .pmg-cell.pin{position:sticky; left:var(--pmg-map); z-index:2; background:#fff;} .pmg-cell.sum{display:flex; align-items:center; justify-content:center; font-weight:700; color:var(--pmg-stage);}
-.pmg-v{width:100%; height:24px; display:flex; align-items:center; justify-content:center; gap:5px; padding:0 6px; border:1px solid color-mix(in srgb, var(--ink-500) 32%, #fff); border-radius:var(--r-xs); background:#fff; color:var(--ink-900); font:inherit; font-weight:600; white-space:nowrap; overflow:hidden; cursor:pointer;}
-.pmg-cell.left .pmg-v{justify-content:flex-start;} .pmg-v:hover{border-color:var(--red-600); background:var(--pink-50);} .pmg-v:focus-visible, .pmg-bar:focus-visible, .pmg-label:focus-visible{outline-offset:0;}
-.pmg-v.nil{border-color:transparent; background:transparent; color:var(--ink-500); font-weight:500;} .pmg-row.k-uo .pmg-v.nil{background:#fff; width:auto; min-width:34px; margin:0 auto;} .pmg-row.sel .pmg-v.nil{background:var(--pink-50);}
-.pmg-v.txt{border-color:transparent; font-weight:500;} .pmg-cell.left .pmg-v.nil{margin:0;} .pmg-v.link{color:var(--pmg-uo);}
-.pmg-v.st{border-color:transparent; font-size:var(--fs-xs);} .pmg-v.st.badge-green{background:var(--ok-bg); color:var(--ok);} .pmg-v.st.badge-amber{background:var(--warn-bg); color:var(--warn);} .pmg-v.st.badge-blue{background:var(--info-bg); color:var(--info);} .pmg-v.st.badge-gray{background:var(--neutral-bg); color:var(--ink-500);}
-.pmg-warn{flex:none; width:15px; height:15px; border-radius:50%; background:var(--warn); color:#fff; font-size:var(--fs-xs); font-weight:700; line-height:15px; text-align:center;}
-.pmg-v.wi-draft{box-shadow:inset 3px 0 0 var(--ink-400);} .pmg-v.wi-review{box-shadow:inset 3px 0 0 var(--warn);} .pmg-v.wi-released{box-shadow:inset 3px 0 0 var(--ok);}
+.pmg-cell{position:relative; flex:none; height:32px; padding:0 3px; box-sizing:border-box;} .pmg-cell.pin{position:sticky; left:var(--pmg-map); z-index:2;} .pmg.scrolled .pmg-cell.pin{background:#fff;} .pmg-cell.sum{display:flex; align-items:center; justify-content:center;}
+.pmg-v{width:100%; height:32px; display:flex; align-items:center; justify-content:center; padding:0; border:0; background:transparent; color:var(--ink-900); font:inherit; font-weight:600; white-space:nowrap; cursor:pointer;}
+.pmg-st{position:relative; box-sizing:border-box; display:flex; align-items:center; justify-content:center; gap:5px; min-width:0; max-width:100%; height:24px; padding:0 10px; border-radius:999px; background:#fff; color:var(--ink-900); font-weight:600; white-space:nowrap; box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--pmg-uo) 36%, #fff), 0 1px 2px rgba(31,17,17,.16);}
+.pmg-v.rd .pmg-st, .pmg-st.rd{width:26px; height:26px; padding:0; flex:none;} .pmg-row.k-stage .pmg-st{font-weight:700; background:color-mix(in srgb, var(--pmg-stage) 6%, #fff); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--pmg-stage) 36%, #fff), 0 1px 2px rgba(31,17,17,.14);} .pmg-row.k-root .pmg-st{font-weight:700; box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--ink-900) 34%, #fff), 0 1px 2px rgba(31,17,17,.14);}
+.pmg-v:hover .pmg-st{box-shadow:0 0 0 2px #fff, 0 0 0 3.5px var(--red-600);} .pmg-v.on .pmg-st{box-shadow:0 0 0 2px #fff, 0 0 0 4px var(--red-600);} .pmg-v:focus-visible{outline:none;} .pmg-v:focus-visible .pmg-st{outline:2px solid var(--info); outline-offset:5px;} .pmg-bar:focus-visible, .pmg-label:focus-visible{outline-offset:0;}
+.pmg-v.nil{position:relative;} .pmg-v.nil::after{content:''; position:absolute; left:50%; top:50%; width:5px; height:5px; margin:-2.5px 0 0 -2.5px; border-radius:50%; background:color-mix(in srgb, var(--ink-500) 80%, #fff);} .pmg-v.nil .pmg-st{width:22px; height:22px; padding:0; opacity:0; z-index:1; border:1.5px dashed var(--red-600); color:var(--red-600); font-size:var(--fs-lg); line-height:1; box-shadow:none;} .pmg-v.nil:hover .pmg-st, .pmg-v.nil:focus-visible .pmg-st, .pmg-v.nil.on .pmg-st{opacity:1; box-shadow:none;}
+.pmg-v.link .pmg-st{color:var(--pmg-uo);} .pmg-v.cpp1 .pmg-ell{flex:0 1 auto; min-width:38px; font-weight:500; color:var(--ink-500);} .pmg-v.cpp1 b{flex:0 0 auto; max-width:calc(100% - 48px); overflow:hidden; text-overflow:ellipsis; font-weight:700;} .pmg-v.low .pmg-st{background:var(--amber-600); color:#fff;}
+.pmg-v.st .pmg-st{font-size:var(--fs-xs); box-shadow:0 1px 2px rgba(31,17,17,.2);} .pmg-v.st.badge-green, .pmg-v.st.badge-amber, .pmg-v.st.badge-blue, .pmg-v.st.badge-gray{background:transparent;} .pmg-v.st.badge-green .pmg-st{background:var(--ok); color:#fff;} .pmg-v.st.badge-amber .pmg-st{background:var(--warn); color:#fff;} .pmg-v.st.badge-blue .pmg-st{background:var(--info); color:#fff;} .pmg-v.st.badge-gray .pmg-st{background:color-mix(in srgb, var(--ink-500) 20%, #fff); color:var(--ink-900);}
+.pmg-warn{position:absolute; right:-6px; top:-7px; width:15px; height:15px; border-radius:50%; background:var(--red-600); color:#fff; font-size:var(--fs-xs); font-weight:700; line-height:15px; text-align:center; box-shadow:0 0 0 1.5px #fff;}
+.pmg-v.wi-draft .pmg-st{box-shadow:inset 0 0 0 1.5px var(--ink-400);} .pmg-v.wi-review .pmg-st{box-shadow:inset 0 0 0 2px var(--warn);} .pmg-v.wi-released .pmg-st{box-shadow:inset 0 0 0 2px var(--ok);}
 .pmg-ell{overflow:hidden; text-overflow:ellipsis; min-width:0;} .pmg-more-n{flex:none; color:var(--ink-500); font-weight:500;} .pmg-cpp{color:var(--red-600); font-size:var(--fs-xs); font-weight:700;}
 .pmg-input{height:26px; box-sizing:border-box; border:2px solid var(--red-600); border-radius:var(--r-xs); padding:0 6px; font:inherit; font-size:var(--fs-md); font-weight:600; background:#fff; color:var(--ink-900);} .pmg-name .pmg-input{position:absolute; top:3px;} .pmg-input.own{width:100%; height:24px; font-size:var(--fs-sm);}
-.pmg-lane{position:absolute; top:0; bottom:0; border-left:2px solid var(--red-600); background:color-mix(in srgb, var(--pink-50) 40%, #fff);} .pmg-lane u{position:absolute; top:0; bottom:0; border-left:1px dashed var(--line); text-decoration:none;} .pmg-lane em{position:absolute; top:3px; left:3px; font-style:normal; font-size:var(--fs-xs); color:var(--ink-500);}
-.pmg-lanehead{flex:none; display:flex; align-items:center; gap:10px; padding:0 12px; border-left:2px solid var(--red-600); background:var(--pink-50); white-space:nowrap; overflow:hidden;} .pmg-lanehead span{flex:1; color:var(--ink-500); overflow:hidden; text-overflow:ellipsis;} .pmg-lanehead button{border:0; background:transparent; color:var(--ink-500); cursor:pointer; padding:6px; font:inherit;}
-.pmg-lanecell{position:relative; flex:none; height:30px; display:flex; align-items:center; padding:0 14px 0 16px; box-sizing:border-box;} .pmg-row.sel .pmg-lanecell{background:var(--pink-50);} .pmg-lanecell.sum{justify-content:flex-end; font-weight:700; color:var(--pmg-stage);} .pmg-row.k-uo .pmg-lanecell .pmg-v.nil{margin:0;}
-.pmg-bar{height:20px; border:0; border-radius:var(--r-xs); background:color-mix(in srgb, var(--pmg-uo) 48%, #fff); color:var(--ink-900); font:inherit; font-size:var(--fs-xs); font-weight:700; text-align:right; padding:0 7px; cursor:pointer;} .pmg-bar.low{background:color-mix(in srgb, var(--amber-600) 55%, #fff);} .pmg-bar:hover{filter:brightness(.95);} .pmg-cum{margin-left:auto; font-weight:600;}
+.pmg-lane{position:absolute; top:0; bottom:0; } .pmg-lane u{position:absolute; top:0; bottom:0; border-left:1px dashed var(--line); text-decoration:none;} .pmg-lane em{position:absolute; top:3px; left:3px; font-style:normal; font-size:var(--fs-xs); color:var(--ink-500);}
+.pmg-lanehead{flex:none; display:flex; align-items:center; gap:10px; padding:0 12px; background:#fff; white-space:nowrap; overflow:hidden;} .pmg-lanehead span{flex:1; color:var(--ink-500); overflow:hidden; text-overflow:ellipsis;} .pmg-lanehead button{border:0; background:transparent; color:var(--ink-500); cursor:pointer; padding:6px; font:inherit;}
+.pmg-lanecell{position:relative; flex:none; height:30px; display:flex; align-items:center; padding:0 14px 0 16px; box-sizing:border-box;} .pmg-lanecell.sum{justify-content:flex-end;} .pmg-lanecell .pmg-v.nil{width:44px;} .pmg-cum{background:#fff; padding:0 4px;}
+.pmg-bar{height:20px; border:0; border-radius:999px; background:color-mix(in srgb, var(--pmg-uo) 48%, #fff); color:var(--ink-900); font:inherit; font-size:var(--fs-xs); font-weight:700; text-align:right; padding:0 7px; cursor:pointer;} .pmg-bar.low{background:color-mix(in srgb, var(--amber-600) 55%, #fff);} .pmg-bar:hover{filter:brightness(.95);} .pmg-cum{margin-left:auto; font-weight:600;}
 .pmg-foot{position:sticky; left:0; width:max-content; padding:8px 14px 0; color:var(--ink-500);}
 .pmg-drop{position:absolute; z-index:4; pointer-events:none; border:2px solid var(--red-600);} .pmg-drop.child{border-radius:var(--r-sm); background:rgba(192,24,42,.10);} .pmg-drop.before, .pmg-drop.after{border-width:0 0 3px;}
 .pmg-pres{position:absolute; right:-6px; top:-7px; display:flex; z-index:1;} .pmg-pres > *{margin-left:-5px; box-shadow:0 0 0 1.5px #fff;}
@@ -3148,7 +3149,7 @@ table td.mono, table th.mono{white-space:nowrap;}
 .pmg-node.sel .pmg-acts{display:none;} .pmg-node.sel .pmg-tw{margin-right:0;} .pmg-node:hover .pmg-acts, .pmg-node:focus-within .pmg-acts{display:flex;} .pmg-node:hover .pmg-tw{margin-right:52px;} .pmg-node.sel:focus-within:not(:hover) .pmg-acts{display:none;}
 @media (pointer:coarse){ .pmg-node.sel .pmg-acts, .pmg-node.sel:focus-within:not(:hover) .pmg-acts{display:flex;} .pmg-node.sel .pmg-tw{margin-right:52px;} }
 .pmg-cum{margin-left:8px;} .pm-canvas-card:has(.pm-grid-mode) .pm-sel-bar{top:auto; bottom:16px;}
-.pmg.compact .pmg-row{height:44px;} .pmg.compact .pmg-name{height:44px;} .pmg.compact .pmg-node{top:4px; height:36px;} .pmg.compact .pmg-label{height:36px;} .pmg.compact .pmg-tw{min-width:36px; height:36px; font-size:var(--fs-md);} .pmg.compact .pmg-cell{height:42px; padding:2px 3px;} .pmg.compact .pmg-v{height:38px;} .pmg.compact .pmg-acts button{width:40px; height:34px;} .pmg.compact .pmg-corner .pm-zoom-btn, .pmg.compact .pmg-add button{height:32px;} .pmg.compact .pmg-add, .pmg.compact #pmgColsBtn, .pmg.compact #pmgFlowBtn{display:none;} .pmg.compact .pmg-node.k-stage{background:color-mix(in srgb, var(--pmg-stage) 8%, #fff); border-radius:var(--r-xs);} .pmg.compact .pmg-node.sel{background:var(--pink-100); border-radius:var(--r-xs);}
+.pmg.compact .pmg-row{height:44px;} .pmg.compact .pmg-name{height:44px;} .pmg.compact .pmg-node{top:4px; height:36px;} .pmg.compact .pmg-label{height:36px;} .pmg.compact .pmg-tw{min-width:36px; height:36px; font-size:var(--fs-md);} .pmg.compact .pmg-cell, .pmg.compact .pmg-v{height:44px;} .pmg.compact .pmg-st{height:34px; padding:0 13px;} .pmg.compact .pmg-v.rd .pmg-st, .pmg.compact .pmg-st.rd{width:36px; height:36px; padding:0;} .pmg.compact .pmg-acts button{width:40px; height:34px;} .pmg.compact .pmg-corner .pm-zoom-btn, .pmg.compact .pmg-add button{height:32px;} .pmg.compact .pmg-add, .pmg.compact #pmgColsBtn, .pmg.compact #pmgFlowBtn{display:none;} .pmg.compact .pmg-node.k-stage{background:color-mix(in srgb, var(--pmg-stage) 8%, #fff); border-radius:var(--r-xs);} .pmg.compact .pmg-node.sel{background:var(--pink-100); border-radius:var(--r-xs);}
 .uo-pop-all{display:flex; gap:12px; padding:2px 14px 6px; font-size:var(--fs-sm); color:var(--ink-500);}
 .view:has(> .fade-enter [data-sp-list]){max-width:none;} [data-sp-list] td:nth-child(4){min-width:150px;} [data-sp-list] td:nth-child(6){min-width:150px;} [data-sp-list] td:nth-child(7), [data-sp-list] td:nth-child(3){min-width:92px;}
 .row-more{position:relative;} .row-more > summary{list-style:none;} .row-more > summary::-webkit-details-marker{display:none;} .row-more-pop{position:absolute; right:0; top:calc(100% + 4px); z-index:20; min-width:230px; padding:6px 0; background:#fff; border:1px solid var(--line); border-radius:var(--r-md); box-shadow:var(--shadow-lg);} .row-more-pop button{display:block; width:100%; padding:8px 14px; border:0; background:transparent; font:inherit; font-size:var(--fs-md); text-align:left; white-space:nowrap; cursor:pointer;} .row-more-pop button:hover{background:var(--pink-50);} .row-more-pop em{font-style:normal; font-size:var(--fs-xs); color:var(--ink-500); margin-left:6px;} .row-more-pop .danger{color:var(--bad);}
@@ -3165,6 +3166,21 @@ table td.mono, table th.mono{white-space:nowrap;}
 .pb-fix{flex:none;} .data-table th{word-break:keep-all;}
 @container (max-width:1480px){ .pb-scn-src{display:none;} .pb-btn.pb-io .pb-txt{display:none;} }
 @container (max-width:1200px){ .topbar.has-bar:has(.pb-fix) .crumbrow{display:none;} }
+:root{--pfd-sky-1:color-mix(in srgb, var(--burgundy-900) 55%, #10131F); --pfd-sky-2:#0B0D16; --pfd-neb-0:var(--red-600); --pfd-neb-1:var(--info); --pfd-neb-2:var(--ok);}
+.pfd-uni-neb.n0{fill:url(#pfdUniNeb0);} .pfd-uni-neb.n1{fill:url(#pfdUniNeb1);} .pfd-uni-neb.n2{fill:url(#pfdUniNeb2);}
+.pfd-uni-stage{font-family:'Inter',sans-serif; font-weight:700; fill:var(--ink-900);} .pfd-uni-stage.dark{fill:#fff;}
+.pfd-uni-flow path{fill:none; stroke:color-mix(in srgb, var(--ink-500) 70%, #fff); stroke-width:2; vector-effect:non-scaling-stroke; stroke-linejoin:round;} .pfd-uni-flow path.head{fill:color-mix(in srgb, var(--ink-500) 70%, #fff); stroke:none;}
+.uni-far .pfd-uni-flow.dark path{stroke:color-mix(in srgb, #fff 78%, var(--red-600));} .uni-far .pfd-uni-flow.dark path.head{fill:color-mix(in srgb, #fff 78%, var(--red-600)); stroke:none;}
+.uni-near .pfd-board-slide:not(.active){opacity:.5;} .uni-far .pfd-board-slide{cursor:pointer;} .uni-far .pfd-board-slide:hover .pfd-board-slide-frame{stroke:var(--red-600); stroke-width:3; vector-effect:non-scaling-stroke;}
+.uni-far .pfd-board-slide-bg{filter:none;} .pfd-board-slide-frame{vector-effect:non-scaling-stroke;}
+.pfd-uni-menu{position:relative;} .pfd-uni-menu > summary{list-style:none; width:auto; padding:0 10px; gap:4px; font-size:var(--fs-xs); font-weight:700; cursor:pointer;} .pfd-uni-menu > summary::-webkit-details-marker{display:none;} .pfd-uni-menu[open] > summary{background:var(--pink-50); color:var(--red-600);}
+.uni-pop{position:absolute; right:0; top:calc(100% + 6px); z-index:60; width:304px; max-height:calc(100vh - 130px); overflow:auto; padding:8px 0 12px; background:#fff; border:1px solid var(--line); border-radius:var(--r-md); box-shadow:var(--shadow-lg);}
+.uni-sec{padding:10px 14px 4px; font-size:var(--fs-xs); font-weight:700; color:var(--ink-500);} .uni-item{display:flex; flex-direction:column; gap:2px; width:100%; padding:7px 14px; border:0; background:transparent; font:inherit; font-size:var(--fs-md); text-align:left; color:var(--ink-900); cursor:pointer;} .uni-item span{font-size:var(--fs-xs); color:var(--ink-500);} .uni-item:hover:not(:disabled){background:var(--pink-50);} .uni-item.on{background:var(--pink-100);} .uni-item:disabled{cursor:default; opacity:.55;}
+.uni-row{display:flex; align-items:center; gap:8px; padding:6px 14px; font-size:var(--fs-sm);} .uni-row label{display:flex; align-items:center; gap:6px;} .uni-row input{width:64px; height:30px; box-sizing:border-box; padding:0 6px; border:1px solid var(--line); border-radius:var(--r-sm); font:inherit; font-weight:600; text-align:right;} .uni-row .btn{margin-left:auto; white-space:nowrap;}
+.uni-chips{display:flex; flex-wrap:wrap; gap:5px; margin:8px 0;} .uni-pop .uni-chips{padding:0 14px; margin:4px 0;} .uni-chip{padding:4px 9px; border:1px solid var(--line); border-radius:999px; background:#fff; font:inherit; font-size:var(--fs-xs); font-weight:600; color:var(--ink-900); cursor:pointer;} .uni-chip:hover, .uni-chip.on{border-color:var(--red-600); color:var(--red-600);} .uni-check{display:flex; align-items:center; gap:8px; padding:6px 14px; font-size:var(--fs-md); cursor:pointer;}
+.uni-size{display:flex; align-items:center; gap:8px; margin-top:6px;} .uni-size input{flex:1; min-width:0; text-align:right;} #uniSizeAll{width:100%; justify-content:center;}
+.pfd-uni-seg{display:flex; flex:none; gap:2px; padding:2px; border:1px solid var(--line); border-radius:var(--r-md);} .pfd-uni-seg button{height:26px; padding:0 11px; border:0; border-radius:var(--r-sm); background:transparent; font:inherit; font-size:var(--fs-sm); font-weight:700; color:var(--ink-500); white-space:nowrap; cursor:pointer;} .pfd-uni-seg button[aria-pressed="true"]{background:var(--burgundy-900); color:#fff;} .pfd-uni-seg button:disabled{opacity:.45; cursor:default;} .uni-check em{margin-left:auto; font-style:normal; font-size:var(--fs-xs); color:var(--ink-500);}
+.pfd-editor-topbar .pfd-editor-iconbtn, .pfd-editor-topbar .pfd-editor-iconbtn span{white-space:nowrap;} .pfd-editor-title{min-width:0;} .pfd-editor-title > div:last-child{min-width:0;} .pfd-editor-eyebrow, .pfd-editor-name{overflow:hidden; text-overflow:ellipsis; white-space:nowrap;} .pfd-editor-topbar-actions{flex:none;}
 </style>
 </style>
 </head>
@@ -5871,9 +5887,32 @@ if(typeof pcsPresenceAfterRender === 'function') pcsPresenceAfterRender();
 }
 
 
-var PCS_APP_VERSION = 'v195';
+var PCS_APP_VERSION = 'v197';
 
 const PCS_RELEASE_NOTES = [
+{ version: 'v197', date: '2026-12-29', title: "PFD 우주 — 고른 UO에서 시작해 줄이면 모든 PFD",
+items: [
+"Unit Operation의 PFD를 열면 그 캔버스가 화면을 채운 채 시작합니다. 마우스 휠로 줄이면 같은 Process Map의 다른 PFD가 모두 보이고, 배경이 우주로 바뀝니다. 들어온 길에 따라 하나만 보이거나 다 보이던 차이를 없앴습니다.",
+"왼쪽 위 '이 PFD'와 '모든 PFD'로 바로 오갑니다. 멀리서 캔버스를 두 번 누르거나 왼쪽 목록에서 고르면 그 PFD로 갑니다. 제목과 연동 표도 그 Unit Operation으로 바뀝니다.",
+"캔버스는 서로 겹치지 않습니다. 끌어서 이웃 위에 놓으면 가장 가까운 빈자리에 놓이고, 크기를 늘리면 이웃 앞에서 멈춥니다. 겹친 채 저장된 옛 보드는 열 때 떼어 놓습니다.",
+"캔버스 크기를 숫자로 정합니다. 도형을 고르지 않은 상태의 오른쪽 '속성'에서 너비와 높이를 적거나 기본, 16:9, 4:3, A4, A3을 고릅니다. '모두 이 크기로'는 한 맵의 캔버스를 한 번에 맞춥니다.",
+"위쪽 '배치' 메뉴에서 세로 한 줄, 가로 한 줄, 격자(한 줄에 몇 개), 하이라키(공정 단계마다), 공정 흐름대로 정렬합니다. 간격도 정하고, 되돌리기는 Ctrl+Z입니다.",
+"흐름도에 화살표가 있으면 캔버스 사이에도 화살표가 보입니다. '배치' 메뉴에서 끌 수 있습니다.",
+"마우스 휠은 확대·축소, 빈 곳 끌기는 이동입니다. 트랙패드 두 손가락은 전처럼 이동입니다. '배치' 메뉴에서 휠을 이동으로 되돌릴 수 있습니다.",
+"실린더 도형의 윗면 안쪽을 눌러도 고르지 못하던 것을 고쳤습니다.",
+],
+try: ["Process Map에서 UO의 PFD 돌을 누른 뒤 휠을 아래로 굴려 보세요.", "'배치'에서 격자를 고르고 한 줄에 3개로 맞춰 보세요."] },
+{ version: 'v196', date: '2026-12-29', title: "맵의 속성을 바둑판으로 — 점선이 만나는 자리에 돌",
+items: [
+"보기 이름 '맵+그리드'를 '맵'으로 바꿨습니다.",
+"속성의 칸 테두리를 없앴습니다. 육각 끝에서 나온 점선과 열마다 내려오는 점선이 만나는 자리에 값이 돌처럼 놓입니다. 개수는 둥근 돌, 글은 내용 길이만큼의 돌입니다.",
+"빈 자리에는 작은 점만 남습니다. 마우스를 올리면 '+' 돌이 나오고, 누르면 그 속성을 추가합니다.",
+"고른 자리는 이름과 열 제목에서 온 빨간 선이 그 돌에서 만나 어느 Unit Operation의 어느 속성인지 보입니다.",
+"승인 칸은 검토 중과 승인됨만 진하게 칠합니다. 승인 뒤 마스터가 바뀌면 돌 모서리에 '!'가 붙습니다.",
+"핵심 CPP 값은 첫 항목의 이름과 값을 보이고, 나머지는 '+2'처럼 줄입니다. 전체는 마우스를 올리면 나옵니다.",
+"맨 윗줄에 Process Map 전체 합계가 나옵니다. 수율 레인과 태블릿 목록도 같은 모양입니다.",
+],
+try: ["맵에서 방향키로 돌 사이를 옮겨 보세요. 빨간 선이 따라옵니다.", "빈 자리에 마우스를 올려 '+'를 눌러 보세요."] },
 { version: 'v195', date: '2026-12-28', title: "화면 재측정과 정리 — 속성 창, 태블릿, 작업자 홈, 보고서 서명",
 items: [
 "Process Map 도구 줄을 맵 위 머리 칸에 합쳤습니다. 자주 안 쓰는 것(육각 격자, 번호, 수율 레인, 레벨, 태그, 집중 보기)은 '보기 ▾'에 있습니다. 메뉴는 바깥을 누르거나 Esc로 닫힙니다.",
@@ -9213,7 +9252,7 @@ return;
 }
 }
 function pmShowKeyHelp(){
-const grid = pmViewMode() === 'grid' ? [['← ↑ → ↓ (맵+그리드)', '줄과 칸 옮기기 · 이름에서 ← 접기, → 펴기·칸으로'], ['Home / End', '그 줄의 이름 / 마지막 칸'], ['Enter (칸)', '속성 창 열기 · Esc로 그 칸에 돌아오기']] : [];
+const grid = pmViewMode() === 'grid' ? [['← ↑ → ↓ (맵)', '줄과 칸 옮기기 · 이름에서 ← 접기, → 펴기·칸으로'], ['Home / End', '그 줄의 이름 / 마지막 칸'], ['Enter (칸)', '속성 창 열기 · Esc로 그 칸에 돌아오기']] : [];
 const rows = [...grid, ['Space · Insert', '하위 추가 → 이름 입력 (끝내면 부모로 돌아와 계속 추가)'], ['Shift+Enter', '아래 형제 추가'], ['Ctrl+Enter', '앞 형제 추가'], ['Ctrl+Shift+Enter', '부모 가지 추가(노드 위에 끼우기)'], ['끌어 놓기', '노드 위 = 하위로, 형제 사이 = 그 자리로 (편집 모드 없이)'], ['Enter', '노드 열기(오른쪽 패널)'], ['Tab', '다음 노드로 초점 이동'],
 ['F2 · 더블클릭', '이름 고치기'], ['글자 입력', '이름을 그 글자부터 새로 입력'], ['Esc', '입력 취소 · 여러 선택 해제'], ['← ↑ → ↓', '화면 위치대로 이동'],
 ['Ctrl+↑ / Ctrl+↓', '형제 순서 바꾸기'], ['Delete', '선택한 가지 삭제(하위 포함, 확인)'], ['Ctrl+C / X / V', '가지 복사 / 잘라내기 / 붙여넣기'],
@@ -9241,7 +9280,7 @@ if(!w || !w.querySelector('#pmCanvas')) return;
 STATE.pmCanvasScroll = STATE.pmCanvasScroll || {};
 STATE.pmCanvasScroll[w.getAttribute('data-pmid')] = { l: w.scrollLeft, t: w.scrollTop };
 }
-var PM_VIEW_MODES = [['grid', '맵+그리드'], ['map', '흐름도'], ['outline', '아웃라인'], ['kanban', '칸반']];
+var PM_VIEW_MODES = [['grid', '맵'], ['map', '흐름도'], ['outline', '아웃라인'], ['kanban', '칸반']];
 
 function pmOutlineText(rows, numbers){
 return (rows || []).map(r => '  '.repeat(r.depth) + (numbers ? r.number + ' ' : '- ') + r.node.name + (r.kind !== 'uo' ? ` [${PM_NODE_KINDS[r.kind].short}]` : '')).join('\n');
@@ -12332,7 +12371,7 @@ crumb: `<button type="button" class="crumb" title="Process Map 목록으로" ${p
 html: `${src || pm.scenarioOf ? `<span class="pb-scn" data-pm-scenario title="원본 ${escapeXmlAttr(src ? src.code + ' ' + (src.name || '') : '')}">시나리오 <b>${escapeXml(pm.scenarioLabel || '')}</b><span class="pb-scn-src"> · 원본 ${escapeXml(src ? src.code : '')}</span></span>` : ''}<h1 class="view-title pb-title" title="${escapeXmlAttr(pm.name || pm.code)}">${escapeXml(pm.name || pm.code)}</h1>
       ${ver}${status}<span class="pb-sep"></span>${modes}<span class="pb-gap"></span>
       ${mode === 'grid' ? '' : `<button type="button" class="pb-btn ${editing ? 'on' : ''}" id="pmEditBtn" ${pcsOn('click', 'toggleProcessMapEdit')} title="${editing ? '구조 편집을 마칩니다' : '맵 구조 편집 — Unit Operation 더하기·옮기기·흐름 연결'}">${editing ? icon('check') : icon('edit')}<span class="pb-txt">${editing ? '편집 완료' : '구조 편집'}</span></button>`}
-      <button type="button" class="pb-btn" id="pmPfdBoardBtn" data-on-click="goTo_719a82" data-a-click="${pcsArgs([String(pm.id)])}" title="이 PCS의 모든 PFD를 한 보드에서 편집">${icon('layoutGrid')}<span class="pb-txt">PFD 보드</span></button>
+      <button type="button" class="pb-btn" id="pmPfdBoardBtn" data-on-click="goTo_719a82" data-a-click="${pcsArgs([String(pm.id)])}" title="고른 Unit Operation의 PFD부터, 고른 것이 없으면 모든 PFD">${icon('layoutGrid')}<span class="pb-txt">PFD</span></button>
       ${reports}${more}<span class="pb-sep"></span>${uo}${primary}`,
 };
 }
@@ -12373,11 +12412,12 @@ return out;
 }
 var PMG_H = 16, PMG_HW = 11, PMG_X0 = 22, PMG_NEW = '__new';
 var PMG_COLS = [
-{ k: 'appr', label: '승인', w: 108 }, { k: 'own', label: '담당', w: 74, left: true }, { k: 'pfd', label: 'PFD', w: 54 }, { k: 'wi', label: 'WI', w: 50, title: 'Work Instruction 단계 수' },
-{ k: 'equip', label: 'Equipment', w: 116, left: true }, { k: 'mat', label: 'Material', w: 68 }, { k: 'param', label: 'Parameter', w: 92 }, { k: 'cppv', label: '핵심 CPP 값', w: 150, left: true },
+{ k: 'appr', label: '승인', w: 108 }, { k: 'own', label: '담당', w: 74 }, { k: 'pfd', label: 'PFD', w: 54 }, { k: 'wi', label: 'WI', w: 50, title: 'Work Instruction 단계 수' },
+{ k: 'equip', label: 'Equipment', w: 116 }, { k: 'mat', label: 'Material', w: 68 }, { k: 'param', label: 'Parameter', w: 92 }, { k: 'cppv', label: '핵심 CPP 값', w: 150 },
 { k: 'smp', label: 'Sampling', w: 72 }, { k: 'trn', label: 'Training', w: 68 }, { k: 'yld', label: '수율', w: 74, title: '단계 수율(Mass Balance)' }];
-var PMG_HIDE_ORDER = ['own', 'trn', 'pfd', 'mat'];
+var PMG_HIDE_ORDER = ['own', 'trn', 'mat', 'pfd'];
 var PMG_COMPACT_COLS = ['appr', 'param', 'smp', 'cppv'];
+var PMG_PFD_ICON = '<svg width="13" height="13" viewBox="0 0 13 13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1.5" width="4" height="3.4"/><rect x="8" y="8" width="4" height="3.4"/><path d="M3 5v4.7h5"/></svg>';
 var PMG_LANE_COLS = ['appr', 'pfd', 'wi', 'param'];
 var PMG_TAB = { wi: ['wi', ''], equip: ['list', 'equipment'], mat: ['list', 'material'], param: ['ctl', ''], cppv: ['ctl', ''], smp: ['list', 'sampling'], trn: ['list', 'training'], yld: ['mb', ''] };
 var pmgLay = null;
@@ -12436,9 +12476,9 @@ return pmgYields(mbPmLayout(pmTreeRows(getPmTreeNodes(pmId)), mb.streams).filter
 }
 function pmgCellsOf(node, yields){
 const L = getNodeLinkageSummary(node.id), b = nodeListRead(node.id), eq = (b.equipment || []).map(id => getMasterItem('equipment', id)).filter(Boolean), wi = DATA.workInstructions[node.id];
-const cpp = ctlItemsOf(node.id).filter(it => it.grade === 'CPP'), y = yields[node.id] || {}, val = it => { const v = ctlSpText(node.id, it).replace(/ \(기본\)$/, '') || (ctlRange(it.accept).kind !== 'none' ? it.accept : ''); return v ? `${it.name} ${v}${it.unit ? ' ' + it.unit : ''}` : it.name; };
+const cpp = ctlItemsOf(node.id).filter(it => it.grade === 'CPP'), y = yields[node.id] || {}, one = it => { const v = ctlSpText(node.id, it).replace(/ \(기본\)$/, '') || (ctlRange(it.accept).kind !== 'none' ? it.accept : ''); return { n: it.name, v: v ? `${v}${it.unit ? ' ' + it.unit : ''}` : '' }; }, cv = cpp.map(one);
 return { own: uoOwnersOf(node).author || '', pfd: L.pfdCount, wi: wi ? (wi.steps || []).length : 0, wiStatus: L.wiStatus, equip: L.equipment, equipTag: eq.length ? (eq[0].tag || eq[0].code || eq[0].name || '') : '',
-mat: L.material, param: L.parameter, cpp: cpp.length, cppv: cpp.map(val), smp: L.sampling, trn: L.training, yld: y.step == null ? null : y.step, cum: y.cum == null ? null : y.cum, steps: y.n || 0 };
+mat: L.material, param: L.parameter, cpp: cpp.length, cppv: cv.map(c => c.v ? `${c.n} ${c.v}` : c.n), cpp1: cv[0] || null, smp: L.sampling, trn: L.training, yld: y.step == null ? null : y.step, cum: y.cum == null ? null : y.cum, steps: y.n || 0 };
 }
 function pmgStageSum(ids, cells){
 const uo = ids.filter(id => cells[id]), s = k => uo.reduce((a, id) => a + (cells[id][k] || 0), 0), ys = uo.map(id => cells[id].yld).filter(v => v != null);
@@ -12491,11 +12531,10 @@ const list = st.mode === 'parent' && ref ? nodes.map(n => n.id === ref.id ? Obje
 return { nodes: list.concat([ph]), open: st.mode === 'child' && ref ? ref.id : null };
 }
 function pmgMapSvg(lay, pmId, sel, rowsAll){
-const inks = { root: 'var(--ink-900)', stage: 'var(--pmg-stage)', uo: 'var(--pmg-uo)', step: 'var(--pmg-step)' }, cx = lay.cx, bg = [], own = [], lines = [], guide = [];
+const inks = { root: 'var(--ink-900)', stage: 'var(--pmg-stage)', uo: 'var(--pmg-uo)', step: 'var(--pmg-step)' }, cx = lay.cx, bg = [], own = [], lines = [];
 if(pmgPref('hex') && !lay.compact) for(let c = 1; c <= lay.maxD; c++) for(let r = 0; r <= lay.lastRow; r++) if((r & 1) === (c & 1)) bg.push(pmgHex(cx[c], lay.top + r * PMG_H, lay.W[c]));
 lay.items.forEach(x => { if(!x.d) return;
 if(!lay.compact) own.push(`<path class="pmg-hex k-${x.kind} ${sel === x.id ? 'sel' : ''}" d="${pmgHex(cx[x.d], x.y, lay.W[x.d])}"/>`);
-if(x.kind === 'uo' && !lay.compact) guide.push(`M${cx[x.d] + lay.W[x.d] + PMG_HW + 2} ${x.y}H${lay.mapW}`);
 const p = lay.byId[x.row.parentId || 'ROOT']; if(p) lines.push(lay.compact ? `<path d="M${cx[p.d]} ${p.y}V${x.y}H${cx[x.d]}" stroke="${inks[x.kind]}"/>` : `<path d="M${cx[p.d]} ${p.y}L${cx[p.d] + PMG_HW} ${p.y + PMG_H}V${x.y}H${cx[x.d]}" stroke="${inks[x.kind]}"/>`); });
 let arcs = '';
 if(pmgPref('flow') && !lay.compact){
@@ -12505,7 +12544,23 @@ arcs = pmgFlowArcs((DATA.pmFlowEdges || {})[pmId], lay, vis).map(a => { const A 
 return `<g data-pmg-arc="${escapeXmlAttr(a.e.id)}" class="${hot ? 'hot' : ''}"><path d="M${xa} ${a.ya + 4 * s}C${x1} ${a.ya + 9 * s} ${x1} ${a.yb - 6 * s} ${xb - 4} ${a.yb - 3 * s}" stroke="${col}" fill="none" stroke-width="${hot ? 1.9 : 1.3}" ${a.e.dashed ? 'stroke-dasharray="4 3"' : ''}/><path d="M${xb - 7} ${a.yb - 8 * s}L${xb + 2} ${a.yb - 2 * s}L${xb - 8} ${a.yb + 1 * s}Z" fill="${col}"/></g>`; }).join('');
 }
 const dots = lay.items.map(x => `<circle cx="${cx[x.d]}" cy="${x.y}" r="${x.d === 0 ? 7 : x.kind === 'stage' ? 6.5 : x.kind === 'uo' ? 5.5 : 4.5}" fill="${inks[x.kind]}" stroke="#fff" stroke-width="2"/>`).join('');
-return `<svg aria-hidden="true" width="${lay.mapW}" height="${lay.height}" viewBox="0 0 ${lay.mapW} ${lay.height}">${bg.length ? `<path class="pmg-lattice" d="${bg.join('')}"/>` : ''}<path class="pmg-guide" d="${guide.join('')}"/><g class="pmg-tree">${lines.join('')}</g>${own.join('')}<g data-pmg-flow>${arcs}</g>${dots}</svg>`;
+return `<svg aria-hidden="true" width="${lay.mapW}" height="${lay.height}" viewBox="0 0 ${lay.mapW} ${lay.height}">${bg.length ? `<path class="pmg-lattice" d="${bg.join('')}"/>` : ''}${lay.items.map(x => pmgRowLine(lay, x, lay.mapW)).join('')}<g class="pmg-tree">${lines.join('')}</g><path class="pmg-cross-map" d=""/>${own.join('')}<g data-pmg-flow>${arcs}</g>${dots}</svg>`;
+}
+function pmgRowStart(lay, x){ return lay.compact ? lay.mapW : x.d ? lay.cx[x.d] + lay.W[x.d] + PMG_HW : Math.min(lay.mapW, lay.cx[0] + 24 + pmgTextW(x.name, 16)); }
+function pmgRowLine(lay, x, to, from){ if(x.id === PMG_NEW) return ''; const a = from != null ? from : pmgRowStart(lay, x); return a < to ? `<path class="pmg-rl k-${x.kind}" d="M${a} ${x.y}H${to}"/>` : ''; }
+function pmgBoardSvg(lay, cols, right){
+let gx = lay.mapW; const last = lay.items[lay.items.length - 1].y + 18, v = cols.map(c => { const m = gx + c.w / 2; gx += c.w; return `<path class="pmg-cl" d="M${m} 0V${last}"/>`; }).join('');
+return `<svg class="pmg-board" width="${right}" height="${lay.height}">${v}${lay.items.map(x => pmgRowLine(lay, x, right - 4, lay.mapW)).join('')}<path class="pmg-cross" d=""/></svg>`;
+}
+function pmgCross(wrap){
+const g = wrap.querySelector('.pmg'), b = g && g.querySelector('.pmg-cross'), m = g && g.querySelector('.pmg-cross-map'); if(!b || !m || !pmgLay) return;
+const f = STATE.pmgFocus || {}, x = pmgLay.byId[f.k ? f.id : getActiveTab().ctx.selectedProcessNodeId], th = f.k && g.querySelector(`.pmg-th[data-pmg-th="${f.k}"]`);
+g.querySelectorAll('.pmg-th.hot, .pmg-v.on').forEach(e => e.classList.remove('hot', 'on'));
+if(!x || f.k && !th){ b.setAttribute('d', ''); m.setAttribute('d', ''); return; }
+const c = th ? th.offsetLeft + th.offsetWidth / 2 : +g.querySelector('.pmg-board').getAttribute('width') - 4, a = pmgRowStart(pmgLay, x);
+const cx = th && th.classList.contains('pin') ? pmgLay.mapW + th.offsetWidth / 2 : c;
+b.setAttribute('d', `M${pmgLay.mapW} ${x.y}H${cx}${th ? `M${cx} 0V${x.y}` : ''}`); m.setAttribute('d', a < pmgLay.mapW ? `M${a} ${x.y}H${pmgLay.mapW}` : '');
+if(th){ th.classList.add('hot'); const el = pmgCellEl(wrap, f); if(el) el.classList.add('on'); }
 }
 function pmgNameHtml(x, lay, o){
 const st = STATE.pmInline, isNew = x.id === PMG_NEW, renaming = st && st.mode === 'rename' && st.refId === x.id, w = x.d ? lay.W[x.d] - 8 : lay.mapW - lay.cx[0] - 12, left = lay.cx[x.d] + 10;
@@ -12521,19 +12576,19 @@ const sy = (n.symbols || []).map(id => PM_SYMBOLS.find(s => s.id === id)).filter
 return sy.length || tags.length || info ? `<span class="pmg-marks" title="${escapeXmlAttr(tip)}">${sy.map(s => `<i style="color:${s.color}">${s.glyph}</i>`).join('')}${tags.length ? '<i class="tg">#</i>' : ''}${info ? '<i>ⓘ</i>' : ''}</span>` : '';
 }
 function pmgCellHtml(c, x, v){
-const id = escapeXmlAttr(x.id), nm = x.name, box = (inner, cls) => `<div class="pmg-cell c-${c.k} ${c.left ? 'left' : ''} ${cls || ''}" role="gridcell" style="width:${c.w}px;">${inner}</div>`;
-const btn = (html, aria, cls) => `<button type="button" class="pmg-v ${cls || ''}" data-pmg-cell="${c.k}" data-id="${id}" tabindex="-1" aria-label="${escapeXmlAttr(nm + ' ' + c.label + ' ' + aria)}" title="${escapeXmlAttr(aria)}">${html}</button>`;
-const n = (k, unit) => v[k] ? btn(String(v[k]), `${v[k]}${unit}`) : btn('–', '없음 — 눌러서 추가', 'nil');
+const id = escapeXmlAttr(x.id), nm = x.name, box = (inner, cls) => `<div class="pmg-cell c-${c.k} ${cls || ''}" role="gridcell" style="width:${c.w}px;">${inner}</div>`;
+const btn = (html, aria, cls) => `<button type="button" class="pmg-v ${cls || ''}" data-pmg-cell="${c.k}" data-id="${id}" tabindex="-1" aria-label="${escapeXmlAttr(nm + ' ' + c.label + ' ' + aria)}" title="${escapeXmlAttr(aria)}"><span class="pmg-st">${html}</span></button>`;
+const nil = aria => btn('+', aria, 'nil'), n = (k, unit) => v[k] ? btn(String(v[k]), `${v[k]}${unit}`, 'rd') : nil('없음 — 눌러서 추가');
 switch(c.k){
 case 'appr': { const st = uoStatusOf(x.id), warn = (typeof uoAttentionByNode === 'object' && uoAttentionByNode || {})[x.id]; return box(btn(`${st}${uoVersionOf(x.id) ? ` v${uoVersionOf(x.id)}` : ''}${warn ? '<span class="pmg-warn" aria-hidden="true">!</span>' : ''}`, `${st} v${uoVersionOf(x.id)}${warn ? ' · ' + warn : ''}`, 'st ' + (UO_STATUS_BADGE[st] || '')), 'pin'); }
-case 'own': if(STATE.pmgOwner === x.id) return box(`<input class="pmg-input own" data-pmg-owner="${id}" list="pmgOwnerList" value="${escapeXmlAttr(v.own)}" aria-label="${escapeXmlAttr(nm)} 작성자">`); return box(btn(v.own ? escapeXml(v.own) : '–', v.own ? uoOwnerText(x.row.node) : '담당 없음 — 눌러서 적기', 'txt ' + (v.own ? '' : 'nil')));
-case 'pfd': return box(v.pfd ? btn('열기', `도형 ${v.pfd}개 — PFD 편집기 열기`, 'link') : btn('–', '비어 있음 — PFD 편집기 열기', 'nil'));
-case 'wi': return box(v.wi ? btn(String(v.wi), `${v.wi}단계 · ${WI_STATUS_LABEL[v.wiStatus] || '작성중'}`, 'wi-' + (v.wiStatus || 'draft')) : btn('–', '없음 — 눌러서 작성', 'nil'));
-case 'equip': return box(v.equip ? btn(`<span class="pmg-ell">${escapeXml(v.equipTag || v.equip + '개')}</span>${v.equip > 1 ? `<span class="pmg-more-n">외 ${v.equip - 1}</span>` : ''}`, `${v.equip}개`) : btn('–', '없음 — 눌러서 추가', 'nil'));
+case 'own': if(STATE.pmgOwner === x.id) return box(`<input class="pmg-input own" data-pmg-owner="${id}" list="pmgOwnerList" value="${escapeXmlAttr(v.own)}" aria-label="${escapeXmlAttr(nm)} 작성자">`); return box(v.own ? btn(escapeXml(v.own), uoOwnerText(x.row.node)) : nil('담당 없음 — 눌러서 적기'));
+case 'pfd': return box(v.pfd ? btn(PMG_PFD_ICON, `도형 ${v.pfd}개 — PFD 편집기 열기`, 'rd link') : nil('비어 있음 — PFD 편집기 열기'));
+case 'wi': return box(v.wi ? btn(String(v.wi), `${v.wi}단계 · ${WI_STATUS_LABEL[v.wiStatus] || '작성중'}`, 'rd wi-' + (v.wiStatus || 'draft')) : nil('없음 — 눌러서 작성'));
+case 'equip': return box(v.equip ? btn(`<span class="pmg-ell">${escapeXml(v.equipTag || v.equip + '개')}</span>${v.equip > 1 ? `<span class="pmg-more-n">외 ${v.equip - 1}</span>` : ''}`, `${v.equip}개`) : nil('없음 — 눌러서 추가'));
 case 'mat': return box(n('mat', '개')); case 'smp': return box(n('smp', '개 채취 지점')); case 'trn': return box(n('trn', '개'));
-case 'param': return box(v.param ? btn(`${v.param}${v.cpp ? `<span class="pmg-cpp">CPP ${v.cpp}</span>` : ''}`, `${v.param}개 · CPP ${v.cpp}개`) : btn('–', '없음 — 눌러서 추가', 'nil'));
-case 'cppv': return box(v.cppv.length ? btn(`<span class="pmg-ell">${escapeXml(v.cppv.join(' · '))}</span>`, v.cppv.join(' · ')) : btn('–', 'CPP 없음', 'nil'));
-case 'yld': return box(v.yld != null ? btn(`${v.yld}%`, `단계 수율 ${v.yld}%${v.cum != null ? ` · 누적 ${v.cum}%` : ''}`) : btn('–', v.steps ? '값이 모자라 계산할 수 없음' : 'Mass Balance Step 없음', 'nil'));
+case 'param': return box(v.param ? btn(`${v.param}${v.cpp ? `<span class="pmg-cpp">CPP ${v.cpp}</span>` : ''}`, `${v.param}개 · CPP ${v.cpp}개`, v.cpp ? '' : 'rd') : nil('없음 — 눌러서 추가'));
+case 'cppv': return box(v.cppv.length ? btn(`<span class="pmg-ell">${escapeXml(v.cpp1.n)}</span>${v.cpp1.v ? `<b>${escapeXml(v.cpp1.v)}</b>` : ''}${v.cppv.length > 1 ? `<span class="pmg-more-n">+${v.cppv.length - 1}</span>` : ''}`, v.cppv.join(' · '), 'cpp1') : nil('CPP 없음 — 눌러서 통제 항목 열기'));
+case 'yld': return box(v.yld != null ? btn(`${v.yld}%`, `단계 수율 ${v.yld}%${v.cum != null ? ` · 누적 ${v.cum}%` : ''}`, v.yld < 80 ? 'low' : '') : nil(v.steps ? '값이 모자라 계산할 수 없음' : 'Mass Balance Step 없음'));
 }
 return box('');
 }
@@ -12547,9 +12602,9 @@ pcsKeepFocusSave();
 const ctx = getActiveTab().ctx, hadFocus = wrap.contains(document.activeElement), keep = (STATE.pmgScroll || {})[pm.id];
 wrap.classList.add('pm-grid-mode');
 const vw = wrap.clientWidth || 1600, compact = vw < 1000 && !ctx.pmPanel;
-if(vw < 1500) pmgAutoCollapse(pm.id);
+if(vw < 1700) pmgAutoCollapse(pm.id);
 const inl = pmgNodesWithInline(pm.id), collapsed = pmCollapsedSet(pm.id); if(inl.open) collapsed.delete(inl.open);
-const all = pmTreeRows(inl.nodes, collapsed), rows = all.filter(r => !r.hidden), num = pmViewPrefs().numbers, lay = pmgLayout(rows, pmDisplayName(pm), num, vw < 1500, compact);
+const all = pmTreeRows(inl.nodes, collapsed), rows = all.filter(r => !r.hidden), num = pmViewPrefs().numbers, lay = pmgLayout(rows, pmDisplayName(pm), num, vw < 1700, compact);
 lay.pmId = pm.id; pmgLay = lay;
 const yields = pmgYieldsOf(pm.id), cells = {}; all.filter(r => r.kind === 'uo' && r.id !== PMG_NEW).forEach(r => { cells[r.id] = pmgCellsOf(r.node, yields); });
 const lane = !!pmgPref('lane') && !compact, avail = Math.max(240, (wrap.clientWidth || 1200) - lay.mapW - 14), C = pmgColumns(avail, pmViewPrefs().colOff, lane, pmgPref('colAll'), compact), laneW = lane ? Math.max(220, avail - C.w) : 0, L = lane ? pmgLaneOf(cells, laneW) : null;
@@ -12558,23 +12613,22 @@ const total = lay.mapW + C.w + laneW, uoN = Object.keys(cells).length;
 const cum = lane ? mbCumYieldOf(DATA, pm.id) : null;
 const row = x => {
 const isUo = x.kind === 'uo' && x.id !== PMG_NEW, v = cells[x.id]; let rest = '';
-if(isUo) rest = C.cols.map(c => pmgCellHtml(c, x, v)).join('') + (L ? `<div class="pmg-lanecell" role="gridcell" style="width:${laneW}px;">${v.yld != null ? `<button type="button" class="pmg-bar ${v.yld < 80 ? 'low' : ''}" data-pmg-cell="yld" data-id="${escapeXmlAttr(x.id)}" tabindex="-1" style="width:${Math.max(48, L.x(v.yld))}px;" aria-label="${escapeXmlAttr(x.name)} 단계 수율 ${v.yld}%">${v.yld}%</button><span class="pmg-cum">${v.cum != null ? v.cum + '%' : '–'}</span>` : `<button type="button" class="pmg-v nil" data-pmg-cell="yld" data-id="${escapeXmlAttr(x.id)}" tabindex="-1" aria-label="${escapeXmlAttr(x.name)} 수율 값 없음">–</button>`}</div>` : '');
-else if(x.kind === 'stage' && x.id !== PMG_NEW){ const S = pmgStageSum(pmDescendantIds(inl.nodes, x.id), cells); rest = C.cols.map(c => `<div class="pmg-cell sum ${c.k === 'appr' ? 'pin' : ''}" role="gridcell" style="width:${c.w}px;">${S[c.k] ? S[c.k] + (c.k === 'yld' ? '%' : '') : ''}</div>`).join('') + (L ? `<div class="pmg-lanecell sum" role="gridcell" style="width:${laneW}px;">${S.yld != null ? `단계 누적 ${S.yld}%` : ''}</div>` : ''); }
+if(isUo) rest = C.cols.map(c => pmgCellHtml(c, x, v)).join('') + (L ? `<div class="pmg-lanecell" role="gridcell" style="width:${laneW}px;">${v.yld != null ? `<button type="button" class="pmg-bar ${v.yld < 80 ? 'low' : ''}" data-pmg-cell="yld" data-id="${escapeXmlAttr(x.id)}" tabindex="-1" style="width:${Math.max(48, L.x(v.yld))}px;" aria-label="${escapeXmlAttr(x.name)} 단계 수율 ${v.yld}%">${v.yld}%</button><span class="pmg-cum">${v.cum != null ? v.cum + '%' : '–'}</span>` : `<button type="button" class="pmg-v nil" data-pmg-cell="yld" data-id="${escapeXmlAttr(x.id)}" tabindex="-1" aria-label="${escapeXmlAttr(x.name)} 수율 값 없음"><span class="pmg-st">+</span></button>`}</div>` : '');
+else if((x.kind === 'stage' || x.kind === 'root') && x.id !== PMG_NEW){ const S = pmgStageSum(x.kind === 'root' ? Object.keys(cells) : pmDescendantIds(inl.nodes, x.id), cells); rest = C.cols.map(c => `<div class="pmg-cell sum ${c.k === 'appr' ? 'pin' : ''}" role="gridcell" style="width:${c.w}px;">${S[c.k] ? `<span class="pmg-st ${c.k !== 'appr' && c.k !== 'yld' ? 'rd' : ''}">${S[c.k]}${c.k === 'yld' ? '%' : ''}</span>` : ''}</div>`).join('') + (L ? `<div class="pmg-lanecell sum" role="gridcell" style="width:${laneW}px;">${S.yld != null && x.kind !== 'root' ? `<span class="pmg-st">단계 누적 ${S.yld}%</span>` : ''}</div>` : ''); }
 return `<div class="pmg-row k-${x.kind} ${sel === x.id ? 'sel' : ''} ${tag && x.d && !tag.has(x.id) ? 'dim' : ''}" role="row" aria-level="${x.d + 1}" data-row="${escapeXmlAttr(x.id)}" style="top:${x.y - lay.h}px;">${pmgNameHtml(x, lay, o)}${rest}</div>`; };
-let gx = lay.mapW; const lines = C.cols.map(c => { const s = `<i style="left:${gx}px;"></i>`; gx += c.w; return s; }).join('') + `<i style="left:${gx}px;"></i>`;
-wrap.innerHTML = `<div class="pmg ${narrow ? 'narrow' : ''} ${compact ? 'compact' : ''} ${vw < 1500 ? 'tight' : ''}" data-pm-grid role="treegrid" aria-label="${escapeXmlAttr(pm.code)} 공정 구조와 속성" aria-readonly="${!editable}" style="min-width:${total}px; --pmg-map:${lay.mapW}px;">
+wrap.innerHTML = `<div class="pmg ${narrow ? 'narrow' : ''} ${compact ? 'compact' : ''} ${vw < 1700 ? 'tight' : ''}" data-pm-grid role="treegrid" aria-label="${escapeXmlAttr(pm.code)} 공정 구조와 속성" aria-readonly="${!editable}" style="min-width:${total}px; --pmg-map:${lay.mapW}px;">
     <div class="pmg-head" role="row"><div class="pmg-corner" role="columnheader" aria-label="공정 단계와 Unit Operation" style="width:${lay.mapW}px;">${pmgCornerTools(pm, C.folded)}${editable ? `<span class="pmg-add"><button type="button" data-pmg-add="stage">+ 단계</button><button type="button" data-pmg-add="uo">+ UO</button></span>` : ''}</div>
-      ${C.cols.map(c => `<div class="pmg-th ${c.left ? 'left' : ''} ${c.k === 'appr' ? 'pin' : ''}" role="columnheader" data-pmg-th="${c.k}" style="width:${c.w}px;" ${c.title ? `title="${escapeXmlAttr(c.title)}"` : ''}>${escapeXml(c.label)}${c.k === 'yld' ? `<button type="button" class="pmg-lane-open" id="pmgLaneOpen" title="수율 레인 — 간트처럼 옆에 펼치기" aria-label="수율 레인 펼치기" ${pcsOn('click', 'pmgSet', ['lane', true])}>▤</button>` : ''}</div>`).join('')}
+      ${C.cols.map(c => `<div class="pmg-th ${c.k === 'appr' ? 'pin' : ''}" role="columnheader" data-pmg-th="${c.k}" style="width:${c.w}px;" ${c.title ? `title="${escapeXmlAttr(c.title)}"` : ''}>${escapeXml(c.label)}${c.k === 'yld' ? `<button type="button" class="pmg-lane-open" id="pmgLaneOpen" title="수율 레인 — 간트처럼 옆에 펼치기" aria-label="수율 레인 펼치기" ${pcsOn('click', 'pmgSet', ['lane', true])}>▤</button>` : ''}</div>`).join('')}
       ${L ? `<div class="pmg-lanehead" role="columnheader" style="width:${laneW}px;"><b>단계 수율</b><span>막대 = 단계 · 오른쪽 = 누적${cum && cum.s != null ? ` (전체 ${cum.s}%)` : ''}</span><button type="button" id="pmgLaneClose" title="레인 접기" aria-label="수율 레인 접기" ${pcsOn('click', 'pmgSet', ['lane', false])}>✕</button></div>` : ''}</div>
     <div class="pmg-body" role="rowgroup" style="height:${lay.height}px;">
       <div class="pmg-map" role="presentation" style="width:${lay.mapW}px; height:${lay.height}px;">${pmgMapSvg(lay, pm.id, sel, all)}</div>
-      <div class="pmg-lines" role="presentation" aria-hidden="true">${lines}${L ? `<div class="pmg-lane" style="left:${lay.mapW + C.w}px; width:${laneW}px;">${L.ticks.map(t => `<u style="left:${14 + L.x(t)}px;"><em>${t}%</em></u>`).join('')}</div>` : ''}</div>
+      <div class="pmg-lines" role="presentation" aria-hidden="true">${pmgBoardSvg(lay, C.cols, lay.mapW + C.w + (L ? laneW : 0))}${L ? `<div class="pmg-lane" style="left:${lay.mapW + C.w}px; width:${laneW}px;">${L.ticks.map(t => `<u style="left:${14 + L.x(t)}px;"><em>${t}%</em></u>`).join('')}</div>` : ''}</div>
       <div class="pmg-rows" role="presentation">${lay.items.map(row).join('')}</div>
       <div class="pmg-drop" hidden></div>
     </div>
     ${flowNote ? `<div class="pmg-foot" data-pmg-flownote>${flowNote}</div>` : ''}${C.folded.length ? `<div class="pmg-foot" data-pmg-folded>폭이 좁아 접은 열: ${escapeXml(C.folded.join(', '))} — "열 ▾"에서 모두 펼 수 있습니다</div>` : ''}
     <datalist id="pmgOwnerList">${STATE.pmgOwner ? uoOwnerCandidates().map(n => `<option value="${escapeXmlAttr(n)}">`).join('') : ''}</datalist></div>`;
-pmgBind(wrap); if(typeof pcsPresencePaintSoon === 'function') pcsPresencePaintSoon();
+pmgBind(wrap); pmgCross(wrap); wrap.querySelector('.pmg').classList.toggle('scrolled', wrap.scrollLeft > 0); if(typeof pcsPresencePaintSoon === 'function') pcsPresencePaintSoon();
 if(keep){ wrap.scrollLeft = keep.l; wrap.scrollTop = keep.t; } else { wrap.scrollLeft = 0; wrap.scrollTop = 0; }
 const inp = wrap.querySelector('[data-pmg-input], [data-pmg-owner]');
 if(inp){ pmgBindInput(inp); inp.focus({ preventScroll: true }); pmgReveal(wrap, inp); const st = STATE.pmInline, n = inp.value.length; if(st && st.mode === 'rename' && st.typed) inp.setSelectionRange(n, n); else inp.select(); }
@@ -12654,8 +12708,8 @@ inp.addEventListener('blur', () => setTimeout(() => { if(!inp.isConnected || doc
 function pmgBind(wrap){
 if(wrap.__pmgBound) return; wrap.__pmgBound = true;
 const on = (t, f) => wrap.addEventListener(t, e => { if(wrap.querySelector('.pmg')) f(e); });
-wrap.addEventListener('scroll', () => { if(!wrap.querySelector('.pmg')) return; (STATE.pmgScroll = STATE.pmgScroll || {})[wrap.getAttribute('data-pmid')] = { l: wrap.scrollLeft, t: wrap.scrollTop }; }, { passive: true });
-wrap.addEventListener('focusin', () => { STATE.pmgIn = true; }); on('click', pmgClick); on('keydown', pmgKey); on('pointerdown', pmgDragStart);
+wrap.addEventListener('scroll', () => { if(!wrap.querySelector('.pmg')) return; (STATE.pmgScroll = STATE.pmgScroll || {})[wrap.getAttribute('data-pmid')] = { l: wrap.scrollLeft, t: wrap.scrollTop }; wrap.querySelector('.pmg').classList.toggle('scrolled', wrap.scrollLeft > 0); }, { passive: true });
+wrap.addEventListener('focusin', () => { STATE.pmgIn = true; if(wrap.querySelector('.pmg')) pmgCross(wrap); }); on('click', pmgClick); on('keydown', pmgKey); on('pointerdown', pmgDragStart);
 on('contextmenu', e => { const g = e.target.closest('.pmg-label'); if(!g) return; e.preventDefault(); const id = g.getAttribute('data-node-id'); getActiveTab().ctx.selectedProcessNodeId = id; STATE.pmgFocus = { id, k: '' }; renderPmCanvas(); showProcessContextMenu(id, e.clientX, e.clientY); });
 }
 function pmgClick(e){
@@ -21182,32 +21236,26 @@ const nodes = getProcessNodes(pmId);
 nodes.forEach(n=>{ ensurePfdShapes(n.id); ensurePfdEdges(n.id); });
 const board = ensurePfdBoard(pmId);
 pfdBoardState.focusNodeId = focusNodeId;
-const modeKey = pmId + '|' + (focusNodeId||'');
-if(pfdBoardState.__modeKey !== modeKey){
-pfdBoardState.__modeKey = modeKey;
-pfdBoardState.pmId = pmId;
+const homeKey = current.view + '|' + (focusNodeId || pmId), sameMap = pfdBoardState.pmId === pmId, home = pfdBoardState.__home;
+if(!home || home.at !== current || home.key !== homeKey){
+pfdBoardState.__home = { at: current, key: homeKey };
+pfdBoardState.pmId = pmId; pfdUniHeal(pmId);
 if(pfdPenState.active && pfdPenState.nodeId !== focusNodeId){ pfdPenState = { active:false, nodeId:null, draft:null, editingPathId:null }; }
 if(focusNodeId){
 pfdBoardState.activeNodeId = focusNodeId;
 pfdSelectedNodeId = focusNodeId; pfdSelectedShapeId = null;
-pfdBoardState.zoom = 1; pfdBoardState.panX = 40; pfdBoardState.panY = 40;
+} else pfdBoardState.activeNodeId = null;
 pfdBoardState.__needFocusFit = true;
-} else {
-pfdBoardState.panX = board.view?.panX ?? 40;
-pfdBoardState.panY = board.view?.panY ?? 40;
-pfdBoardState.zoom = board.view?.zoom ?? 0.55;
-pfdBoardState.activeNodeId = null;
-}
 pfdBoardState.slideDrag = null; pfdBoardState.panning = null; pfdBoardState.snapGuides = [];
-if(pfdBoardState.__keepUndo) pfdBoardState.__keepUndo = false; else { pfdBoardUndoStack = []; pfdBoardRedoStack = []; }
+if(pfdBoardState.__keepUndo) pfdBoardState.__keepUndo = false; else if(!sameMap || !document.getElementById('pfdEditor')){ pfdBoardUndoStack = []; pfdBoardRedoStack = []; }
 }
-const titleName = focusNode ? focusNode.name : 'PFD 디자인 보드';
+const titleName = focusNode ? focusNode.name : '전체 PFD';
 const eyebrowName = focusNode ? (pm.name + ' · Unit Operation') : escapeXml(pm.name);
 return `
     <div class="pfd-editor ${pfdBoardUI.leftCollapsed?'left-collapsed':''} ${pfdBoardUI.rightCollapsed?'right-collapsed':''} ${focusNodeId?'focus-mode':''}" id="pfdEditor" data-focus="${focusNodeId||''}" style="${pfdPanelVarsStyle()}">
       <div class="pfd-editor-topbar">
         <div class="pfd-editor-title">
-          ${renderPfdEditorNavButtons(pmId, focusNodeId)}
+          ${renderPfdEditorNavButtons(pmId)}
           <div><div class="pfd-editor-eyebrow">${eyebrowName}</div><div class="pfd-editor-name">${escapeXml(titleName)}</div></div>
         </div>
         <div class="pfd-editor-topbar-actions">
@@ -21218,7 +21266,7 @@ return `
           <button class="pfd-editor-iconbtn" id="pfdCheckBtn" style="width:auto; padding:0 10px; font-size:11px; font-weight:700; gap:4px;" ${pcsOn('click','pfdOpenCheck',[String(pmId)])} title="모든 장의 어긋난 값·TBD·자재 합계">${icon('list')} 점검·자재</button>
           <button class="pfd-editor-iconbtn" id="pfdExportBtn" style="width:auto; padding:0 10px; font-size:11px; font-weight:700; gap:4px;" data-on-click="togglePfdExportMenu_d0c990" title="PNG·SVG·PDF 내보내기, 이미지로 복사">${icon('download')} <span>내보내기</span></button>
           <button class="pfd-editor-iconbtn ${pfdRulersOn?'active':''}" id="pfdRulerBtn" data-on-click="pfdToggleRulers" title="눈금자·안내선 (눈금자에서 끌어내기)">${icon('ruler')}</button>
-          <button class="pfd-editor-iconbtn" data-on-click="pfdBoardZoomFit" title="전체 맞춤 (Shift+1)">${icon('maximize')||'⛶'}</button>
+          <details class="pfd-uni-menu" id="pfdUniMenu"><summary class="pfd-editor-iconbtn" id="pfdUniBtn" title="캔버스 정렬과 크기">${icon('layoutGrid')} <span>배치</span></summary><div class="uni-pop" id="pfdUniPop" role="group" aria-label="캔버스 배치">${pfdUniMenuHtml(pmId)}</div></details>
           <button class="pfd-editor-iconbtn" id="pfdFullscreenBtn" data-on-click="togglePfdEditorFullscreen" title="전체화면 전환" style="font-size:15px;">⤢</button>
           <div class="pfd-bottombar-sep" style="height:22px;"></div>
           <button class="pfd-editor-iconbtn" style="width:auto; padding:0 10px; font-size:11px; font-weight:700; color:#0D7A5F; gap:4px;"
@@ -21256,7 +21304,7 @@ return `
               <button data-on-click="pfdBoardZoom" data-a-click="${pcsArgs([-0.1])}" title="축소">－</button>
               <button data-on-click="pfdBoardZoomReset" title="100%"><span id="pfdBoardZoomLabel">55%</span></button>
               <button data-on-click="pfdBoardZoom" data-a-click="${pcsArgs([0.1])}" title="확대">＋</button>
-              ${focusNodeId ? '' : `<button class="pfd-minimap-toggle ${pfdBoardUI.minimapHidden?'off':''}" id="pfdMinimapToggle" data-on-click="togglePfdBoardMinimap" title="미니맵 보이기/숨기기">미니맵</button>`}
+              <button class="pfd-minimap-toggle ${pfdBoardUI.minimapHidden?'off':''}" id="pfdMinimapToggle" data-on-click="togglePfdBoardMinimap" title="미니맵 보이기/숨기기">미니맵</button>
             </div>
           </div>
           <div class="pfd-editor-bottombar" id="pfdEditorBottombar">${renderPfdEditorBottombar()}</div>
@@ -21353,14 +21401,13 @@ return `<rect x="${cs.x}" y="${cs.y}" width="${cs.w}" height="${cs.h}" rx="3" fi
 return `<svg width="${TW}" height="${TH}" viewBox="0 0 ${TW} ${TH}"><g transform="translate(${pad},${pad}) scale(${scale})">${shapesSvg}</g></svg>`;
 }
 function renderPfdBoardNavList(pmId){
-const board = ensurePfdBoard(pmId);
 const focusId = pfdBoardState.focusNodeId;
-return `<button class="btn btn-sm btn-primary pfd-new-btn" data-new-page ${pcsOn('click','pfdNewPageOpen',[String(pmId)])}>+ 새 장 (템플릿·지난 PFD)</button><div class="pfd-board-nav-list" id="pfdBoardNav">${board.slides.map((s,i)=>{
+return `<button class="btn btn-sm btn-primary pfd-new-btn" data-new-page ${pcsOn('click','pfdNewPageOpen',[String(pmId)])}>+ 새 장 (템플릿·지난 PFD)</button><div class="pfd-board-nav-list" id="pfdBoardNav">${pfdUniSlides(pmId).map((s,i)=>{
     const node = DATA.nodes.find(n=>n.id===s.nodeId);
     if(!node) return '';
     const act = focusId ? (focusId===s.nodeId) : (pfdBoardState.activeNodeId===s.nodeId);
     const shapeCount = (DATA.pfdShapes[s.nodeId]||[]).length;
-    const onclick = focusId ? pcsOn('click', 'goTo', ['pfd',{nodeId:s.nodeId,nodeName:node.name},{replace:true}]) : pcsOn('click', 'pfdBoardFocusSlide', [s.nodeId]);
+    const onclick = pcsOn('click', 'pfdBoardFocusSlide', [s.nodeId]);
     return `<div class="pfd-board-nav-item ${act?'active':''}" ${onclick} title="${escapeXml(node.name)}">
       <div class="pfd-board-nav-num">${i+1}</div>
       <div class="pfd-board-nav-info"><div class="pfd-board-nav-name">${escapeXml(node.name)}</div><div class="pfd-board-nav-meta">도형 ${shapeCount}개 · ${uoStatusOf(s.nodeId)}</div></div>${pfdSamplingTable(s.nodeId) ? `<button class="pfd-smp-chip" data-nav-smp="${s.nodeId}" title="SAMPLING 장 열기" ${pcsOn('click','pfdNavSampling_h',[s.nodeId])}>S</button>` : ''}
@@ -21454,6 +21501,7 @@ else if(textSelected) body = renderPfdBoardTextInspector(active, pfdSelectedText
 else if(tableSelected) body = renderPfdBoardTableInspector(active, pfdSelectedTableId);
 else body = `<div class="pfd-editor-section-title">${escapeXml(node.name)}</div>
       <div class="pfd-insp-row"><label class="pfd-insp-label">슬라이드 타이틀</label><input class="pfd-insp-input" value="${escapeXml(node.slideTitle||'')}" placeholder="예: A01M01 : Cell expansion" data-on-change="pfdSetSlideTitle_dee05e" data-a-change="${pcsArgs([String(active)])}"/></div>
+      ${pfdUniSizeHtml(active)}
       <div class="pfd-editor-prop-empty">도형·텍스트를 클릭하면 위치·크기·색상·글자 서식을 편집할 수 있습니다.</div>`;
 }
 return `
@@ -21973,39 +22021,27 @@ const board = ensurePfdBoard(pmId);
 const svg = document.getElementById('pfdBoardSvg');
 if(!svg) return;
 const W = wrap.clientWidth || 1000, H = wrap.clientHeight || 640;
-const focusId = pfdBoardState.focusNodeId;
-if(focusId && pfdBoardState.__needFocusFit){
-const fslide = board.slides.find(s=>s.nodeId===focusId);
-if(fslide){
-const pad = 60;
-const z = Math.min((W-pad*2)/fslide.w, (H-pad*2)/fslide.h, 1.4);
-pfdBoardState.zoom = z;
-pfdBoardState.panX = (W - fslide.w*z)/2 - fslide.x*z;
-pfdBoardState.panY = (H - fslide.h*z)/2 - fslide.y*z;
+if(pfdBoardState.__needFocusFit){
+pfdBoardState.__needFocusFit = false; const f = board.slides.find(s=>s.nodeId===pfdBoardState.focusNodeId), all = pfdUniSlides(pmId);
+if(f || all.length) Object.assign(pfdBoardState, pfdUniView(f ? [f] : all, W, H, f ? 48 : 36, 1.4));
 }
-pfdBoardState.__needFocusFit = false;
-}
-const { panX, panY, zoom, activeNodeId } = pfdBoardState;
-
-const visibleSlides = focusId ? board.slides.filter(s=>s.nodeId===focusId) : board.slides;
-const slidesSvg = visibleSlides.map(slide=>{
+const { panX, panY, zoom, activeNodeId } = pfdBoardState, depth = pfdUniDepthNow([W, H]), cosmos = pfdUniCosmosOn(pmId);
+const visibleSlides = board.slides.slice().sort((a, b) => (b.nodeId === activeNodeId) - (a.nodeId === activeNodeId));
+const slides = visibleSlides.map(slide=>{
 const node = DATA.nodes.find(n=>n.id===slide.nodeId);
 if(!node) return '';
 const isActive = activeNodeId===slide.nodeId;
 const inner = renderPfdSlideInner(slide.nodeId, slide, isActive);
 const clipId = `clip_${slide.nodeId}`;
-return `<g class="pfd-board-slide ${isActive?'active':''}" data-slide-node="${slide.nodeId}" transform="translate(${slide.x},${slide.y})">
+return { id: slide.nodeId, active: isActive, title: pfdUniTitleSvg(slide, node, isActive, zoom), html: `<g class="pfd-board-slide ${isActive?'active':''}" data-slide-node="${slide.nodeId}" transform="translate(${slide.x},${slide.y})">
       <defs><clipPath id="${clipId}"><rect x="0" y="0" width="${slide.w}" height="${slide.h}" rx="6"/></clipPath></defs>
       <rect class="pfd-board-slide-bg" data-slide-node="${slide.nodeId}" x="0" y="0" width="${slide.w}" height="${slide.h}" rx="6" style="fill:${getPfdCanvasBg(slide.nodeId)};"/>
       <g clip-path="url(#${clipId})">${inner}</g>
       <rect class="pfd-board-slide-frame ${isActive?'active':''}" data-slide-node="${slide.nodeId}" x="0" y="0" width="${slide.w}" height="${slide.h}" rx="6" fill="none"/>
-      <g class="pfd-board-slide-titlebar" data-slide-node="${slide.nodeId}" transform="translate(0,-30)">
-        <rect x="0" y="0" width="${Math.min(slide.w, node.name.length*9+40)}" height="24" rx="5" class="pfd-board-title-bg ${isActive?'active':''}"/>
-        <text x="12" y="16" class="pfd-board-title-text">${escapeXml(node.name)}${isActive?'  ✎ 편집 중':''}</text>
-      </g>
+      <g data-uni-title></g>
       ${isActive ? `<circle class="pfd-board-slide-resize" data-slide-resize="${slide.nodeId}" cx="${slide.w}" cy="${slide.h}" r="${7/zoom}"/>` : ''}
-    </g>`;
-}).join('');
+    </g>` };
+}).filter(Boolean);
 
 const guidesSvg = (pfdBoardState.snapGuides||[]).map(g=>{
 if(g.axis==='v') return `<line class="pfd-snap-guide" x1="${g.pos}" y1="${g.a}" x2="${g.pos}" y2="${g.b}"/>`;
@@ -22034,34 +22070,35 @@ const showDots = board.showDots !== false;
 svg.setAttribute('width', W);
 svg.setAttribute('height', H);
 svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-svg.innerHTML = `
-    <defs>
+if(!document.getElementById('pfdUniSlides')) svg.innerHTML = `<defs>
       ${PFD_HATCH_DEF}
       <marker id="pfdArrowB" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="5" orient="auto"><path d="M0,0 L11,5 L0,10 Z" fill="#3D0C16"/></marker>
       <marker id="pfdArrowStartB" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="1" refY="5" orient="auto"><path d="M11,0 L0,5 L11,10 Z" fill="#3D0C16"/></marker>
+    </defs><g id="pfdLayBack"></g><g id="pfdBoardViewport"><g id="pfdLayUni"></g><g id="pfdUniSlides"></g><g id="pfdLayFront"></g></g><g id="pfdLayRuler"></g>`;
+const lay = (id, html) => { document.getElementById(id).innerHTML = html; };
+lay('pfdLayBack', `
+    <defs>
       <pattern id="pfdBoardDots" width="${24*zoom}" height="${24*zoom}" patternUnits="userSpaceOnUse" patternTransform="translate(${panX%(24*zoom)},${panY%(24*zoom)})">
         <circle cx="1" cy="1" r="1" fill="#D8D0CE"/>
       </pattern>
     </defs>
     <rect x="0" y="0" width="${W}" height="${H}" fill="${bgColor}"/>
     ${showDots ? `<rect x="0" y="0" width="${W}" height="${H}" fill="url(#pfdBoardDots)"/>` : ''}
-    <g id="pfdBoardViewport" transform="translate(${panX},${panY}) scale(${zoom})">
-      ${slidesSvg}
-      ${guidesSvg}
-      ${marqueeSvg}
-      ${insertSvg}
-      <path id="pfdBoardConnectPreview" class="pfd-edge pfd-edge-preview" style="display:none;"/>
-    </g>
-    ${renderPfdRulers()}`;
+    ${cosmos ? pfdUniCosmosSvg(W, H, depth) : ''}`);
+document.getElementById('pfdBoardViewport').setAttribute('transform', `translate(${panX},${panY}) scale(${zoom})`);
+lay('pfdLayUni', pfdUniBackSvg(pmId, zoom, depth));
+pfdUniPaintSlides(slides);
+lay('pfdLayFront', guidesSvg + marqueeSvg + insertSvg + '<path id="pfdBoardConnectPreview" class="pfd-edge pfd-edge-preview" style="display:none;"/>');
+lay('pfdLayRuler', renderPfdRulers());
 
+pfdUniClass(svg, depth);
 attachPfdBoardEvents(wrap, pmId);
-renderPfdBoardMinimap(pmId);
+renderPfdBoardMinimap(pmId, [W, H]);
 renderPfdBoardNav(pmId);
 const zl = document.getElementById('pfdBoardZoomLabel');
 if(zl) zl.textContent = Math.round(zoom*100)+'%';
-updatePfdNarrowLayout();
-const hint = document.getElementById('pfdBoardHint');
-if(hint) hint.textContent = pfdBoardState.activeNodeId ? '빈 곳 클릭: 편집 종료 · Ctrl+Z: 실행취소' : '슬라이드 클릭: 편집 · 휠: 이동 · Ctrl+휠: 확대/축소';
+updatePfdNarrowLayout(W);
+pfdUniHint(depth);
 const undoBtn = document.getElementById('pfdBoardUndoBtn');
 const redoBtn = document.getElementById('pfdBoardRedoBtn');
 if(undoBtn) undoBtn.disabled = !pfdBoardUndoStack.length;
@@ -22464,17 +22501,231 @@ renderPfdBoardCanvas();
 refreshPfdBoardRightPanel();
 }
 
-function renderPfdEditorNavButtons(pmId, focusNodeId){
+function renderPfdEditorNavButtons(pmId){
 const t = navBackTarget(getActiveTab(), STATE.tabs);
 const label = t ? t.label : 'Process Map';
 const back = `<button class="pfd-editor-iconbtn pfd-editor-backbtn" id="pfdEditorBackBtn" ${pcsOn('click', 'pfdEditorGoBack', [pmId])} title="${escapeXmlAttr(label)}(으)로 돌아가기 (Alt+←)" aria-label="뒤로: ${escapeXmlAttr(label)}">← <span>${escapeXml(label)}</span></button>`;
-const board = focusNodeId ? `<button class="pfd-editor-iconbtn pfd-editor-backbtn" id="pfdEditorBoardBtn" ${pcsOn('click', 'goTo', ['pfdBoard', { pmId }, { replace:true }])} title="이 PCS의 모든 UO 도면을 한 보드에서 보기">${icon('layoutGrid')||'▤'} <span>전체 보드</span></button>` : '';
-return back + board + `<div class="pfd-bottombar-sep" style="height:22px; margin:0 4px;"></div>`;
+const seg = `<div class="pfd-uni-seg" role="group" aria-label="보는 범위"><button type="button" id="pfdFitOneBtn" ${pcsOn('click', 'pfdUniFitOne')} title="고른 PFD 하나를 화면에 맞추기 (Shift+2)">이 PFD</button><button type="button" id="pfdFitAllBtn" data-on-click="pfdBoardZoomFit" title="이 Process Map의 모든 PFD 보기 (Shift+1)">모든 PFD</button></div>`;
+return back + seg + `<div class="pfd-bottombar-sep" style="height:22px; margin:0 4px;"></div>`;
 }
 function pfdEditorGoBack(pmId){
 if(goBack()) return;
 const pm = DATA.processMaps.find(m => m.id === pmId);
 if(pm) goTo('processMap', { pmId, pmName:`${pm.code} ${pm.name}` }, { replace:true, label:`${pm.code} ${pm.name}` });
+}
+
+var PFD_UNI_GAP = 40;
+var PFD_ZOOM_MIN = 0.03, PFD_ZOOM_MAX = 2.5;
+var PFD_UNI_SIZES = [['기본', 720, 520], ['16:9', 1280, 720], ['4:3', 960, 720], ['A4 가로', 1123, 794], ['A3 가로', 1587, 1123]];
+var PFD_UNI_KINDS = [['column', '세로 한 줄', '위에서 아래로, 발표 자료처럼'], ['row', '가로 한 줄', '왼쪽에서 오른쪽으로'], ['grid', '격자', '한 줄에 정한 수만큼'], ['tree', '하이라키', '공정 단계마다 한 묶음'], ['flow', '공정 흐름', '흐름도의 화살표를 따라']];
+var pfdUniAnim = 0;
+
+function pfdUniHit(a, b, gap){ const g = (gap || 0) - 0.01; return a.x < b.x + b.w + g && b.x < a.x + a.w + g && a.y < b.y + b.h + g && b.y < a.y + a.h + g; }
+function pfdUniOverlaps(list, gap){ for(let i = 0; i < list.length; i++) for(let j = i + 1; j < list.length; j++) if(pfdUniHit(list[i], list[j], gap)) return true; return false; }
+function pfdUniFree(r, others, gap){
+if(!others.some(o => pfdUniHit(r, o, gap))) return { x: r.x, y: r.y };
+const xs = [r.x], ys = [r.y]; others.forEach(o => { xs.push(o.x - gap - r.w, o.x + o.w + gap); ys.push(o.y - gap - r.h, o.y + o.h + gap); });
+let best = null, bd = Infinity;
+xs.forEach(x => ys.forEach(y => { const d = (x - r.x) ** 2 + (y - r.y) ** 2; if(d >= bd) return; const t = { x, y, w: r.w, h: r.h }; if(others.some(o => pfdUniHit(t, o, gap))) return; bd = d; best = { x, y }; }));
+return best || { x: r.x, y: r.y };
+}
+function pfdUniSeparate(slides, gap, keepId){
+const order = slides.slice().sort((a, b) => (b.nodeId === keepId) - (a.nodeId === keepId) || a.y - b.y || a.x - b.x), done = [], out = {};
+order.forEach(s => { const p = pfdUniFree(s, done, gap); done.push({ x: p.x, y: p.y, w: s.w, h: s.h }); out[s.nodeId] = p; });
+return out;
+}
+function pfdUniClampSize(r, others, gap){
+let w = r.w, h = r.h;
+for(let n = 0; n <= others.length; n++){
+const o = others.find(b => pfdUniHit({ x: r.x, y: r.y, w, h }, b, gap)); if(!o) break;
+const nw = o.x - gap - r.x, nh = o.y - gap - r.y; if(nw < 200 && nh < 160) break;
+if(nh < 160 || nw >= 200 && w - nw <= h - nh) w = nw; else h = nh;
+}
+return { w, h };
+}
+function pfdUniGrid(list, cols, gap, x0, y0){
+const cw = [], rh = [], out = {}; cols = Math.max(1, Math.round(cols) || 1);
+list.forEach((s, i) => { const c = i % cols, r = Math.floor(i / cols); cw[c] = Math.max(cw[c] || 0, s.w); rh[r] = Math.max(rh[r] || 0, s.h); });
+const at = (a, i) => a.slice(0, i).reduce((s, v) => s + v + gap, 0);
+list.forEach((s, i) => { out[s.nodeId] = { x: x0 + at(cw, i % cols), y: y0 + at(rh, Math.floor(i / cols)) }; });
+return { pos: out, w: at(cw, cw.length) - gap, h: at(rh, rh.length) - gap };
+}
+function pfdUniLayers(ids, edges){
+const next = {}, lv = {}, state = {}; ids.forEach(i => { next[i] = []; }); edges.forEach(e => { if(next[e.from] && next[e.to] && e.from !== e.to) next[e.from].push(e.to); });
+const order = [], back = new Set(), visit = i => { state[i] = 1; next[i].forEach(j => { if(state[j] === 1) back.add(i + '>' + j); else if(!state[j]) visit(j); }); state[i] = 2; order.unshift(i); };
+ids.forEach(i => { if(!state[i]) visit(i); });
+order.forEach(i => { lv[i] = lv[i] || 0; next[i].forEach(j => { if(!back.has(i + '>' + j)) lv[j] = Math.max(lv[j] || 0, lv[i] + 1); }); });
+return lv;
+}
+function pfdUniArrange(slides, opt){
+const gap = Math.max(PFD_UNI_GAP, +opt.gap || 0), x0 = 60, y0 = 60, by = {}; slides.forEach(s => { by[s.nodeId] = s; });
+if(opt.kind === 'column') return pfdUniGrid(slides, 1, gap, x0, y0).pos;
+if(opt.kind === 'row') return pfdUniGrid(slides, Math.max(1, slides.length), gap, x0, y0).pos;
+if(opt.kind === 'tree'){
+let y = y0; const out = {};
+(opt.groups || []).map(g => g.map(id => by[id]).filter(Boolean)).filter(g => g.length).forEach(g => { const r = pfdUniGrid(g, opt.cols, gap, x0, y); Object.assign(out, r.pos); y += r.h + gap * 2 + 60; });
+return out;
+}
+if(opt.kind === 'flow'){
+const E = opt.edges || [], on = new Set(E.flatMap(e => [e.from, e.to])), inn = slides.filter(s => on.has(s.nodeId)), rest = slides.filter(s => !on.has(s.nodeId)), lv = pfdUniLayers(inn.map(s => s.nodeId), E), layers = [], out = {};
+inn.forEach(s => { (layers[lv[s.nodeId]] = layers[lv[s.nodeId]] || []).push(s); });
+let x = x0, low = y0; const g = gap + 40;
+layers.filter(Boolean).forEach(L => { let y = y0; L.forEach(s => { out[s.nodeId] = { x, y }; y += s.h + gap; }); low = Math.max(low, y); x += Math.max(...L.map(s => s.w)) + g; });
+if(rest.length) Object.assign(out, pfdUniGrid(rest, Math.max(1, opt.cols), gap, x0, inn.length ? low + 60 : y0).pos);
+return out;
+}
+return pfdUniGrid(slides, opt.cols, gap, x0, y0).pos;
+}
+function pfdUniFlowPath(a, b){
+const ax = a.x + a.w / 2, ay = a.y + a.h / 2, bx = b.x + b.w / 2, by = b.y + b.h / 2, R = Math.round;
+if(b.x >= a.x + a.w){ const m = (a.x + a.w + b.x) / 2; return { d: `M${R(a.x + a.w)} ${R(ay)}H${R(m)}V${R(by)}H${R(b.x)}`, x: b.x, y: by, dir: 'r' }; }
+if(b.y >= a.y + a.h){ const m = b.y - Math.min(PFD_UNI_GAP, b.y - a.y - a.h) / 2 - (b.y - a.y - a.h > 60 ? 20 : 0); return { d: `M${R(ax)} ${R(a.y + a.h)}V${R(m)}H${R(bx)}V${R(b.y)}`, x: bx, y: b.y, dir: 'd' }; }
+if(b.x + b.w <= a.x){ const m = (a.x + b.x + b.w) / 2; return { d: `M${R(a.x)} ${R(ay)}H${R(m)}V${R(by)}H${R(b.x + b.w)}`, x: b.x + b.w, y: by, dir: 'l' }; }
+const m = (a.y + b.y + b.h) / 2; return { d: `M${R(ax)} ${R(a.y)}V${R(m)}H${R(bx)}V${R(b.y + b.h)}`, x: bx, y: b.y + b.h, dir: 'u' };
+}
+function pfdUniDepth(zoom, W, H, s){ if(!s) return 0; const z = zoom / Math.min(W / s.w, H / s.h); return Math.max(0, Math.min(1, (0.62 - z) / 0.27)); }
+function pfdUniSizeOf(w, h){ const n = v => Math.round(+String(v).replace(/,/g, '')); const W = n(w), H = n(h); return W >= 200 && W <= 6000 && H >= 160 && H <= 6000 ? { w: W, h: H } : null; }
+
+function pfdUniSlides(pmId){ const b = ensurePfdBoard(pmId), by = {}; b.slides.forEach(s => { by[s.nodeId] = s; }); return getProcessNodes(pmId).map(n => by[n.id]).filter(Boolean); }
+function pfdUniGroups(pmId){
+const out = [], idx = {}; pmTreeRows(getPmTreeNodes(pmId)).filter(r => r.kind === 'uo').forEach(r => { const k = r.parentId || 'ROOT'; if(idx[k] == null){ idx[k] = out.length; out.push({ id: k, name: k === 'ROOT' ? '' : (DATA.nodes.find(n => n.id === k) || {}).name || '', ids: [] }); } out[idx[k]].ids.push(r.id); });
+return out;
+}
+function pfdUniEdges(pmId){ const on = new Set(getProcessNodes(pmId).map(n => n.id)); return ((DATA.pmFlowEdges || {})[pmId] || []).filter(e => on.has(e.from) && on.has(e.to) && e.from !== e.to); }
+function pfdUniOpt(pmId){ const a = ensurePfdBoard(pmId).arrange || {}; return { kind: a.kind || '', cols: a.cols || 3, gap: a.gap || 80 }; }
+
+function pfdUniPlace(pmId, pos){ Object.entries(pos).forEach(([id, p]) => setPfdSlidePos(pmId, id, Math.round(p.x), Math.round(p.y))); }
+function pfdUniLayout(pmId){
+const b = ensurePfdBoard(pmId), o = pfdUniOpt(pmId), S = pfdUniSlides(pmId);
+if(o.kind) pfdUniPlace(pmId, pfdUniArrange(S, Object.assign({}, o, { groups: pfdUniGroups(pmId).map(g => g.ids), edges: pfdUniEdges(pmId) })));
+else if(pfdUniOverlaps(S, PFD_UNI_GAP)) pfdUniPlace(pmId, pfdUniSeparate(S, PFD_UNI_GAP, pfdBoardState.activeNodeId));
+return b;
+}
+function pfdUniSetArrange(pmId, kind, cols, gap){
+if(!PFD_UNI_KINDS.some(k => k[0] === kind)) return false;
+if(kind === 'flow' && !pfdUniEdges(pmId).length) return false;
+pfdBoardPushUndo(); const o = pfdUniOpt(pmId);
+ensurePfdBoard(pmId).arrange = { kind, cols: Math.max(1, Math.min(20, Math.round(+cols) || o.cols)), gap: Math.max(PFD_UNI_GAP, Math.min(1000, Math.round(+gap) || o.gap)) };
+pfdUniLayout(pmId); logAudit('PFD', '캔버스 정렬', `${pmId} · ${PFD_UNI_KINDS.find(k => k[0] === kind)[1]}`); validateData(DATA); return true;
+}
+function pfdUniSetSize(pmId, ids, w, h){
+const z = pfdUniSizeOf(w, h); if(!z || !ids.length) return false;
+pfdBoardPushUndo(); ids.forEach(id => setPfdSlideSize(pmId, id, z.w, z.h)); pfdUniLayout(pmId);
+logAudit('PFD', '캔버스 크기 변경', `${pmId} · ${ids.length > 1 ? `${ids.length}개 모두` : ids[0]} → ${z.w} × ${z.h}`); validateData(DATA); return true;
+}
+function pfdUniToggle(pmId, key){ const b = ensurePfdBoard(pmId); if(b[key]) delete b[key]; else b[key] = true; logAudit('PFD', key === 'noFlow' ? '캔버스 사이 흐름 표시' : '우주 배경', `${pmId} · ${b[key] ? '끔' : '켬'}`); validateData(DATA); renderPfdBoardCanvas(); pfdUniMenuRender(); }
+function pfdUniHeal(pmId){ const S = pfdUniSlides(pmId); if(!pfdUniOverlaps(S, 0)) return false; pfdUniPlace(pmId, pfdUniSeparate(S, PFD_UNI_GAP)); logAudit('PFD', '겹친 캔버스 떼어 놓음', pmId); validateData(DATA); return true; }
+
+function pfdUniView(rects, W, H, pad, max, right){
+H = Math.max(200, H - 84 + pad); W = Math.max(240, W - (right || 0));
+const x0 = Math.min(...rects.map(r => r.x)), y0 = Math.min(...rects.map(r => r.y)) - 30, x1 = Math.max(...rects.map(r => r.x + r.w)), y1 = Math.max(...rects.map(r => r.y + r.h));
+const z = Math.max(PFD_ZOOM_MIN, Math.min((W - pad * 2) / (x1 - x0), (H - pad * 2) / (y1 - y0), max));
+return { zoom: z, panX: (W - (x1 - x0) * z) / 2 - x0 * z, panY: (H - (y1 - y0) * z) / 2 - y0 * z };
+}
+function pfdUniWrapSize(){ const w = document.getElementById('pfdBoardCanvasWrap'); return [w && w.clientWidth || 1000, w && w.clientHeight || 640]; }
+function pfdUniFly(to, now){
+cancelAnimationFrame(pfdUniAnim); const S = pfdBoardState, [W, H] = pfdUniWrapSize(), done = () => { Object.assign(S, to); persistBoardView(S.pmId); renderPfdBoardCanvas(); };
+if(now || typeof matchMedia !== 'function' || matchMedia('(prefers-reduced-motion: reduce)').matches) return done();
+const c = v => ({ x: (W / 2 - v.panX) / v.zoom, y: (H / 2 - v.panY) / v.zoom, l: Math.log(v.zoom) }), A = c(S), B = c(to), t0 = performance.now(), ms = 420;
+const step = t => { const k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3); if(!document.getElementById('pfdBoardViewport')) return; if(k >= 1) return done();
+S.zoom = Math.exp(A.l + (B.l - A.l) * e); S.panX = W / 2 - (A.x + (B.x - A.x) * e) * S.zoom; S.panY = H / 2 - (A.y + (B.y - A.y) * e) * S.zoom; pfdPatchViewport(); pfdUniAnim = requestAnimationFrame(step); };
+pfdUniAnim = requestAnimationFrame(step);
+}
+function pfdUniMenuInset(){ const p = document.getElementById('pfdUniPop'), w = document.getElementById('pfdBoardCanvasWrap'), d = document.getElementById('pfdUniMenu'); return p && w && d.open ? Math.max(0, w.getBoundingClientRect().right - p.getBoundingClientRect().left) : 0; }
+function pfdUniFitAll(now){ const S = pfdUniSlides(pfdBoardState.pmId), [W, H] = pfdUniWrapSize(); if(S.length) pfdUniFly(pfdUniView(S, W, H, 36, 1.4, pfdUniMenuInset()), now); }
+function pfdUniFitOne(id, now){ const s = getPfdSlide(pfdBoardState.pmId, id || pfdBoardState.activeNodeId), [W, H] = pfdUniWrapSize(); if(s) pfdUniFly(pfdUniView([s], W, H, 48, 1.4, pfdUniMenuInset()), now); }
+function pfdUniSetActive(id){
+const S = pfdBoardState, node = uoNode(id); if(!node) return;
+if(S.activeNodeId !== id){ S.activeNodeId = id; S.__activeAt = Date.now(); pfdSelectedNodeId = id; pfdSelectedShapeId = null; if(pfdMultiSelected) pfdMultiSelected.clear(); if(pfdPenState.active) pfdPenState = { active: false, nodeId: null, draft: null, editingPathId: null }; }
+if(!S.focusNodeId || S.focusNodeId === id) return;
+const tab = getActiveTab(), at = getActivePath(); S.focusNodeId = id; tab.ctx.nodeId = id; tab.ctx.nodeName = node.name; at.label = labelFor('pfd', tab.ctx); S.__home = { at, key: 'pfd|' + id };
+const q = s => document.querySelector(s), ed = q('#pfdEditor'), nm = q('.pfd-editor-name'), hd = q('#pfdEditorBottomPanel .pfd-editor-bottompanel-head > span');
+if(ed) ed.setAttribute('data-focus', id); if(nm) nm.textContent = node.name; if(hd) hd.innerHTML = `${icon('layers')} PFD 연동 현황 — ${escapeXml(node.name)}에 연동된 항목`;
+renderTopBar();
+}
+function pfdUniGo(id){ pfdUniSetActive(id); refreshPfdBoardChrome(); pfdUniFitOne(id); }
+function pfdUniOpen(pmId){
+let n = DATA.nodes.find(x => x.id === getActiveTab().ctx.selectedProcessNodeId && x.pmId === pmId); while(n && !pmIsUo(n)) n = n.kind === 'step' || pmNodeKind(n) === 'step' ? DATA.nodes.find(x => x.id === n.parentId) : null;
+if(n) openPfdFromNode(n.id); else goTo('pfdBoard', { pmId }, { tag: 'PFD' });
+}
+
+function pfdUniCosmosOn(pmId){ const b = ensurePfdBoard(pmId); return !b.noCosmos && !b.bgColor; }
+var PFD_UNI_STARS = (() => { let s = 7, out = ''; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; for(let i = 0; i < 90; i++) out += `<circle cx="${(r() * 700).toFixed(1)}" cy="${(r() * 700).toFixed(1)}" r="${(0.35 + r() * r() * 1.25).toFixed(2)}" opacity="${(0.25 + r() * 0.65).toFixed(2)}"/>`; return out; })();
+function pfdUniStarShift(){ const { panX, panY } = pfdBoardState; return `translate(${(panX * 0.12 % 700).toFixed(1)},${(panY * 0.12 % 700).toFixed(1)})`; }
+function pfdUniCosmosSvg(W, H, depth){
+return `<defs><radialGradient id="pfdUniSky" cx="50%" cy="42%" r="75%"><stop offset="0" stop-color="var(--pfd-sky-1)"/><stop offset="1" stop-color="var(--pfd-sky-2)"/></radialGradient><pattern id="pfdUniStars" width="700" height="700" patternUnits="userSpaceOnUse" patternTransform="${pfdUniStarShift()}"><g fill="#fff">${PFD_UNI_STARS}</g></pattern></defs>
+    <g id="pfdUniCosmos" opacity="${depth.toFixed(3)}" pointer-events="none"><rect width="${W}" height="${H}" fill="url(#pfdUniSky)"/><rect width="${W}" height="${H}" fill="url(#pfdUniStars)"/></g>`;
+}
+function pfdUniBackSvg(pmId, zoom, depth){
+const b = ensurePfdBoard(pmId), by = {}; b.slides.forEach(s => { by[s.nodeId] = s; });
+const box = ids => { const L = ids.map(i => by[i]).filter(Boolean); if(!L.length) return null; const x = Math.min(...L.map(s => s.x)), y = Math.min(...L.map(s => s.y)); return { x, y, w: Math.max(...L.map(s => s.x + s.w)) - x, h: Math.max(...L.map(s => s.y + s.h)) - y }; };
+const G = pfdUniGroups(pmId).map((g, i) => ({ g, i, r: box(g.ids) })).filter(x => x.r && x.g.name), apart = !pfdUniOverlaps(G.map(x => x.r), 0), cosmos = pfdUniCosmosOn(pmId);
+const neb = cosmos ? G.map(({ i, r }) => `<ellipse class="pfd-uni-neb n${i % 3}" cx="${r.x + r.w / 2}" cy="${r.y + r.h / 2}" rx="${r.w * .62 + 200}" ry="${r.h * .66 + 200}"/>`).join('') : '';
+const names = apart ? G.map(({ g, r }) => `<text class="pfd-uni-stage ${cosmos ? 'dark' : ''}" x="${r.x}" y="${r.y - 14 / zoom}" font-size="${Math.min(15 / zoom, 120)}">${escapeXml(g.name)}</text>`).join('') : '';
+let flow = '';
+if(!b.noFlow){ const a = Math.min(9 / zoom, 34), turn = { r: 0, d: 90, l: 180, u: 270 };
+flow = pfdUniEdges(pmId).map(e => { const p = pfdUniFlowPath(by[e.from], by[e.to]); return `<g class="pfd-uni-flow ${cosmos ? 'dark' : ''}" data-uni-flow="${escapeXmlAttr(e.from)}>${escapeXmlAttr(e.to)}"><path d="${p.d}" ${e.dashed ? 'stroke-dasharray="7 5"' : ''}/><path class="head" d="M0 0L${-a} ${-a * .55}L${-a} ${a * .55}Z" transform="translate(${Math.round(p.x)},${Math.round(p.y)}) rotate(${turn[p.dir]})"/></g>`; }).join(''); }
+return `<g pointer-events="none"><defs>${[0, 1, 2].map(i => `<radialGradient id="pfdUniNeb${i}"><stop offset="0" stop-color="var(--pfd-neb-${i})" stop-opacity=".5"/><stop offset="1" stop-color="var(--pfd-neb-${i})" stop-opacity="0"/></radialGradient>`).join('')}</defs><g id="pfdUniFar" opacity="${depth.toFixed(3)}">${neb}${names}</g>${flow}</g>`;
+}
+function pfdUniTitleSvg(slide, node, active, zoom){
+const text = node.name + (active ? '  ✎ 편집 중' : ''), w = Math.min(slide.w, node.name.length * 9 + (active ? 100 : 40)), k = Math.max(1, Math.min(0.88 / zoom, slide.w / (node.name.length * 9 + 40)));
+return `<g class="pfd-board-slide-titlebar" data-slide-node="${slide.nodeId}" transform="translate(0,${k > 1.25 ? 0 : -30}) scale(${k.toFixed(3)})"><rect x="0" y="0" width="${Math.min(w, slide.w / k)}" height="24" rx="5" class="pfd-board-title-bg ${active ? 'active' : ''}"/><text x="12" y="16" class="pfd-board-title-text">${escapeXml(k > 1.25 ? node.name : text)}</text></g>`;
+}
+function pfdUniPaintSlides(list){
+const box = document.getElementById('pfdUniSlides'), old = {}; [...box.children].forEach(e => { old[e.getAttribute('data-slide-node')] = e; });
+list.forEach((s, i) => {
+let el = old[s.id]; delete old[s.id];
+if(!el || s.active || el.__html !== s.html){ if(el) el.remove(); box.insertAdjacentHTML('beforeend', s.html); el = box.lastElementChild; el.__html = s.html; }
+if(box.children[i] !== el) box.insertBefore(el, box.children[i] || null);
+if(el.__title !== s.title){ el.querySelector(':scope > [data-uni-title]').innerHTML = s.title; el.__title = s.title; }
+});
+Object.values(old).forEach(e => e.remove());
+}
+function pfdUniPatch(){
+const d = pfdUniDepthNow(), c = document.getElementById('pfdUniCosmos'), f = document.getElementById('pfdUniFar'), s = document.getElementById('pfdUniStars'), svg = document.getElementById('pfdBoardSvg');
+if(c) c.setAttribute('opacity', d.toFixed(3)); if(f) f.setAttribute('opacity', d.toFixed(3)); if(s) s.setAttribute('patternTransform', pfdUniStarShift());
+if(svg) pfdUniClass(svg, d);
+}
+function pfdUniClass(svg, d){ const a = document.getElementById('pfdFitAllBtn'), o = document.getElementById('pfdFitOneBtn'); if(a && o){ a.setAttribute('aria-pressed', d > 0.5); o.setAttribute('aria-pressed', d <= 0.5 && !!pfdBoardState.activeNodeId); o.disabled = !pfdBoardState.activeNodeId; } svg.classList.toggle('uni-far', d > 0.5); svg.classList.toggle('uni-near', d === 0 && !!pfdBoardState.activeNodeId); }
+function pfdUniDepthNow(size){ const S = pfdBoardState, L = ensurePfdBoard(S.pmId).slides, [W, H] = size || pfdUniWrapSize(); return L.length < 2 ? 0 : pfdUniDepth(S.zoom, W, H, L.find(s => s.nodeId === S.activeNodeId) || L[0]); }
+
+function pfdUniSizeHtml(id){
+const s = getPfdSlide(pfdBoardState.pmId, id); if(!s) return ''; const n = ensurePfdBoard(pfdBoardState.pmId).slides.length;
+return `<div class="pfd-insp-sec" data-uni-size><div class="pfd-insp-label">캔버스 크기 (px)</div>
+    <div class="uni-size"><input class="pfd-insp-input" type="number" id="uniW" min="200" max="6000" step="10" value="${Math.round(s.w)}" aria-label="캔버스 너비" ${pcsOn('change', 'pfdUniSizeUi', ['one'])}><span aria-hidden="true">×</span><input class="pfd-insp-input" type="number" id="uniH" min="160" max="6000" step="10" value="${Math.round(s.h)}" aria-label="캔버스 높이" ${pcsOn('change', 'pfdUniSizeUi', ['one'])}></div>
+    <div class="uni-chips">${PFD_UNI_SIZES.map(([l, w, h]) => `<button type="button" class="uni-chip ${Math.round(s.w) === w && Math.round(s.h) === h ? 'on' : ''}" title="${w} × ${h}" ${pcsOn('click', 'pfdUniSizeUi', ['one', w, h])}>${l}</button>`).join('')}</div>
+    ${n > 1 ? `<button type="button" class="btn btn-sm" id="uniSizeAll" ${pcsOn('click', 'pfdUniSizeUi', ['all'])}>캔버스 ${n}개를 모두 이 크기로</button>` : ''}</div>`;
+}
+function pfdUniSizeUi(which, w, h){
+const pmId = pfdBoardState.pmId, act = pfdBoardState.activeNodeId, v = q => (document.getElementById(q) || {}).value, menu = which === 'menu', ids = which === 'one' ? [act].filter(Boolean) : pfdUniSlides(pmId).map(s => s.nodeId);
+if(!pfdUniSetSize(pmId, ids, w || v(menu ? 'uniMW' : 'uniW'), h || v(menu ? 'uniMH' : 'uniH'))){ uiToast('너비는 200~6000, 높이는 160~6000 사이로 적어 주세요', { kind: 'error' }); refreshPfdBoardChrome(); return; }
+refreshPfdBoardChrome(); pfdUniMenuRender(); if(which === 'one') pfdUniFitOne(act); else { pfdUniFitAll(); uiToast(`캔버스 ${ids.length}개의 크기를 맞췄습니다. 되돌리기는 Ctrl+Z`, { kind: 'success' }); }
+}
+function pfdUniMenuHtml(pmId){
+const o = pfdUniOpt(pmId), b = ensurePfdBoard(pmId), S = pfdUniSlides(pmId), act = S.find(s => s.nodeId === pfdBoardState.activeNodeId) || S[0] || { w: 720, h: 520 }, noFlow = !pfdUniEdges(pmId).length;
+return `<div class="uni-sec">정렬</div>${PFD_UNI_KINDS.map(([k, l, d]) => `<button type="button" class="uni-item ${o.kind === k ? 'on' : ''}" data-uni-arrange="${k}" aria-pressed="${o.kind === k}" ${k === 'flow' && noFlow ? 'disabled title="흐름도에 UO 사이 화살표가 없습니다"' : ''} ${pcsOn('click', 'pfdUniArrangeUi', [k])}><b>${l}</b><span>${k === 'flow' && noFlow ? '흐름도에 화살표가 없습니다' : d}</span></button>`).join('')}
+    <div class="uni-row"><label>한 줄에 <input type="number" id="uniCols" min="1" max="20" value="${o.cols}" ${pcsOn('change', 'pfdUniArrangeUi', [''])}>개</label><label>간격 <input type="number" id="uniGap" min="${PFD_UNI_GAP}" max="1000" step="10" value="${o.gap}" ${pcsOn('change', 'pfdUniArrangeUi', [''])}>px</label></div>
+    <div class="uni-sec">모든 캔버스 크기</div><div class="uni-row"><input type="number" id="uniMW" min="200" max="6000" step="10" value="${Math.round(act.w)}" aria-label="모든 캔버스 너비"><span aria-hidden="true">×</span><input type="number" id="uniMH" min="160" max="6000" step="10" value="${Math.round(act.h)}" aria-label="모든 캔버스 높이"><button type="button" class="btn btn-sm btn-primary" id="uniMenuSize" ${pcsOn('click', 'pfdUniSizeUi', ['menu'])}>모두 맞추기</button></div>
+    <div class="uni-chips">${PFD_UNI_SIZES.map(([l, w, h]) => `<button type="button" class="uni-chip" title="${w} × ${h}" ${pcsOn('click', 'pfdUniSizeUi', ['menu', w, h])}>${l}</button>`).join('')}</div>
+    <div class="uni-sec">보기</div><label class="uni-check"><input type="checkbox" id="uniFlowOn" ${b.noFlow ? '' : 'checked'} ${pcsOn('change', 'pfdUniToggle', [pmId, 'noFlow'])}> 캔버스 사이에 공정 흐름</label><label class="uni-check"><input type="checkbox" id="uniCosmosOn" ${b.noCosmos ? '' : 'checked'} ${pcsOn('change', 'pfdUniToggle', [pmId, 'noCosmos'])}> 멀리서 볼 때 우주 배경</label>
+    <label class="uni-check"><input type="checkbox" id="uniWheelOn" ${pfdWheelMode() === 'zoom' ? 'checked' : ''} ${pcsOn('change', 'pfdWheelToggle')}> 마우스 휠로 확대·축소 <em>끄면 휠은 이동</em></label>`;
+}
+function pfdUniMenuRender(){ const e = document.getElementById('pfdUniPop'); if(e) e.innerHTML = pfdUniMenuHtml(pfdBoardState.pmId); }
+function pfdUniArrangeUi(kind){
+const pmId = pfdBoardState.pmId, k = kind || pfdUniOpt(pmId).kind || 'grid', v = q => (document.getElementById(q) || {}).value;
+if(!pfdUniSetArrange(pmId, k, v('uniCols'), v('uniGap'))) return; pfdUniMenuRender(); refreshPfdBoardChrome(); pfdUniFitAll();
+}
+function pfdUniMenuClose(at){ const d = document.getElementById('pfdUniMenu'); if(d && d.open && !(at && d.contains(at))) d.open = false; }
+if(typeof document !== 'undefined' && document.addEventListener){
+document.addEventListener('mousedown', e => pfdUniMenuClose(e.target), true);
+document.addEventListener('keydown', e => { const d = document.getElementById('pfdUniMenu'); if(e.key === 'Escape' && d && d.open){ e.preventDefault(); e.stopPropagation(); d.open = false; d.querySelector('summary').focus(); } }, true);
+}
+function pfdWheelMode(){ try { return localStorage.getItem('pcs_pfd_wheel') === 'pan' ? 'pan' : 'zoom'; } catch(_){ return 'zoom'; } }
+function pfdWheelToggle(){ const m = pfdWheelMode() === 'zoom' ? 'pan' : 'zoom'; try { localStorage.setItem('pcs_pfd_wheel', m); } catch(_){} pfdUniHint(); }
+function pfdWheelZooms(e, mode){ if(e.ctrlKey || e.metaKey) return true; if(mode !== 'zoom' || e.shiftKey || e.deltaX) return false; return e.deltaMode ? true : Math.abs(e.deltaY) >= 40 && Number.isInteger(e.deltaY); }
+function pfdUniHint(depth){
+const h = document.getElementById('pfdBoardHint'); if(!h) return; const z = pfdWheelMode() === 'zoom' ? '휠: 확대·축소 · 빈 곳 끌기: 이동' : '휠: 이동 · Ctrl+휠: 확대·축소';
+h.textContent = (depth == null ? pfdUniDepthNow() : depth) > 0.5 ? `두 번 누르기: 그 PFD로 · 끌기: 자리 옮기기 · ${z}` : `${z} · 휠로 줄이면 모든 PFD`;
 }
 function renderPfdSlideInner(nodeId, slide, isActive){
 const shapes = ensurePfdShapes(nodeId);
@@ -22607,7 +22858,7 @@ return { x: info.slide.x + info.pad + c.cx*info.fit, y: info.slide.y + info.pad 
 }
 
 const c = { svg, wrap, pmId, screenPt, boardPt, slideFitInfo, slideLocalPt, shapeCenterBoardPt };
-const MOUSEDOWN_EARLY = [pfdMdRulerGuide, pfdMdSpacePan, pfdMdLockedSlide, pfdMdEdgeEnd, pfdMdEdgeSegment, pfdMdEdgeWaypoint];
+const MOUSEDOWN_EARLY = [pfdMdRulerGuide, pfdMdSpacePan, pfdMdFarSlide, pfdMdLockedSlide, pfdMdEdgeEnd, pfdMdEdgeSegment, pfdMdEdgeWaypoint];
 const MOUSEDOWN_TOOLS = [pfdMdSlot, pfdMdTableBorder, pfdMdInsertStart, pfdMdFormatBrush, pfdMdPenPoint, pfdMdPathVertex, pfdMdRotateHandle, pfdMdResizeHandle, pfdMdConnectHandle, pfdMdMatLabel, pfdMdNetNode, pfdMdTextObject, pfdMdSlideContent, pfdMdSlideResize, pfdMdSlideMove];
 const MOUSEMOVE = [pfdMvMatLabel, pfdMvRulerGuide, pfdMvTableBorder, pfdMvEdgeEnd, pfdMvEdgeSegment, pfdMvRotate, pfdMvSlideDrag, pfdMvMarquee, pfdMvPathVertex, pfdMvNetNode, pfdMvWaypoint, pfdMvInsert, pfdMvText, pfdMvConnect, pfdMvTable, pfdMvResize, pfdMvShape, pfdMvPan];
 const MOUSEUP = [pfdUpMatLabel, pfdUpRulerGuide, pfdUpTableBorder, pfdUpEdgeEnd, pfdUpEdgeSegment, pfdUpRotate, pfdUpResize, pfdUpTable, pfdUpNetNode, pfdUpWaypoint, pfdUpInsert, pfdUpText, pfdUpPathVertex, pfdUpConnect, pfdUpMarquee, pfdUpSlide, pfdUpPan, pfdUpShape];
@@ -22650,6 +22901,10 @@ return true;
 return false;
 }
 
+function pfdMdFarSlide(e, c){
+const el = e.target.closest('[data-slide-node]'); if(!el || e.target.closest('[data-slide-resize]') || pfdUniDepthNow() <= 0.5) return false;
+c.slideEl = el; return pfdMdSlideMove(e, c);
+}
 function pfdMdSpacePan(e, c){
 const { screenPt } = c;
 if(pfdSpaceHeld || e.altKey){
@@ -22985,14 +23240,11 @@ if(slideEl){
 e.preventDefault();
 const nodeId = slideEl.getAttribute('data-slide-node');
 const wasInactive = pfdBoardState.activeNodeId !== nodeId;
-if(wasInactive){
-pfdBoardState.activeNodeId = nodeId;
-pfdSelectedNodeId = nodeId; pfdSelectedShapeId = null;
-}
+if(wasInactive) pfdUniSetActive(nodeId);
+if(e.detail >= 2 && pfdUniDepthNow() > 0){ pfdBoardState.__wentAt = Date.now(); pfdUniGo(nodeId); return true; }
 const slide = getPfdSlide(pmId, nodeId);
 const bp = boardPt(e);
-pfdBoardPushUndo();
-pfdBoardState.slideDrag = { nodeId, mode:'move', offsetX: bp.x - slide.x, offsetY: bp.y - slide.y, moved:false };
+pfdBoardState.slideDrag = { nodeId, mode:'move', undo: pfdBoardSnapshot(), from: bp, offsetX: bp.x - slide.x, offsetY: bp.y - slide.y, moved:false };
 renderPfdBoardCanvas();
 if(wasInactive) refreshPfdBoardChrome();
 return true;
@@ -23023,15 +23275,19 @@ if(pfdBoardState.slideDrag){
 const sd = pfdBoardState.slideDrag;
 const bp = boardPt(e);
 if(sd.mode==='move'){
+if(!sd.moved && Math.hypot(bp.x - sd.from.x, bp.y - sd.from.y) * pfdBoardState.zoom < 4) return true;
+if(!sd.moved) pfdBoardPushUndoSnapshot(sd.undo);
 sd.moved = true;
 let nx = bp.x - sd.offsetX, ny = bp.y - sd.offsetY;
 const slide = getPfdSlide(pmId, sd.nodeId);
 const others = ensurePfdBoard(pmId).slides.filter(s=>s.nodeId!==sd.nodeId);
 const snap = pfdSmartSnap({x:nx,y:ny,w:slide.w,h:slide.h}, others, 8/pfdBoardState.zoom);
-setPfdSlidePos(pmId, sd.nodeId, snap.x, snap.y);
-pfdBoardState.snapGuides = snap.guides;
+const at = pfdUniFree({ x: snap.x, y: snap.y, w: slide.w, h: slide.h }, others, PFD_UNI_GAP);
+setPfdSlidePos(pmId, sd.nodeId, at.x, at.y);
+pfdBoardState.snapGuides = at.x === snap.x && at.y === snap.y ? snap.guides : [];
 } else if(sd.mode==='resize'){
-setPfdSlideSize(pmId, sd.nodeId, sd.startW + (bp.x-sd.startBoard.x), sd.startH + (bp.y-sd.startBoard.y));
+const s = getPfdSlide(pmId, sd.nodeId), z = pfdUniClampSize({ x: s.x, y: s.y, w: Math.max(200, sd.startW + (bp.x-sd.startBoard.x)), h: Math.max(160, sd.startH + (bp.y-sd.startBoard.y)) }, ensurePfdBoard(pmId).slides.filter(o => o !== s), PFD_UNI_GAP);
+setPfdSlideSize(pmId, sd.nodeId, Math.round(z.w), Math.round(z.h));
 }
 renderPfdBoardCanvas();
 return true;
@@ -23336,7 +23592,7 @@ function pfdUpSlide(e, c){
 const { pmId } = c;
 if(pfdBoardState.slideDrag){
 const sd = pfdBoardState.slideDrag;
-if(sd.moved || sd.mode==='resize'){ logAudit('PFD', sd.mode==='resize'?'슬라이드 크기 변경':'슬라이드 이동', `${pmId} · ${sd.nodeId}`); validateData(DATA); }
+if(sd.moved || sd.mode==='resize'){ delete ensurePfdBoard(pmId).arrange; refreshPfdBoardChrome(); pfdUniMenuRender(); logAudit('PFD', sd.mode==='resize'?'슬라이드 크기 변경':'슬라이드 이동', `${pmId} · ${sd.nodeId}`); validateData(DATA); }
 persistBoardView(pmId); pfdBoardState.slideDrag=null; pfdBoardState.snapGuides=[]; renderPfdBoardCanvas();
 }
 return false;
@@ -23356,11 +23612,11 @@ return false;
 function pfdBoardOnWheel(e, c){
 const { pmId, screenPt } = c;
 e.preventDefault();
-if(e.ctrlKey || e.metaKey){
+if(pfdWheelZooms(e, pfdWheelMode())){
 const sp = screenPt(e);
 const before = pfdScreenToBoard(sp.x, sp.y);
-const factor = e.deltaY < 0 ? 1.1 : 0.9;
-pfdBoardState.zoom = Math.max(0.12, Math.min(2.5, pfdBoardState.zoom * factor));
+const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+cancelAnimationFrame(pfdUniAnim); pfdBoardState.zoom = Math.max(PFD_ZOOM_MIN, Math.min(PFD_ZOOM_MAX, pfdBoardState.zoom * factor));
 const after = pfdScreenToBoard(sp.x, sp.y);
 pfdBoardState.panX += (after.x - before.x) * pfdBoardState.zoom;
 pfdBoardState.panY += (after.y - before.y) * pfdBoardState.zoom;
@@ -23377,6 +23633,7 @@ return false;
 }
 
 function pfdBoardOnDblClick(e, c){
+if(Date.now() - (pfdBoardState.__wentAt || 0) < 700) return true;
 if(pfdPenState.active && pfdPenState.draft && pfdPenState.draft.points.length>=2){
 e.preventDefault();
 pfdFinishPenPath(false);
@@ -23392,8 +23649,7 @@ const tableId = tableG.getAttribute('data-table-id');
 if(nodeId && tableId) pfdBoardOpenTableEditor(nodeId, tableId);
 return true;
 }
-const slideEl = e.target.closest('[data-slide-node]');
-if(slideEl){ const nodeId = slideEl.getAttribute('data-slide-node'); openPfdFromBoard(nodeId); }
+if(e.target.closest('[data-slide-node]') && Date.now() - (pfdBoardState.__activeAt || 0) < 700) pfdUniGo(pfdBoardState.activeNodeId);
 return false;
 }
 
@@ -23799,6 +24055,7 @@ if(mod && !e.altKey && key==='z' && !e.shiftKey){ e.preventDefault(); pfdBoardUn
 if(mod && !e.altKey && (key==='y' || (key==='z' && e.shiftKey))){ e.preventDefault(); pfdBoardRedo(); return; }
 
 if(e.shiftKey && !mod && !e.altKey && (e.code==='Digit1' || e.key==='!')){ e.preventDefault(); pfdBoardZoomFit(); return; }
+if(e.shiftKey && !mod && !e.altKey && (e.code==='Digit2' || e.key==='@')){ e.preventDefault(); pfdUniFitOne(); return; }
 if(mod && !e.altKey && (e.key==='=' || e.key==='+' || e.code==='NumpadAdd')){ e.preventDefault(); pfdBoardZoom(0.1); return; }
 if(mod && !e.altKey && (e.key==='-' || e.code==='NumpadSubtract')){ e.preventDefault(); pfdBoardZoom(-0.1); return; }
 if(mod && !e.altKey && (e.key==='0' || e.code==='Numpad0')){ e.preventDefault(); pfdBoardZoomReset(); return; }
@@ -24036,16 +24293,12 @@ function persistBoardView(pmId){
 const board = ensurePfdBoard(pmId);
 board.view = { panX:pfdBoardState.panX, panY:pfdBoardState.panY, zoom:pfdBoardState.zoom };
 }
-function openPfdFromBoard(nodeId){
-const node = DATA.nodes.find(n=>n.id===nodeId); if(!node) return;
-goTo('pfd', { nodeId, nodeName: node.name }, { tag:'PFD' });
-}
 
 function pfdBoardZoom(delta){
 const wrap = document.getElementById('pfdBoardCanvasWrap');
 const cx = (wrap?.clientWidth||800)/2, cy = (wrap?.clientHeight||600)/2;
 const before = pfdScreenToBoard(cx, cy);
-pfdBoardState.zoom = Math.max(0.12, Math.min(2.5, pfdBoardState.zoom + delta));
+pfdBoardState.zoom = Math.max(PFD_ZOOM_MIN, Math.min(PFD_ZOOM_MAX, delta > 0 ? pfdBoardState.zoom * 1.25 : pfdBoardState.zoom / 1.25));
 const after = pfdScreenToBoard(cx, cy);
 pfdBoardState.panX += (after.x-before.x)*pfdBoardState.zoom;
 pfdBoardState.panY += (after.y-before.y)*pfdBoardState.zoom;
@@ -24053,28 +24306,13 @@ persistBoardView(pfdBoardState.pmId);
 renderPfdBoardCanvas();
 }
 function pfdBoardZoomReset(){ pfdBoardState.zoom = 1; persistBoardView(pfdBoardState.pmId); renderPfdBoardCanvas(); }
-function pfdBoardZoomFit(){
-const board = ensurePfdBoard(pfdBoardState.pmId);
-if(!board.slides.length) return;
-const minX = Math.min(...board.slides.map(s=>s.x)) - 40;
-const minY = Math.min(...board.slides.map(s=>s.y)) - 60;
-const maxX = Math.max(...board.slides.map(s=>s.x+s.w)) + 40;
-const maxY = Math.max(...board.slides.map(s=>s.y+s.h)) + 40;
-const wrap = document.getElementById('pfdBoardCanvasWrap');
-const W = wrap?.clientWidth||1000, H = wrap?.clientHeight||640;
-const zoom = Math.min(W/(maxX-minX), H/(maxY-minY), 1.5);
-pfdBoardState.zoom = Math.max(0.12, zoom);
-pfdBoardState.panX = -minX*pfdBoardState.zoom + (W-(maxX-minX)*pfdBoardState.zoom)/2;
-pfdBoardState.panY = -minY*pfdBoardState.zoom + (H-(maxY-minY)*pfdBoardState.zoom)/2;
-persistBoardView(pfdBoardState.pmId);
-renderPfdBoardCanvas();
-}
+function pfdBoardZoomFit(){ pfdUniFitAll(); }
 
 const PFD_NARROW_WIDTH = 760;
-function updatePfdNarrowLayout(){
+function updatePfdNarrowLayout(width){
 const wrap = document.getElementById('pfdBoardCanvasWrap');
 if(!wrap || !wrap.parentElement) return;
-wrap.parentElement.classList.toggle('pfd-narrow', wrap.clientWidth < PFD_NARROW_WIDTH);
+wrap.parentElement.classList.toggle('pfd-narrow', (width || wrap.clientWidth) < PFD_NARROW_WIDTH);
 if(!wrap.__narrowObserved && typeof ResizeObserver !== 'undefined'){
 wrap.__narrowObserved = true;
 new ResizeObserver(()=>{
@@ -24088,14 +24326,13 @@ const btn = document.getElementById('pfdMinimapToggle');
 if(btn) btn.classList.toggle('off', !!pfdBoardUI.minimapHidden);
 renderPfdBoardMinimap(pfdBoardState.pmId);
 }
-function renderPfdBoardMinimap(pmId){
+function renderPfdBoardMinimap(pmId, size){
 const el = document.getElementById('pfdBoardMinimap');
 if(!el) return;
 const board = ensurePfdBoard(pmId);
-const focusId = pfdBoardState.focusNodeId;
-const slides = focusId ? board.slides.filter(s=>s.nodeId===focusId) : board.slides;
+const slides = board.slides;
 if(!slides.length){ el.innerHTML=''; el.style.display='none'; return; }
-if(focusId || pfdBoardUI.minimapHidden){ el.style.display='none'; return; }
+if(slides.length < 2 || pfdBoardUI.minimapHidden){ el.style.display='none'; return; }
 el.style.display='';
 const minX = Math.min(...slides.map(s=>s.x));
 const minY = Math.min(...slides.map(s=>s.y));
@@ -24104,9 +24341,9 @@ const maxY = Math.max(...slides.map(s=>s.y+s.h));
 const bw = maxX-minX, bh = maxY-minY;
 const MW = 160, MH = 110;
 const scale = Math.min(MW/bw, MH/bh);
-const wrap = document.getElementById('pfdBoardCanvasWrap');
-const W = wrap?.clientWidth||1000, H = wrap?.clientHeight||640;
+const [W, H] = size || pfdUniWrapSize();
 const vtl = pfdScreenToBoard(0,0), vbr = pfdScreenToBoard(W,H);
+if(vtl.x <= minX && vtl.y <= minY && vbr.x >= maxX && vbr.y >= maxY){ el.style.display='none'; return; }
 const rects = slides.map(s=>{
 const act = pfdBoardState.activeNodeId===s.nodeId;
 return `<rect x="${(s.x-minX)*scale}" y="${(s.y-minY)*scale}" width="${s.w*scale}" height="${s.h*scale}" rx="1.5" fill="${act?'#B71C4A':'#C9BEBC'}" opacity="${act?0.9:0.6}"/>`;
@@ -24122,20 +24359,7 @@ function renderPfdBoardNav(pmId){
 const el = document.getElementById('pfdEditorLeftContent');
 if(el && pfdBoardUI.leftTab==='sections') el.innerHTML = renderPfdBoardNavList(pmId);
 }
-function pfdBoardFocusSlide(nodeId){
-const slide = getPfdSlide(pfdBoardState.pmId, nodeId);
-if(!slide) return;
-pfdBoardState.activeNodeId = nodeId;
-pfdSelectedNodeId = nodeId; pfdSelectedShapeId = null;
-const wrap = document.getElementById('pfdBoardCanvasWrap');
-const W = wrap?.clientWidth||1000, H = wrap?.clientHeight||640;
-const cx = slide.x + slide.w/2, cy = slide.y + slide.h/2;
-pfdBoardState.panX = W/2 - cx*pfdBoardState.zoom;
-pfdBoardState.panY = H/2 - cy*pfdBoardState.zoom;
-persistBoardView(pfdBoardState.pmId);
-renderPfdBoardCanvas();
-refreshPfdBoardChrome();
-}
+function pfdBoardFocusSlide(nodeId){ if(getPfdSlide(pfdBoardState.pmId, nodeId)) pfdUniGo(nodeId); }
 function refreshPfdLinkageTable(){
 const bottomBody = document.getElementById('pfdEditorBottomBody');
 const focusId = pfdBoardState.focusNodeId;
@@ -26126,7 +26350,7 @@ default: return '';
 function svgCylinder(w,h,f,s){
 const capH = Math.min(18, h*0.22);
 const d = `M0,${capH} a${w/2},${capH} 0 0 1 ${w},0 v${h-capH*2} a${w/2},${capH} 0 0 1 ${-w},0 z M0,${capH} a${w/2},${capH} 0 0 0 ${w},0`;
-return `<path class="pfd-shape-body" d="${d}" fill="${f}" stroke="${s}" stroke-width="1.5"/>`;
+return `<path class="pfd-shape-body" pointer-events="bounding-box" d="${d}" fill="${f}" stroke="${s}" stroke-width="1.5"/>`;
 }
 function svgCone(w,h,f,s){
 const capH = Math.min(16, h*0.18);
@@ -27714,9 +27938,8 @@ const existing = new Set(DATA.pfdBoards[pmId].slides.map(s=>s.nodeId));
 const nodes = getProcessNodes(pmId);
 const missing = nodes.filter(n=>!existing.has(n.id));
 if(missing.length){
-const startIdx = DATA.pfdBoards[pmId].slides.length;
 const add = pfdBoardAutoLayout(nodes.map(n=>n.id)).filter(s=>missing.some(m=>m.id===s.nodeId));
-DATA.pfdBoards[pmId].slides.push(...add);
+add.forEach(s => { Object.assign(s, pfdUniFree(s, DATA.pfdBoards[pmId].slides, PFD_UNI_GAP)); DATA.pfdBoards[pmId].slides.push(s); });
 }
 }
 return DATA.pfdBoards[pmId];
@@ -36406,6 +36629,7 @@ if(!vp){ renderPfdBoardCanvas(); return; }
 const { panX, panY, zoom } = pfdBoardState;
 vp.setAttribute('transform', `translate(${panX},${panY}) scale(${zoom})`);
 if(pat) pat.setAttribute('patternTransform', `translate(${panX%(24*zoom)},${panY%(24*zoom)})`);
+pfdUniPatch();
 if(!pfdPanRaf) pfdPanRaf = requestAnimationFrame(()=>{ pfdPanRaf = 0; renderPfdBoardMinimap(pfdBoardState.pmId); renderPfdBoardCtxToolbar(); renderPfdBoardEdgePopup(); positionPfdBoardTextEditor(); });
 }
 let pfdFullRenderTimer = 0;
@@ -40229,7 +40453,7 @@ layer.innerHTML = `<div class="pfd-smp-win" role="dialog" aria-modal="true" aria
 const b = layer.querySelector('.pfd-check-body'); if(b) b.scrollTop = sc;
 }
 function pfdNewPmOk(pmId){ const pm = DATA.processMaps.find(m=>m.id === pmId); if(pm && pm.status === 'Approved'){ uiAlert('승인된 Process Map에는 새 Unit Operation을 만들 수 없습니다. 새 버전을 시작하거나 빈 장을 고르세요.', { title:'새 장' }); return false; } return true; }
-function pfdNewGo(pmId, id){ const same = pfdBoardState.focusNodeId === id; pfdBoardState.__keepUndo = !same; if(same) render(); else goTo('pfd', { nodeId:id, nodeName:(uoNode(id) || {}).name, pmId }, { replace: !!pfdBoardState.focusNodeId }); }
+function pfdNewGo(pmId, id){ const same = pfdBoardState.focusNodeId === id; if(!same && document.getElementById('pfdBoardSvg') && pfdBoardState.pmId === pmId && pfdBoardState.focusNodeId){ pfdUniGo(id); return; } pfdBoardState.__keepUndo = !same; if(same) render(); else goTo('pfd', { nodeId:id, nodeName:(uoNode(id) || {}).name, pmId }, { replace: !!pfdBoardState.focusNodeId }); }
 function pfdNewApply(){
 const U = pfdNewUi; if(!U) return; const title = pfdNewTitle(U), spec = pfdTemplateSpec(U.tpl, Object.assign({}, U.opt, { title, uoName: pfdNewUoName(U) }));
 if(U.target === 'new' && !pfdNewPmOk(U.pmId)) return; if(U.target !== 'new' && !uoGuard(U.target)) return;
@@ -42915,7 +43139,7 @@ const PCS_CALLABLE = new Set([
 'togglePfdPrimitivePop',
 'toggleProcessMapEdit',
 'openSampleMasterPlan', 'smpDocPick', 'smpDocSettingsUi', 'smpDocStatusUi', 'smpOpenMaster', 'exportSmpDocx', 'exportSmpExcel', 'ssrDocFieldsUi', 'spSetMode', 'spSetFilter', 'spAddFromList',
-'pmgSet', 'pmgColToggle', 'pmgOpenPanel', 'pmPanelStep', 'pmPanelGo', 'pmFlowConnectUi', 'pmUoPickAll', 'pmLanesToggle', 'openControlItemsSel', 'pmShowKeyHelp',
+'pmgSet', 'pmgColToggle', 'pmgOpenPanel', 'pmPanelStep', 'pmPanelGo', 'pmFlowConnectUi', 'pmUoPickAll', 'pfdUniSizeUi', 'pfdUniArrangeUi', 'pfdUniToggle', 'pfdUniFitOne', 'pfdWheelToggle', 'pmLanesToggle', 'openControlItemsSel', 'pmShowKeyHelp',
 'navToggle', 'navDrawerToggle', 'pageMenuToggle', 'pmUoPickToggle', 'pmUoSubmitPicked', 'reportListOpen', 'reportListSetQuery',
 'toggleSuppModalCheck',
 'toggleUserMenu',
@@ -43195,7 +43419,7 @@ stopPropagation_b8f144(event, a){
 event.stopPropagation(); openClientMeta(a[0])
 },
 goTo_719a82(event, a){
-goTo('pfdBoard',{pmId:a[0]},{tag:'PFD'})
+pfdUniOpen(a[0])
 },
 print_b7805e(event, a){
 pcsDocPrintFoot(); window.print()
